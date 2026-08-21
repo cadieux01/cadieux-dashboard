@@ -14,6 +14,7 @@
  */
 
 import { supabase } from './supabase'
+import { logAuditEvent } from './audit'
 
 export const PASSWORD_PLACEHOLDER = 'Password change requested'
 
@@ -74,12 +75,13 @@ export async function isNameTaken(name, excludeId = null) {
   return data === true
 }
 
-/** The requester's own history, newest first. */
+/** The requester's own history, newest first. Soft-deleted rows hidden. */
 export async function fetchMyRequests(userId) {
   const { data, error } = await supabase
     .from('profile_change_requests')
     .select('*')
     .eq('requester_id', userId)
+    .neq('status', 'deleted')
     .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
@@ -88,15 +90,61 @@ export async function fetchMyRequests(userId) {
 /**
  * Every request the caller is allowed to see, newest first. RLS scopes
  * the result automatically: admins see all rows; sales execs see only
- * rows where requester_role = 'partner'.
+ * rows where requester_role = 'partner'. Soft-deleted rows (status='deleted',
+ * set by an admin via deleteChangeRequest) are hidden from the queue.
  */
 export async function fetchManagedRequests() {
   const { data, error } = await supabase
     .from('profile_change_requests')
     .select('*')
+    .neq('status', 'deleted')
     .order('created_at', { ascending: false })
   if (error) throw error
   return data || []
+}
+
+/**
+ * Soft-delete a profile change request → status 'deleted'. Admin-only from
+ * the UI (ChangeRequests hides the button for sales). Never a hard DELETE —
+ * the row stays queryable for audit purposes. Audit-before-delete: the full
+ * pre-image is captured so we still know what was requested and by whom.
+ *
+ * @param {Object} params
+ * @param {string} params.requestId
+ * @param {string} params.actorId  admin doing the delete
+ */
+export async function deleteChangeRequest({ requestId, actorId }) {
+  const { data: pre, error: preErr } = await supabase
+    .from('profile_change_requests')
+    .select('*')
+    .eq('id', requestId)
+    .single()
+  if (preErr) throw preErr
+
+  await logAuditEvent({
+    actionType: 'DELETE',
+    entityType: 'profile_change_request',
+    entityId: pre.id,
+    category: 'user',
+    description: `Deleted ${pre.request_type} change request for ${pre.requester_name} (${pre.requester_role}, was ${pre.status})`,
+    oldValues: pre,
+    newValues: { status: 'deleted', deleted_by: actorId },
+  })
+
+  const { data, error } = await supabase
+    .from('profile_change_requests')
+    .update({ status: 'deleted' })
+    .eq('id', requestId)
+    .neq('status', 'deleted')
+    .select()
+    .single()
+  if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error('Request was already deleted.')
+    }
+    throw error
+  }
+  return data
 }
 
 /**

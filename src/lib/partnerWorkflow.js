@@ -80,11 +80,14 @@ export async function createRequest({ partnerId, variant, units }) {
 
 // A partner's own requests, each enriched with the delivery status of any
 // assignment created from it (so the partner sees Pending / Accepted / Delivered).
+// Soft-deleted rows (status='deleted', set by an admin from AdminPartnerRequests)
+// are hidden here so the partner never sees a request an admin took back.
 export async function listMyRequests(partnerId) {
   const { data: requests, error } = await supabase
     .from('partner_requests')
     .select('*')
     .eq('partner_id', partnerId)
+    .neq('status', 'deleted')
     .order('created_at', { ascending: false })
   if (error) throw error
 
@@ -153,16 +156,32 @@ export async function acceptRequest({ requestId, salespersonId }) {
 // Reject a pending request → status 'rejected'. Metadata only: rejected_by
 // stamps the actor, rejected_at timestamps it. NO stock movement, NO ledger
 // writes, NO assignment created — it's a status flip and an audit line. RLS
-// pr_update already permits admin AND sales, and the status column has no
-// check-constraint, so 'rejected' is trivially allowed at DB level.
+// pr_update already permits admin AND sales.
+//
+// DB gate: logistics.partner_requests.status has a CHECK constraint (see
+// PHASE1_ADD_REJECTED_AND_DELETED_STATUS.sql). 'rejected' is only accepted
+// after that migration is applied — before it, this call 500s at the DB
+// with a constraint-violation. The error is re-thrown so the UI surfaces
+// it instead of silently failing.
+//
+// Guard: only rows currently in 'pending' can be rejected. Guards against
+// racing another actor who already accepted/rejected the same row (CAS via
+// .eq('status','pending'); no row updated ⇒ .single() returns PGRST116
+// and we throw a friendly message).
 export async function rejectRequest({ requestId, actorId }) {
   const { data, error } = await supabase
     .from('partner_requests')
     .update({ status: 'rejected', rejected_by: actorId, rejected_at: new Date().toISOString() })
     .eq('id', requestId)
+    .eq('status', 'pending')
     .select()
     .single()
-  if (error) throw error
+  if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error('Request is no longer pending — refresh and try again.')
+    }
+    throw error
+  }
 
   await logAuditEvent({
     actionType: 'UPDATE',
@@ -172,6 +191,56 @@ export async function rejectRequest({ requestId, actorId }) {
     description: `Rejected request for ${data.units_requested} × ${variantLabel(data.variant)}`,
     newValues: { status: 'rejected', rejected_by: actorId },
   })
+  return data
+}
+
+// Soft-delete a partner request → status 'deleted'. Admin-only from the UI
+// (AdminPartnerRequests hides the button for sales). Never a hard DELETE:
+// the row stays queryable by admins for audit and never breaks assignment /
+// ledger foreign keys pointing at partner_requests.id. Consumers that show
+// requests to non-admins must filter `.neq('status','deleted')` (see
+// listMyRequests). Admin-facing lists already filter by specific statuses
+// (pending / accepted), so deleted rows never bleed in there.
+//
+// Audit-before-delete: we fetch the full pre-image and log it as old_values
+// BEFORE flipping status, so the audit line has the last known state
+// (units, variant, accepted_by/at, rejected_by/at, etc.) intact.
+export async function deleteRequest({ requestId, actorId }) {
+  // 1. Pre-image (required for audit).
+  const { data: pre, error: preErr } = await supabase
+    .from('partner_requests')
+    .select('*')
+    .eq('id', requestId)
+    .single()
+  if (preErr) throw preErr
+
+  // 2. Audit first — if the UPDATE later fails, at least we recorded the
+  // admin's intent + the exact row state at that moment.
+  await logAuditEvent({
+    actionType: 'DELETE',
+    entityType: 'partner_request',
+    entityId: pre.id,
+    category: 'partner',
+    description: `Deleted request for ${pre.units_requested} × ${variantLabel(pre.variant)} (was ${pre.status})`,
+    oldValues: pre,
+    newValues: { status: 'deleted', deleted_by: actorId },
+  })
+
+  // 3. Flip. CAS on status != 'deleted' so a double-click / race can't
+  // double-write; PGRST116 ⇒ already deleted, surface it plainly.
+  const { data, error } = await supabase
+    .from('partner_requests')
+    .update({ status: 'deleted' })
+    .eq('id', requestId)
+    .neq('status', 'deleted')
+    .select()
+    .single()
+  if (error) {
+    if (error.code === 'PGRST116') {
+      throw new Error('Request was already deleted.')
+    }
+    throw error
+  }
   return data
 }
 
@@ -327,6 +396,14 @@ export async function confirmAssignment({ assignmentId, confirmedBy }) {
 // lifecycle timestamps (requested, accepted, assigned, delivered) and the
 // actors behind each step (for admin tracking/proof). Also returns the total
 // units still pending (not yet delivered).
+//
+// STATUS SOURCING (important): the row's `.status` is the ASSIGNMENT's status
+// ('pending'|'confirmed'), spread from `...a` below — NEVER the source
+// request's status. This is intentional: an assignment can only exist because
+// the request was accepted; if an admin later soft-deletes the request
+// (status='deleted'), the assignment remains valid and its history stays
+// correct. Do NOT copy `req.status` into the row — it would surface 'deleted'
+// as the assignment's status, which is factually wrong.
 export async function listSalespersonAssignments(salespersonId) {
   const { data: assignments, error } = await supabase
     .from('partner_assignments')
@@ -376,6 +453,11 @@ export async function listSalespersonAssignments(salespersonId) {
 // All assignments (admin tracking/proof). Each row carries the four lifecycle
 // timestamps (requested, accepted, assigned, delivered) and the actors, joined
 // from the source request where present.
+//
+// STATUS SOURCING: see listSalespersonAssignments — the row's `.status` is
+// the assignment's own status, never the source request's. Deleting a
+// request that already produced an assignment leaves the assignment's
+// tracking row intact and displaying its true lifecycle state.
 export async function listAllAssignments() {
   const { data: assignments, error } = await supabase
     .from('partner_assignments')

@@ -147,19 +147,25 @@ export default function Layout() {
   const badgeCounts = { pendingRequests }
 
   const handleSignOut = async () => {
-    await signOut()
+    // Scope 'local' revokes ONLY this tab's session, leaving the same user's
+    // other devices signed in. Passing no arg / `{}` would fall through to
+    // supabase-js's built-in default of 'global' and kick the user off
+    // everywhere. Keep the scope explicit here for defence-in-depth.
+    await signOut({ scope: 'local' })
   }
 
-  // Get navigation based on role
+  // Get navigation based on role. Role subtext under CADIEUX matches the
+  // Users-page vocabulary: Admin / Agent / Partner (not the internal
+  // 'Operations'/'Sales' aliases). While role is still loading (null),
+  // render an em-dash placeholder so we don't flash the wrong label.
+  const ROLE_LABELS = { admin: 'Admin', sales: 'Agent', partner: 'Partner' }
   let navigation = partnerNavigation
-  let appName = 'Partner'
+  let appName = role ? (ROLE_LABELS[role] ?? '—') : '—'
 
   if (role === 'admin') {
     navigation = adminNavigation
-    appName = 'Operations'
   } else if (role === 'sales') {
     navigation = salesNavigation
-    appName = 'Sales'
   }
 
   // In demo mode, surface the Onboarding showcase in the sidebar (just

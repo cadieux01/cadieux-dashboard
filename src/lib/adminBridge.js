@@ -39,6 +39,7 @@
 //   whatsappChat.js can't drift apart.
 
 import { supabase } from './supabase'
+import { scopedKey } from './sessionSlot'
 
 const BRIDGE_URL =
   import.meta.env?.VITE_DASHBOARD_BRIDGE_URL ||
@@ -47,7 +48,11 @@ const BRIDGE_URL =
 const WEBSITE_BASE =
   import.meta.env?.VITE_CADIEUX_WEBSITE_URL || 'https://www.cadieux.in'
 
-const TOKEN_CACHE_KEY = 'cdx_dashboard_admin_token'
+// sessionStorage is already per-tab, so this key does not collide across tabs
+// even without scoping. We still slot-scope it so if a single tab ever flips
+// its `?as=` slot (e.g. via a bookmarked link), a stale token minted for the
+// previous slot cannot be reused.
+const TOKEN_CACHE_KEY = scopedKey('cdx_dashboard_admin_token')
 const TOKEN_REFRESH_MARGIN_MS = 60 * 1000 // re-mint if <60s left
 // Refresh the Supabase JWT proactively if it has <2 min of life left, so
 // the bridge never sees an about-to-expire (or already-expired) token.

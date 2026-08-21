@@ -36,35 +36,45 @@ export function matchDemoAccount(identifier, password) {
 }
 
 // --- Demo session (localStorage flags) --------------------------------------
+// Keys are slot-scoped so demo mode in the admin tab does not bleed into an
+// agent tab on the same machine. Unslotted (plain URL) keeps the original
+// key names, so existing demo sessions carry over.
+import { scopedKey } from './sessionSlot'
+
+const K_MODE = scopedKey('demo_mode')
+const K_ROLE = scopedKey('demo_role')
+const K_NAME = scopedKey('demo_name')
+const K_EMAIL = scopedKey('demo_email')
+
 export function isDemoMode() {
-  return typeof window !== 'undefined' && localStorage.getItem('demo_mode') === 'true'
+  return typeof window !== 'undefined' && localStorage.getItem(K_MODE) === 'true'
 }
 
 export function setDemoSession(account) {
   if (typeof window === 'undefined') return
-  localStorage.setItem('demo_mode', 'true')
-  localStorage.setItem('demo_role', account.role)
-  localStorage.setItem('demo_name', account.name)
-  localStorage.setItem('demo_email', account.email)
+  localStorage.setItem(K_MODE, 'true')
+  localStorage.setItem(K_ROLE, account.role)
+  localStorage.setItem(K_NAME, account.name)
+  localStorage.setItem(K_EMAIL, account.email)
 }
 
 export function clearDemoSession() {
   if (typeof window === 'undefined') return
-  localStorage.removeItem('demo_mode')
-  localStorage.removeItem('demo_role')
-  localStorage.removeItem('demo_name')
-  localStorage.removeItem('demo_email')
+  localStorage.removeItem(K_MODE)
+  localStorage.removeItem(K_ROLE)
+  localStorage.removeItem(K_NAME)
+  localStorage.removeItem(K_EMAIL)
 }
 
 // Builds the AuthContext user/profile objects from the stored demo flags.
 // profile.id intentionally matches user.id so ProtectedRoute is satisfied.
 export function getDemoAuth() {
   if (!isDemoMode()) return null
-  const role = localStorage.getItem('demo_role')
+  const role = localStorage.getItem(K_ROLE)
   if (!role) return null
   const id = `demo-${role}-id`
-  const email = localStorage.getItem('demo_email') || `demo-${role}@cadieux.demo`
-  const name = localStorage.getItem('demo_name') || 'Demo User'
+  const email = localStorage.getItem(K_EMAIL) || `demo-${role}@cadieux.demo`
+  const name = localStorage.getItem(K_NAME) || 'Demo User'
   return {
     user: { id, email },
     profile: { id, email, full_name: name, role, phone: '9876543200', status: 'active' },

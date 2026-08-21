@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { logAuditEvent } from '../lib/audit'
 import { formatDateDDMMYY } from '../lib/date'
 import { changePassword, changePhone } from '../lib/adminApi'
-import { fetchManagedRequests, isNameTaken, REQUEST_TYPE_LABELS } from '../lib/changeRequests'
+import { fetchManagedRequests, isNameTaken, REQUEST_TYPE_LABELS, deleteChangeRequest } from '../lib/changeRequests'
 import Modal from '../components/Modal'
 import AlertBanner from '../components/AlertBanner'
 import DEMO_DATA, { demoBlock } from '../lib/demoData'
@@ -199,6 +199,27 @@ export default function ChangeRequests({ embedded = false }) {
     await performApprove(target, pwValue)
   }
 
+  // Admin-only soft-delete. Available on rows of any status (pending / approved
+   // / rejected) so admins can clean up historical noise. Writes an audit line
+   // with the full pre-image before flipping the status.
+  const handleDelete = async (request) => {
+    if (!isAdmin) return
+    if (isDemo) return demoBlock()
+    if (!window.confirm(`Delete ${REQUEST_TYPE_LABELS[request.request_type] || request.request_type} change request from ${request.requester_name}? This can't be undone from the UI.`)) return
+    setBusyId(request.id)
+    setBanner(null)
+    try {
+      await deleteChangeRequest({ requestId: request.id, actorId: profile.id })
+      setBanner({ type: 'success', title: 'Request deleted', message: `Request from ${request.requester_name} was deleted.` })
+      await load()
+    } catch (err) {
+      console.error('deleteChangeRequest failed:', err)
+      setBanner({ type: 'error', title: 'Failed to delete', message: err.message })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const handleRejectSubmit = async (e) => {
     e.preventDefault()
     if (isDemo) return demoBlock()
@@ -233,12 +254,30 @@ export default function ChangeRequests({ embedded = false }) {
   }
 
   const rowActions = (r) => {
-    if (r.status !== 'pending') {
-      return <span className="text-xs text-slate-500">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
-    }
     const busy = busyId === r.id
+    // Admin-only delete button, shown on rows of any status.
+    const deleteBtn = isAdmin ? (
+      <button
+        onClick={() => gate(() => handleDelete(r), 'Delete change request')}
+        disabled={busy}
+        className="rounded bg-slate-700/40 px-3 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-600/50 disabled:opacity-50"
+        title="Delete request (admin)"
+      >
+        {busy ? '...' : 'Delete'}
+      </button>
+    ) : null
+
+    if (r.status !== 'pending') {
+      return (
+        <div className="flex items-center justify-end gap-2">
+          <span className="text-xs text-slate-500">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
+          {deleteBtn}
+        </div>
+      )
+    }
     return (
       <div className="flex items-center justify-end gap-2">
+        {deleteBtn}
         <button
           onClick={() => gate(() => handleApprove(r), 'Approve change request')}
           disabled={busy}

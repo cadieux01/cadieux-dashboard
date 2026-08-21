@@ -4,8 +4,13 @@
 // each interaction, optionally warns shortly before expiry, then calls
 // onTimeout (e.g. supabase.auth.signOut() + navigate('/login')).
 // Cross-tab safe via a shared "last activity" timestamp in localStorage.
+//
+// SLOT SCOPING: the timestamp key is scoped by session slot so idle activity
+// in the admin tab does not keep the agent tab alive (and vice versa). Plain
+// unslotted sessions keep the original key `cdx_last_activity`.
 
 import { useCallback, useEffect, useRef } from 'react'
+import { scopedKey } from './sessionSlot'
 
 export const IDLE = {
   SUPER_ADMIN: 30 * 60 * 1000, // 30 minutes (parity with cadieux.in/admin)
@@ -21,7 +26,8 @@ const ACTIVITY_EVENTS = [
   'click',
 ]
 
-const LS_KEY = 'cdx_last_activity'
+export const ACTIVITY_KEY = scopedKey('cdx_last_activity')
+const LS_KEY = ACTIVITY_KEY
 const WRITE_THROTTLE_MS = 5_000
 
 export function useIdleLogout({

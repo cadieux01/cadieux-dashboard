@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, useRef, useCallback } f
 import { supabase } from '../lib/supabase'
 import { logAuditEvent } from '../lib/audit'
 import { isDemoMode, getDemoAuth, clearDemoSession } from '../lib/demoData'
+import { ACTIVITY_KEY } from '../lib/session-timeout'
+import { PIN_VERIFIED_KEY } from '../lib/pinSecurity'
 
 const AuthContext = createContext({})
 
@@ -303,7 +305,7 @@ export function AuthProvider({ children }) {
       // cdx_last_activity from a previous session can't kick the user out.
       if (!error && data?.user) {
         try {
-          localStorage.setItem('cdx_last_activity', Date.now().toString())
+          localStorage.setItem(ACTIVITY_KEY, Date.now().toString())
         } catch {
           /* ignore */
         }
@@ -324,12 +326,18 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const signOut = async (options = {}) => {
-    // Clear the idle-activity timestamp + any cached PIN verification so the
-    // next login (or a different user on this device) starts clean.
+  // Default scope is 'local' (this tab only). If you want to revoke every
+  // session for this user on every device pass `{ scope: 'global' }`
+  // explicitly. Passing `{}` here (or nothing) previously fell through to
+  // the SDK's built-in default of 'global' — an easy foot-gun to regress
+  // into, so we spell the safe default out.
+  const signOut = async (options = { scope: 'local' }) => {
+    // Clear THIS tab's idle-activity timestamp + PIN cache so the next login
+    // (or a different user on this device) starts clean. The keys are
+    // slot-scoped, so we only wipe this slot's records.
     try {
-      localStorage.removeItem('cdx_last_activity')
-      sessionStorage.removeItem('admin_pin_verified_until')
+      localStorage.removeItem(ACTIVITY_KEY)
+      sessionStorage.removeItem(PIN_VERIFIED_KEY)
     } catch {
       /* ignore */
     }

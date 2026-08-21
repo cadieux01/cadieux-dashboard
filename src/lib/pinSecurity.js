@@ -18,6 +18,7 @@
 // ============================================================================
 
 import { supabase } from './supabase'
+import { scopedKey } from './sessionSlot'
 
 export const PIN_LENGTH = 6
 export const MAX_ATTEMPTS = 3
@@ -27,7 +28,10 @@ export const LOCKOUT_MS = 5 * 60 * 1000 // mirrors the server constant for UI co
 // remembered for the duration of the admin session so the gate doesn't prompt
 // on every single click. The PIN itself is never stored — only an expiry. The
 // cache is per-tab (sessionStorage) and cleared on sign-out / new login.
-const VERIFIED_KEY = 'admin_pin_verified_until'
+// The key is slot-scoped so a PIN verification done in the admin tab cannot
+// leak into an agent tab on the same machine.
+export const PIN_VERIFIED_KEY = scopedKey('admin_pin_verified_until')
+const VERIFIED_KEY = PIN_VERIFIED_KEY
 const VERIFIED_TTL_MS = 30 * 60 * 1000 // aligned to the 30-min admin session
 
 const VERIFY_ADMIN_PIN_URL =

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, Package, Truck, X } from 'lucide-react'
+import { Check, Package, Trash2, Truck, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Modal from '../components/Modal'
 import { formatDateDDMMYY } from '../lib/date'
@@ -13,6 +13,7 @@ import {
   confirmAssignment,
   getAgentAvailableForVariant,
   rejectRequest,
+  deleteRequest,
 } from '../lib/partnerWorkflow'
 
 function timeAgo(dateStr) {
@@ -149,6 +150,28 @@ export default function AdminPartnerRequests({ embedded = false }) {
     } catch (err) {
       console.error('rejectRequest failed:', err)
       showToast(err.message || 'Could not reject')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  // --- Delete (soft) -----------------------------------------------------
+  // Admin-only. Flips status to 'deleted' and writes an audit line carrying
+  // the full pre-image (so we still know what was there). The row stays in
+  // the DB — never a hard delete — so assignment / ledger FKs pointing at
+  // partner_requests.id are never orphaned. Partner-facing listMyRequests
+  // hides deleted rows so the partner sees it disappear from their list.
+  const doDelete = async (req) => {
+    if (!isAdmin) return // defensive; button is admin-only anyway
+    if (!window.confirm(`Delete ${req.partner_name}'s request for ${req.units_requested} × ${variantLabel(req.variant)}? This can't be undone from the UI.`)) return
+    setBusyId(req.id)
+    try {
+      await deleteRequest({ requestId: req.id, actorId: profile.id })
+      showToast('Request deleted')
+      await load()
+    } catch (err) {
+      console.error('deleteRequest failed:', err)
+      showToast(err.message || 'Could not delete')
     } finally {
       setBusyId(null)
     }
@@ -322,6 +345,18 @@ export default function AdminPartnerRequests({ embedded = false }) {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => doDelete(r)}
+                        disabled={busyId === r.id || isDemo}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-500/40 bg-slate-500/10 px-3 py-2 text-sm font-semibold text-slate-300 transition hover:bg-slate-500/20 disabled:opacity-50"
+                        title="Delete request (admin)"
+                      >
+                        <Trash2 size={15} />
+                        {busyId === r.id ? 'Deleting…' : 'Delete'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => doReject(r)}
