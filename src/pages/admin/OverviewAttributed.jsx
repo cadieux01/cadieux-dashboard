@@ -22,7 +22,7 @@ import {
 } from '../../components/drilldown/Shared'
 
 const VARIANT_OPTIONS = [
-  { value: 'all', label: 'All variants' },
+  { value: 'all', label: 'All editions' },
   { value: 'multigrain', label: 'Multi-Grain' },
   { value: 'plain', label: 'Plain' },
 ]
@@ -176,7 +176,7 @@ export default function OverviewAttributed() {
     downloadCsv(`retractions-${Date.now()}.csv`, rows, [
       { key: 'date', label: 'Date', value: (r) => formatDateDDMMYY(r.date) },
       { key: 'partner_name', label: 'Partner' },
-      { key: 'variant_label', label: 'Variant' },
+      { key: 'variant_label', label: 'Edition' },
       { key: 'units', label: 'Units' },
       { key: 'reason_label', label: 'Reason' },
       { key: 'notes', label: 'Notes' },
@@ -208,7 +208,7 @@ export default function OverviewAttributed() {
         <select value={filter.range} onChange={(e) => setFilter({ ...filter, range: e.target.value })} className="dashboard-select" aria-label="Date range">
           {DRILLDOWN_RANGES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <select value={filter.variant} onChange={(e) => setFilter({ ...filter, variant: e.target.value })} className="dashboard-select" aria-label="Variant">
+        <select value={filter.variant} onChange={(e) => setFilter({ ...filter, variant: e.target.value })} className="dashboard-select" aria-label="Edition">
           {VARIANT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <select value={filter.partnerId} onChange={(e) => setFilter({ ...filter, partnerId: e.target.value })} className="dashboard-select" aria-label="Partner">
@@ -256,7 +256,7 @@ export default function OverviewAttributed() {
                 <tr>
                   <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Date</th>
                   <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Variant</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Edition</th>
                   <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Units</th>
                   <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Reason</th>
                   <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</th>

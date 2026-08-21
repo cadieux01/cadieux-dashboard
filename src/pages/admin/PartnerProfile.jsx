@@ -537,7 +537,7 @@ export default function PartnerProfile() {
               <table className="dashboard-table min-w-full">
                 <thead>
                   <tr>
-                    <Th>Customer</Th><Th>Phone</Th><Th>Variant</Th><Th right>Units</Th><Th right>Revenue</Th><Th>Date</Th>
+                    <Th>Customer</Th><Th>Phone</Th><Th>Edition</Th><Th right>Units</Th><Th right>Revenue</Th><Th>Date</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -595,7 +595,7 @@ export default function PartnerProfile() {
             <div className="hidden md:block overflow-x-auto">
               <table className="dashboard-table min-w-full">
                 <thead>
-                  <tr><Th>Date</Th><Th>Variant</Th><Th right>Units</Th><Th right>Revenue</Th><Th>Customer</Th><Th right>Days</Th></tr>
+                  <tr><Th>Date</Th><Th>Edition</Th><Th right>Units</Th><Th right>Revenue</Th><Th>Customer</Th><Th right>Days</Th></tr>
                 </thead>
                 <tbody>
                   {salesPaged.map((s) => (
@@ -642,7 +642,7 @@ export default function PartnerProfile() {
             <div className="hidden md:block overflow-x-auto">
               <table className="dashboard-table min-w-full">
                 <thead>
-                  <tr><Th>Date</Th><Th>Variant</Th><Th right>Units</Th><Th>Reason</Th><Th>Diverted to</Th><Th>Notes</Th></tr>
+                  <tr><Th>Date</Th><Th>Edition</Th><Th right>Units</Th><Th>Reason</Th><Th>Diverted to</Th><Th>Notes</Th></tr>
                 </thead>
                 <tbody>
                   {attrPaged.map((r) => (

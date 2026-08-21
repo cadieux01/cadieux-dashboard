@@ -815,7 +815,7 @@ export default function Partners() {
               Assigning to <span className="font-semibold text-slate-100">{assignPartner.full_name || 'partner'}</span>.
             </p>
             <div className="mb-3">
-              <label className="mb-1 block text-xs font-semibold text-slate-300">Variant</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-300">Edition</label>
               <select
                 value={assignForm.variant}
                 onChange={(e) => setAssignForm((f) => ({ ...f, variant: e.target.value }))}

@@ -14,13 +14,17 @@ import {
 import { useAuth } from '../context/AuthContext'
 
 // ============================================================================
-// Allot (admin) — manage the central stock pool and hand units to execs.
-//   • Central pool: authoritative total per variant. "Available" = total minus
-//     units already reserved by pending/accepted allotments.
-//   • Allot: send units to a sales exec. The DB guard blocks over-allotment;
-//     the exec then accepts (credits their inventory) or rejects (back to pool).
+// Assign (admin) — manage the central stock pool and hand units to agents.
+//   • Central pool: authoritative total per edition. "Available" = total minus
+//     units already reserved by pending/accepted assignments.
+//   • Assign: send units to a sales agent. The DB guard blocks over-assignment;
+//     the agent then accepts (credits their inventory) or rejects (back to pool).
 // This never writes to logistics.sales, so the Overview ASSIGNED KPI is
 // unaffected.
+//
+// NOTE: The underlying tables/functions still use the old "allotment" / "exec"
+// vocabulary (allotments table, allot()/listAllAllotments() functions,
+// exec_id column). Only display strings have been changed.
 // ============================================================================
 
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
@@ -42,10 +46,14 @@ export default function Allot({ embedded = false }) {
   const [refreshing, setRefreshing] = useState(false)
   const [withdrawingId, setWithdrawingId] = useState(null)
 
-  // Allot form
+  // Assign form
   const [allotForm, setAllotForm] = useState({ exec_id: '', variant: 'multigrain', units: '' })
   const [allotBusy, setAllotBusy] = useState(false)
   const [allotErr, setAllotErr] = useState(null)
+
+  // Assigned-history status filter: pending | accepted | rejected | all.
+  // 'all' includes the historical 'withdrawn' rows too (they remain visible).
+  const [statusFilter, setStatusFilter] = useState('all')
 
   const load = async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
@@ -76,7 +84,7 @@ export default function Allot({ embedded = false }) {
     e.preventDefault()
     setAllotErr(null)
     const units = parseInt(allotForm.units) || 0
-    if (!allotForm.exec_id) { setAllotErr('Please select an exec.'); return }
+    if (!allotForm.exec_id) { setAllotErr('Please select an agent.'); return }
     if (units <= 0) { setAllotErr('Please enter a unit count.'); return }
     setAllotBusy(true)
     try {
@@ -95,15 +103,15 @@ export default function Allot({ embedded = false }) {
   const handleWithdraw = async (a) => {
     if (isDemo) return
     const msg = a.status === 'pending'
-      ? `Withdraw this allotment? ${a.units} × ${a.variant_label} will return to central stock.`
-      : `Withdraw this allotment? The exec's remaining unsold units (up to ${a.units} × ${a.variant_label}) will return to central stock. Sold units are never clawed back.`
+      ? `Withdraw this assignment? ${a.units} × ${a.variant_label} will return to central stock.`
+      : `Withdraw this assignment? The agent's remaining unsold units (up to ${a.units} × ${a.variant_label}) will return to central stock. Sold units are never clawed back.`
     if (!window.confirm(msg)) return
     setWithdrawingId(a.id)
     try {
       await withdrawAllotment(a.id)
       await load(true)
     } catch (e) {
-      window.alert(e.message || 'Could not withdraw the allotment.')
+      window.alert(e.message || 'Could not withdraw the assignment.')
     } finally {
       setWithdrawingId(null)
     }
@@ -118,9 +126,9 @@ export default function Allot({ embedded = false }) {
       ) : (
         <div className="dashboard-page-header">
           <div className="min-w-0">
-            <h1 className="dashboard-title">Allot</h1>
+            <h1 className="dashboard-title">Assign</h1>
             <p className="dashboard-subtitle hidden truncate sm:block">
-              Hold central stock and allot units to your execs. They accept into their own inventory.
+              Hold central stock and assign units to your agents. They accept into their own inventory.
             </p>
           </div>
           <RefreshButton onRefresh={() => load(true)} loading={refreshing} />
@@ -133,27 +141,29 @@ export default function Allot({ embedded = false }) {
         </div>
       ) : (
         <>
-          {/* Central pool — per-variant + total available (shared with Batches) */}
+          {/* Central pool — per-edition + total available (shared with Stock) */}
           <CentralStockSummary pool={pool} />
 
-          {/* Allot to exec */}
+          {/* Assign to agent */}
           <div className={CARD}>
-            <h2 className="mb-4 text-lg font-semibold text-slate-100">Allot to an exec</h2>
+            <h2 className="mb-4 text-lg font-semibold text-slate-100">Assign to an agent</h2>
             <form onSubmit={submitAllot} className="space-y-3">
               <select
                 value={allotForm.exec_id}
                 onChange={(e) => setAllotForm({ ...allotForm, exec_id: e.target.value })}
                 className="dashboard-select"
+                aria-label="Select agent"
               >
-                <option value="">Select exec…</option>
+                <option value="">Select agent…</option>
                 {execs.map((ex) => (
-                  <option key={ex.id} value={ex.id}>{ex.full_name || ex.phone || 'Exec'}</option>
+                  <option key={ex.id} value={ex.id}>{ex.full_name || ex.phone || 'Agent'}</option>
                 ))}
               </select>
               <select
                 value={allotForm.variant}
                 onChange={(e) => setAllotForm({ ...allotForm, variant: e.target.value })}
                 className="dashboard-select"
+                aria-label="Select edition"
               >
                 <option value="multigrain">{VARIANTS.multigrain.short}</option>
                 <option value="plain">{VARIANTS.plain.short}</option>
@@ -172,19 +182,42 @@ export default function Allot({ embedded = false }) {
                 disabled={allotBusy || availForVariant <= 0}
                 className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-[#fbf3d4] hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {allotBusy ? '…' : 'Allot'}
+                {allotBusy ? '…' : 'Assign'}
               </button>
             </form>
           </div>
 
-          {/* Recent allotments */}
+          {/* Assigned History — status filter: Pending / Accepted / Rejected / All.
+              'all' still shows historical 'withdrawn' rows (the retracted trail
+              users have already seen); it is not a filter option per spec. */}
           <div className={CARD}>
-            <h2 className="mb-3 text-lg font-semibold text-slate-100">Recent allotments</h2>
-            {allotments.length === 0 ? (
-              <p className="text-sm text-slate-400">No allotments yet.</p>
-            ) : (
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-lg font-semibold text-slate-100">Assigned History</h2>
+              <label className="flex items-center gap-2 text-sm text-slate-300">
+                <span>Status</span>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="dashboard-select w-auto"
+                  aria-label="Filter assigned history by status"
+                >
+                  <option value="all">All</option>
+                  <option value="pending">Pending</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </label>
+            </div>
+            {(() => {
+              const visible = statusFilter === 'all'
+                ? allotments
+                : allotments.filter((a) => a.status === statusFilter)
+              if (visible.length === 0) {
+                return <p className="text-sm text-slate-400">No assignments to show.</p>
+              }
+              return (
               <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-                {allotments.map((a) => {
+                {visible.map((a) => {
                   const meta = STATUS_META[a.status] || { label: a.status, cls: 'text-slate-300' }
                   const canWithdraw = !isDemo && (a.status === 'pending' || a.status === 'accepted')
                   return (
@@ -216,7 +249,8 @@ export default function Allot({ embedded = false }) {
                   )
                 })}
               </div>
-            )}
+              )
+            })()}
           </div>
         </>
       )}

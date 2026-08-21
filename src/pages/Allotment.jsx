@@ -16,9 +16,9 @@ export default function Allotment() {
     <div className="dashboard-page">
       <div className="dashboard-page-header">
         <div className="min-w-0">
-          <h1 className="dashboard-title">Allotment</h1>
+          <h1 className="dashboard-title">Assignments</h1>
           <p className="dashboard-subtitle hidden truncate sm:block">
-            Stock the admin has allotted to you. Accept to add it to your inventory, or reject to return it.
+            Stock the admin has assigned to you. Accept to add it to your inventory, or reject to return it.
           </p>
         </div>
       </div>
@@ -27,7 +27,7 @@ export default function Allotment() {
         <AgentAllotmentArea agentId={profile.id} defaultTab="allotment" />
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6">
-          <p className="text-sm text-slate-400">Allotments are not available in demo mode.</p>
+          <p className="text-sm text-slate-400">Assignments are not available in demo mode.</p>
         </div>
       )}
     </div>

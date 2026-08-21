@@ -1952,8 +1952,8 @@ export default function Leads() {
           <table className="w-full min-w-[48rem] text-left text-xs">
             <thead className="sticky top-0 z-10 bg-slate-950/90 backdrop-blur">
               <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                <th className="px-3 py-2 font-medium">Batch</th>
-                <th className="px-3 py-2 font-medium">Variant</th>
+                <th className="px-3 py-2 font-medium">Stock #</th>
+                <th className="px-3 py-2 font-medium">Edition</th>
                 <th className="px-2 py-2 text-right font-medium">Available</th>
                 <th className="px-3 py-2 font-medium">Assigned to</th>
                 <th className="px-3 py-2 font-medium">Countdown</th>
@@ -1963,7 +1963,7 @@ export default function Leads() {
               {availableBatches.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-slate-500">
-                    No batches yet.
+                    No stock entries yet.
                   </td>
                 </tr>
               ) : (
@@ -2009,7 +2009,7 @@ export default function Leads() {
             <thead className="sticky top-0 z-10 bg-slate-950/90 backdrop-blur">
               <tr className="text-[11px] uppercase tracking-wide text-slate-500">
                 <th className="px-3 py-2 font-medium">Agent</th>
-                <th className="px-3 py-2 font-medium">Variant</th>
+                <th className="px-3 py-2 font-medium">Edition</th>
                 <th className="px-2 py-2 text-right font-medium">In-hand</th>
                 <th className="px-2 py-2 text-right font-medium">Partner-held</th>
                 <th className="px-2 py-2 text-right font-medium">Total</th>
@@ -2026,7 +2026,7 @@ export default function Leads() {
                       <p className="font-semibold text-slate-100">{row.agentName}</p>
                       {row.agentContact && <p className="text-[11px] text-slate-500">{row.agentContact}</p>}
                       {row.batch?.batch_number != null && (
-                        <p className="text-[11px] text-slate-600">Batch #{row.batch.batch_number}</p>
+                        <p className="text-[11px] text-slate-600">Stock #{row.batch.batch_number}</p>
                       )}
                     </td>
                     <td className="px-3 py-2 text-slate-300">{row.variant_label}</td>
@@ -2246,7 +2246,7 @@ export default function Leads() {
             <option value="agent">Agent</option>
             <option value="partner">Partner</option>
             <option value="retracted">Retracted</option>
-            <option value="batch">Batch</option>
+            <option value="batch">Stock</option>
           </select>
         </div>
         <div className="max-h-[520px] overflow-auto rounded-lg border border-slate-800">
@@ -2255,7 +2255,7 @@ export default function Leads() {
               <thead className="sticky top-0 z-10 bg-slate-950/90 backdrop-blur">
                 <tr className="text-[11px] uppercase tracking-wide text-slate-500">
                   <th className="px-3 py-2 font-medium">Agent</th>
-                  <th className="px-3 py-2 font-medium">Variant</th>
+                  <th className="px-3 py-2 font-medium">Edition</th>
                   <th className="px-2 py-2 text-right font-medium">Sold</th>
                   <th className="px-2 py-2 text-right font-medium">Retracted</th>
                   <th className="px-3 py-2 font-medium">Closed</th>
@@ -2267,7 +2267,7 @@ export default function Leads() {
                     <td className="px-3 py-2">
                       <p className="font-semibold text-slate-100">{row.agentName}</p>
                       {row.batch?.batch_number != null && (
-                        <p className="text-[11px] text-slate-600">Batch #{row.batch.batch_number}</p>
+                        <p className="text-[11px] text-slate-600">Stock #{row.batch.batch_number}</p>
                       )}
                     </td>
                     <td className="px-3 py-2 text-slate-300">{row.variant_label}</td>
@@ -2377,8 +2377,8 @@ export default function Leads() {
             <table className="w-full min-w-[48rem] text-left text-xs">
               <thead className="sticky top-0 z-10 bg-slate-950/90 backdrop-blur">
                 <tr className="text-[11px] uppercase tracking-wide text-slate-500">
-                  <th className="px-3 py-2 font-medium">Batch</th>
-                  <th className="px-3 py-2 font-medium">Variant</th>
+                  <th className="px-3 py-2 font-medium">Stock #</th>
+                  <th className="px-3 py-2 font-medium">Edition</th>
                   <th className="px-2 py-2 text-right font-medium">Sent</th>
                   <th className="px-2 py-2 text-right font-medium">In central</th>
                   <th className="px-2 py-2 text-right font-medium">Held now</th>
@@ -2409,7 +2409,7 @@ export default function Leads() {
                 })}
                 {batchHistoryRows.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-3 py-6 text-center text-sm text-slate-500">No batches yet.</td>
+                    <td colSpan={8} className="px-3 py-6 text-center text-sm text-slate-500">No stock entries yet.</td>
                   </tr>
                 )}
               </tbody>

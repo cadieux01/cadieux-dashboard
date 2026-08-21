@@ -78,7 +78,7 @@ function AgentLedgerCard({ a }) {
         <table className="w-full min-w-[36rem] border-collapse text-xs">
           <thead>
             <tr className="text-slate-500">
-              <th className="pb-1 pr-3 text-left font-medium">Variant</th>
+              <th className="pb-1 pr-3 text-left font-medium">Edition</th>
               <th className="pb-1 pr-3 text-right font-medium">Received</th>
               <th className="pb-1 pr-3 text-right font-medium">Delivered</th>
               <th className="pb-1 pr-3 text-right font-medium">Returned</th>
@@ -165,7 +165,7 @@ function DriftRow({ r }) {
 }
 
 const VIEW_OPTIONS = [
-  { value: 'drift', label: 'Drift by (agent × partner × variant)' },
+  { value: 'drift', label: 'Drift by (agent × partner × edition)' },
   { value: 'ledger', label: 'Per-agent ledger' },
   { value: 'unlinked', label: 'Unlinked partner assignments (leak #1)' },
   { value: 'unbatched', label: 'Unbatched sales (leak #2 / #3)' },

@@ -122,7 +122,7 @@ export default function VariantDetail() {
       <section className="mb-6">
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Attribution breakdown</h2>
         {Object.keys(detail.reasonCounts).length === 0 ? (
-          <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No returns recorded for this variant.</div>
+          <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No returns recorded for this edition.</div>
         ) : (
           <ReasonBars
             counts={detail.reasonCounts}

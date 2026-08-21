@@ -395,7 +395,7 @@ export default function SellForPartner() {
               <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
                 Step 2
               </p>
-              <h2 className="text-sm font-semibold text-slate-100">Select variant</h2>
+              <h2 className="text-sm font-semibold text-slate-100">Select edition</h2>
             </div>
             <p className="text-[11px] text-slate-500">
               {selectedPartner
@@ -408,7 +408,7 @@ export default function SellForPartner() {
 
           {!form.partner_id ? (
             <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/30 px-3 py-4 text-center text-sm text-slate-500">
-              Pick a partner in Step 1 to see their held variants.
+              Pick a partner in Step 1 to see their held editions.
             </div>
           ) : heldVariants.length === 0 ? (
             <div className="rounded-md border border-slate-800 bg-slate-950/40 px-3 py-4 text-center text-sm text-amber-300">
@@ -420,7 +420,7 @@ export default function SellForPartner() {
                 htmlFor="sfp-variant"
                 className="mb-1 block text-xs font-semibold text-slate-300"
               >
-                Variant<span className="ml-1 text-rose-400">*</span>
+                Edition<span className="ml-1 text-rose-400">*</span>
               </label>
               <select
                 id="sfp-variant"
@@ -430,7 +430,7 @@ export default function SellForPartner() {
                 required
               >
                 {heldVariants.length > 1 && (
-                  <option value="">Choose a variant</option>
+                  <option value="">Choose an edition</option>
                 )}
                 {heldVariants.map((v) => (
                   <option key={v} value={v}>

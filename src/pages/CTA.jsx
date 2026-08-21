@@ -353,7 +353,7 @@ export default function CTA() {
           onChange={(e) => setVariantFilter(e.target.value)}
           className="dashboard-select !w-auto"
         >
-          <option value="all">All variants</option>
+          <option value="all">All editions</option>
           <option value="multigrain">Multi-Grain ({SHELF_LIFE.multigrain.days}d shelf life)</option>
           <option value="plain">Plain ({SHELF_LIFE.plain.days}d shelf life)</option>
         </select>
@@ -431,7 +431,7 @@ export default function CTA() {
               <tr className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 <th className="px-3 py-2.5 font-semibold">Status</th>
                 <th className="px-3 py-2.5 font-semibold">Partner</th>
-                <th className="px-3 py-2.5 font-semibold">Variant</th>
+                <th className="px-3 py-2.5 font-semibold">Edition</th>
                 <th className="px-3 py-2.5 font-semibold">Day</th>
                 <th className="px-3 py-2.5 font-semibold">Time left</th>
                 <th className="px-2 py-2.5 text-right font-semibold">Asgn</th>

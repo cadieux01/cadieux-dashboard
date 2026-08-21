@@ -106,7 +106,7 @@ export default function PartnerRequests() {
       {formOpen && (
         <form onSubmit={submit} className="dashboard-panel mb-5 rounded-2xl p-4">
           <div className="mb-3">
-            <label className="mb-1 block text-xs font-semibold text-slate-300">Variant</label>
+            <label className="mb-1 block text-xs font-semibold text-slate-300">Edition</label>
             <select
               value={variant}
               onChange={(e) => setVariant(e.target.value)}

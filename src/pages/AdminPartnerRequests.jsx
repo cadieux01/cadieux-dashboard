@@ -294,7 +294,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
             <table className="dashboard-table min-w-full">
               <thead>
                 <tr>
-                  <Th>Partner</Th><Th>Salesperson</Th><Th>Variant</Th><Th right>Units</Th>
+                  <Th>Partner</Th><Th>Salesperson</Th><Th>Edition</Th><Th right>Units</Th>
                   <Th>Requested</Th><Th>Accepted</Th><Th>Assigned</Th><Th>Delivered</Th>
                 </tr>
               </thead>

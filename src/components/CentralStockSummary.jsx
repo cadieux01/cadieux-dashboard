@@ -5,26 +5,30 @@ import { listBatches } from '../lib/batches'
 import { getBatchHolders } from '../lib/batchHolders'
 
 // ============================================================================
-// Central stock summary — DISPLAY-ONLY lifecycle breakdown per variant.
+// Central stock summary — DISPLAY-ONLY lifecycle breakdown per edition.
 //
 // Sections rendered top-to-bottom in this order:
 //
-//   ACTIVE    In central, non-expired. Ready to allot / assign out.
-//             (Reserved by pending allotments is called out as a caveat so
-//              the number reconciles with Available = Active − Reserved.)
-//   RUNNING   Delivered to agents / partners, non-expired, still unsold.
-//   SOLD      Sold through to end customers (all-time, across every batch).
-//   EXPIRED   Batch expiry_at ≤ now, still-unsold units (in central OR held).
+//   AVAILABLE AT HAND  In central, non-expired. Ready to assign out.
+//                      (Reserved by pending assignments called out as caveat so
+//                       Available = At Hand − Reserved.)
+//   DISPATCHED         Delivered to agents / partners, non-expired, still unsold.
+//   SOLD OUT           Sold through to end customers (all-time, across every batch).
+//   EXPIRED            Batch expiry_at ≤ now, still-unsold units (in central OR held).
 //
 // Derivation per batch (identity: qty = qty_remaining + held + sold):
 //   held = Σ getBatchHolders()[batch.id].units
 //   sold = max(0, qty − qty_remaining − held)
 //   expired = expiry_at ≤ now
-//   → expired batch: EXPIRED += qty_remaining + held; SOLD += sold
-//   → live batch:    ACTIVE += qty_remaining; RUNNING += held; SOLD += sold
+//   → expired batch: EXPIRED  += qty_remaining + held; SOLD OUT += sold
+//   → live batch:    AT HAND  += qty_remaining;        DISPATCHED += held; SOLD OUT += sold
 //
 // Nothing here changes writes, RPCs, triggers, allot_guard, FIFO, or the
 // assignment chain. Pure additive READ over listBatches() + getBatchHolders().
+//
+// NOTE: The lifecycle keys are still `active/running/sold/expired` in the
+// underlying data shape (kept to avoid breaking consumers); only display
+// labels have been renamed.
 //
 //   • Controlled: pass `pool` (from getStockPool()) when the parent already
 //     loaded it (Allot). We still self-fetch batches + holders for lifecycle.
@@ -66,8 +70,8 @@ function computeLifecycle(batches, holdersByBatch, nowMs) {
 const SECTIONS = [
   {
     key: 'active',
-    label: 'Active',
-    caption: 'In central, non-expired · ready to allot',
+    label: 'Available Stock at Hand',
+    caption: 'In central, non-expired · ready to assign',
     dotCls: 'bg-emerald-400',
     borderCls: 'border-emerald-500/25',
     bgCls: 'bg-emerald-500/5',
@@ -75,7 +79,7 @@ const SECTIONS = [
   },
   {
     key: 'running',
-    label: 'Running',
+    label: 'Dispatched',
     caption: 'With agents / partners · non-expired, unsold',
     dotCls: 'bg-amber-400',
     borderCls: 'border-amber-500/25',
@@ -84,7 +88,7 @@ const SECTIONS = [
   },
   {
     key: 'sold',
-    label: 'Sold',
+    label: 'Sold Out',
     caption: 'Sold through to end customers · all-time',
     dotCls: 'bg-slate-400',
     borderCls: 'border-slate-700',
@@ -176,7 +180,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     <div className={CARD}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-100">Central stock</h2>
-        <p className="text-xs text-slate-500">Active → Running → Sold → Expired</p>
+        <p className="text-xs text-slate-500">At Hand → Dispatched → Sold Out → Expired</p>
       </div>
 
       <div className="space-y-3">
@@ -220,7 +224,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
               {s.key === 'active' && reservedTotal > 0 && (
                 <p className="mt-2 text-[11px] leading-snug text-amber-300/80">
                   {reservedTotal} unit{reservedTotal === 1 ? '' : 's'} reserved by pending
-                  allotments{reservedByVariant.multigrain > 0 || reservedByVariant.plain > 0 ? ' — ' : ''}
+                  assignments{reservedByVariant.multigrain > 0 || reservedByVariant.plain > 0 ? ' — ' : ''}
                   {reservedByVariant.multigrain > 0 && (
                     <span>{reservedByVariant.multigrain} {VARIANTS.multigrain?.short || 'multigrain'}</span>
                   )}
@@ -228,7 +232,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
                   {reservedByVariant.plain > 0 && (
                     <span>{reservedByVariant.plain} {VARIANTS.plain?.short || 'plain'}</span>
                   )}
-                  . Available to allot = Active − Reserved.
+                  . Available to assign = At Hand − Reserved.
                 </p>
               )}
             </div>

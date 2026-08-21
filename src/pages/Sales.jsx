@@ -378,7 +378,7 @@ function AgentInsightsSection({ agentId }) {
                     <p className="text-sm font-bold text-emerald-300">{variant.sold} sold</p>
                   </div>
                   {variant.partners.length === 0 ? (
-                    <p className="text-xs text-slate-500">No sales for this variant yet.</p>
+                    <p className="text-xs text-slate-500">No sales for this edition yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {variant.partners.map((p, i) => {
@@ -785,8 +785,8 @@ export default function Sales() {
           <section className="dashboard-panel rounded-[32px] p-5 sm:p-6">
             <div className="mb-5 flex items-center gap-2">
               <span className="text-lg" aria-hidden>📊</span>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Variant Performance</h2>
-              <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Tap a variant</span>
+              <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Edition Performance</h2>
+              <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Tap an edition</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[

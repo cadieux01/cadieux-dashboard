@@ -426,7 +426,7 @@ export default function AgentProfilePage() {
                 <table className="dashboard-table min-w-full">
                   <thead>
                     <tr>
-                      <Th>Partner</Th><Th>Variant</Th><Th right>Units</Th><Th>Source</Th>
+                      <Th>Partner</Th><Th>Edition</Th><Th right>Units</Th><Th>Source</Th>
                       <Th>Requested</Th><Th>Accepted</Th><Th>Assigned</Th><Th>Delivered</Th><Th right>Status</Th>
                     </tr>
                   </thead>
@@ -618,7 +618,7 @@ export default function AgentProfilePage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="dashboard-table min-w-full">
                 <thead>
-                  <tr><Th>Date</Th><Th>Partner</Th><Th>Variant</Th><Th right>Units</Th><Th>Reason</Th><Th>Notes</Th></tr>
+                  <tr><Th>Date</Th><Th>Partner</Th><Th>Edition</Th><Th right>Units</Th><Th>Reason</Th><Th>Notes</Th></tr>
                 </thead>
                 <tbody>
                   {retrPaged.map((r) => (
@@ -662,7 +662,7 @@ export default function AgentProfilePage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="dashboard-table min-w-full">
               <thead>
-                <tr><Th>Date</Th><Th>Stall</Th><Th>Variant</Th><Th right>Units</Th><Th>Source</Th><Th>Notes</Th></tr>
+                <tr><Th>Date</Th><Th>Stall</Th><Th>Edition</Th><Th right>Units</Th><Th>Source</Th><Th>Notes</Th></tr>
               </thead>
               <tbody>
                 {profile.stallSupplies.map((ss) => (

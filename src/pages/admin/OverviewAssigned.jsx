@@ -12,7 +12,7 @@ import { formatDateDDMMYY } from '../../lib/date'
 import { PageHeader, StatTile, Pagination, FadeIn, downloadCsv } from '../../components/drilldown/Shared'
 
 const VARIANT_OPTIONS = [
-  { value: 'all', label: 'All variants' },
+  { value: 'all', label: 'All editions' },
   { value: 'multigrain', label: 'Multi-Grain' },
   { value: 'plain', label: 'Plain' },
 ]
@@ -194,7 +194,7 @@ export default function OverviewAssigned() {
         <select value={filter.range} onChange={(e) => setFilter({ ...filter, range: e.target.value })} className="dashboard-select" aria-label="Date range">
           {DRILLDOWN_RANGES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <select value={filter.variant} onChange={(e) => setFilter({ ...filter, variant: e.target.value })} className="dashboard-select" aria-label="Variant">
+        <select value={filter.variant} onChange={(e) => setFilter({ ...filter, variant: e.target.value })} className="dashboard-select" aria-label="Edition">
           {VARIANT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <select value={filter.partnerId} onChange={(e) => setFilter({ ...filter, partnerId: e.target.value })} className="dashboard-select" aria-label="Partner">

@@ -235,9 +235,9 @@ export default function AgentUnits({ agentId, canManage = false }) {
                     onChange={(e) => setForm({ ...form, batch_id: e.target.value })}
                     className="dashboard-select"
                   >
-                    <option value="">Source batch (optional)…</option>
+                    <option value="">Source stock (optional)…</option>
                     {opts.map((b) => (
-                      <option key={b.id} value={b.id}>Batch #{b.batch_number}</option>
+                      <option key={b.id} value={b.id}>Stock #{b.batch_number}</option>
                     ))}
                   </select>
                 )

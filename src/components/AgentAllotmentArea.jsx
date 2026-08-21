@@ -16,7 +16,7 @@ import AllotmentInbox from './AllotmentInbox'
 
 const TABS = [
   { key: 'units', label: 'Units' },
-  { key: 'allotment', label: 'Allotment' },
+  { key: 'allotment', label: 'Assignments' },
 ]
 
 export default function AgentAllotmentArea({ agentId, defaultTab = 'units', allotmentOnly = false }) {

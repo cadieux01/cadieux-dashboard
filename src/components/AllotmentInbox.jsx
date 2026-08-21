@@ -97,7 +97,7 @@ export default function AllotmentInbox({ agentId }) {
   if (loading) {
     return (
       <div className={CARD}>
-        <p className="text-sm text-slate-400">Loading allotments…</p>
+        <p className="text-sm text-slate-400">Loading assignments…</p>
       </div>
     )
   }
@@ -118,12 +118,12 @@ export default function AllotmentInbox({ agentId }) {
 
   return (
     <div className={CARD}>
-      <h2 className="mb-4 text-lg font-semibold text-slate-100">Allotments from admin</h2>
+      <h2 className="mb-4 text-lg font-semibold text-slate-100">Assignments from admin</h2>
 
       {/* Totals header */}
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-emerald-600/40 bg-emerald-500/10 px-4 py-4 text-center">
-          <p className="text-xs uppercase tracking-wide text-emerald-300">Total Allotted (accepted)</p>
+          <p className="text-xs uppercase tracking-wide text-emerald-300">Total Assigned (accepted)</p>
           <p className="mt-1 font-display text-3xl font-bold text-emerald-300">{totalAccepted}</p>
         </div>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-4 text-center">
@@ -135,7 +135,7 @@ export default function AllotmentInbox({ agentId }) {
       {err && <p className="mb-3 text-sm font-semibold text-rose-400">{err}</p>}
 
       {pending.length === 0 ? (
-        <p className="text-sm text-slate-400">No pending allotments.</p>
+        <p className="text-sm text-slate-400">No pending assignments.</p>
       ) : (
         <div className="space-y-2">
           {pending.map((a) => {

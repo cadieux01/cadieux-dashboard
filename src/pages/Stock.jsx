@@ -5,15 +5,15 @@ import Allot from './Allot'
 
 // ============================================================================
 // Stock (admin) — single home for the two halves of central inventory:
-//   • Batches: create / edit production batches with their shelf-life clock.
-//   • Allot:   hand non-expired central units to a sales exec.
-// They were two separate nav items (/admin/central-stock + /admin/allot);
-// merged here behind one "Stock" nav item with tabs. Old routes redirect in.
+//   • Stock:   create / edit production stock entries with their shelf-life clock.
+//   • Assign:  hand non-expired central units to a sales agent.
+// Internal tab ids ('batches','allot') and URL param `?tab=allot` are kept
+// as-is for URL backward compatibility; only display labels changed.
 // ============================================================================
 
 const TABS = [
-  { id: 'batches', label: 'Batches' },
-  { id: 'allot', label: 'Allot' },
+  { id: 'batches', label: 'Stock' },
+  { id: 'allot', label: 'Assign' },
 ]
 
 export default function Stock() {
@@ -27,7 +27,7 @@ export default function Stock() {
         <div className="min-w-0">
           <h1 className="dashboard-title">Stock</h1>
           <p className="dashboard-subtitle hidden truncate sm:block">
-            Manage production batches and allot central units to your execs.
+            Manage production stock and assign central units to your agents.
           </p>
         </div>
       </div>
