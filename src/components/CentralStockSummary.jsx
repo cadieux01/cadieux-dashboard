@@ -1,68 +1,42 @@
 import { useEffect, useState } from 'react'
 import { VARIANTS } from '../lib/demoData'
 import { getStockPool } from '../lib/allot'
-import { listBatches } from '../lib/batches'
-import { getBatchHolders } from '../lib/batchHolders'
+import {
+  fetchCentralLifecycle,
+  computeLifecycle,
+  assertLifecycleReconciles,
+} from '../lib/lifecycle'
 
 // ============================================================================
 // Central stock summary — DISPLAY-ONLY lifecycle breakdown per edition.
 //
-// Sections rendered top-to-bottom in this order:
+// The four buckets are derived in src/lib/lifecycle.js. See that file for the
+// full derivation. Summary:
 //
-//   AVAILABLE AT HAND  In central, non-expired. Ready to assign out.
-//                      (Reserved by pending assignments called out as caveat so
-//                       Available = At Hand − Reserved.)
-//   DISPATCHED         Delivered to agents / partners, non-expired, still unsold.
-//   SOLD OUT           Sold through to end customers (all-time, across every batch).
-//   EXPIRED            Batch expiry_at ≤ now, still-unsold units (in central OR held).
+//   AVAILABLE AT HAND  central_stock_batches.quantity_remaining, non-expired,
+//                      archived_at IS NULL. (Reserved by pending assignments is
+//                      called out as a caveat: Available = At Hand − Reserved.)
+//   DISPATCHED         held by agents + partners on LIVE batches (from
+//                      getBatchHolders — ledger FIFO for agents, sales-row
+//                      remainders for partners; NOT from partner_assignments.units
+//                      which is a mutable/drained remaining-balance column).
+//   SOLD OUT           Σ sales.units_sold (real customer sales, not a residual).
+//   EXPIRED            central-remaining on expired batches PLUS units held on a
+//                      batch whose expiry_at ≤ now.
 //
-// Derivation per batch (identity: qty = qty_remaining + held + sold):
-//   held = Σ getBatchHolders()[batch.id].units
-//   sold = max(0, qty − qty_remaining − held)
-//   expired = expiry_at ≤ now
-//   → expired batch: EXPIRED  += qty_remaining + held; SOLD OUT += sold
-//   → live batch:    AT HAND  += qty_remaining;        DISPATCHED += held; SOLD OUT += sold
-//
-// Nothing here changes writes, RPCs, triggers, allot_guard, FIFO, or the
-// assignment chain. Pure additive READ over listBatches() + getBatchHolders().
-//
-// NOTE: The lifecycle keys are still `active/running/sold/expired` in the
-// underlying data shape (kept to avoid breaking consumers); only display
-// labels have been renamed.
+// The prior computeLifecycle used `sold = qty − rem − held` as a residual,
+// which silently included retracted sales and any accounting slack — inflating
+// Sold Out. This component now reads sales.units_sold directly (with a single
+// shared product_variant → edition mapping in lifecycle.js) and asserts the
+// full identity in dev mode.
 //
 //   • Controlled: pass `pool` (from getStockPool()) when the parent already
-//     loaded it (Allot). We still self-fetch batches + holders for lifecycle.
+//     loaded it (Assign). We still self-fetch lifecycle data.
 //   • Self-fetching: omit `pool`; re-fetches whenever `refreshKey` changes.
 // ============================================================================
 
 const VARIANT_KEYS = ['multigrain', 'plain']
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
-
-function computeLifecycle(batches, holdersByBatch, nowMs) {
-  const zero = () => ({ active: 0, running: 0, sold: 0, expired: 0 })
-  const perVariant = { multigrain: zero(), plain: zero() }
-  for (const b of batches || []) {
-    const v = b.variant
-    if (!perVariant[v]) continue
-    const rem = Number(b.quantity_remaining || 0)
-    const qty = Number(b.quantity || 0)
-    const held = (holdersByBatch?.[b.id] || []).reduce(
-      (s, h) => s + Number(h.units || 0),
-      0,
-    )
-    const sold = Math.max(0, qty - rem - held)
-    const expMs = b.expiry_at ? new Date(b.expiry_at).getTime() : null
-    const isExpired = expMs != null && expMs <= nowMs
-    if (isExpired) {
-      perVariant[v].expired += rem + held
-    } else {
-      perVariant[v].active += rem
-      perVariant[v].running += held
-    }
-    perVariant[v].sold += sold
-  }
-  return perVariant
-}
 
 // Colour + tone tokens per lifecycle group, kept consistent with the rest of
 // the app (emerald=active, amber=running/reserved, slate=neutral/sold,
@@ -121,8 +95,7 @@ function VariantChip({ v, value, numberCls }) {
 
 export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
   const [poolState, setPoolState] = useState(null)
-  const [batches, setBatches] = useState([])
-  const [holders, setHolders] = useState({})
+  const [data, setData] = useState({ batches: [], sales: [], holdersByBatch: {} })
   const [now, setNow] = useState(Date.now())
 
   // Pool: controlled or self-fetched (kept for the Reserved caveat under Active).
@@ -139,17 +112,18 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     }
   }, [poolProp, refreshKey])
 
-  // Batches + holders drive the 4-way lifecycle split. Always self-fetched
-  // because they aren't otherwise on Allot; refetched with refreshKey.
+  // Lifecycle inputs: non-archived batches + sales + per-batch holders.
+  // Always self-fetched because the parent (Assign) doesn't otherwise need
+  // them; refetched with refreshKey.
   useEffect(() => {
     let alive = true
-    Promise.all([listBatches(), getBatchHolders()])
-      .then(([bs, hs]) => {
-        if (!alive) return
-        setBatches(bs || [])
-        setHolders(hs || {})
+    fetchCentralLifecycle()
+      .then((next) => {
+        if (alive) setData(next)
       })
-      .catch((e) => console.warn('CentralStockSummary batches load failed:', e.message))
+      .catch((e) =>
+        console.warn('CentralStockSummary lifecycle load failed:', e.message),
+      )
     return () => {
       alive = false
     }
@@ -163,7 +137,25 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
   }, [])
 
   const pool = poolProp !== undefined ? poolProp : poolState
-  const lifecycle = computeLifecycle(batches, holders, now)
+  const lifecycle = computeLifecycle({
+    batches: data.batches,
+    holdersByBatch: data.holdersByBatch,
+    sales: data.sales,
+    nowMs: now,
+  })
+
+  // Dev-mode identity guard. Silent in prod builds.
+  useEffect(() => {
+    if (import.meta.env.MODE !== 'development') return
+    assertLifecycleReconciles(lifecycle)
+    // Recheck when the tallies change, not on every tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    lifecycle.multigrain.qty, lifecycle.multigrain.active, lifecycle.multigrain.running,
+    lifecycle.multigrain.sold, lifecycle.multigrain.expired, lifecycle.multigrain.retracted,
+    lifecycle.plain.qty,      lifecycle.plain.active,      lifecycle.plain.running,
+    lifecycle.plain.sold,     lifecycle.plain.expired,     lifecycle.plain.retracted,
+  ])
 
   const totals = SECTIONS.reduce((acc, s) => {
     acc[s.key] = VARIANT_KEYS.reduce((sum, v) => sum + (lifecycle[v]?.[s.key] || 0), 0)
