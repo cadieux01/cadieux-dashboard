@@ -15,6 +15,7 @@ import { getBatchHolders } from '../lib/batchHolders'
 import BatchHoldersCell from '../components/BatchHoldersCell'
 import { getAgentBalance, getAgentHoldingsByBatch, retractAgentToCentral, retractSaleToCentral } from '../lib/agentInventory'
 import { getPartnerVariantAvailable, retractFromPartner, recordAgentSaleForPartner } from '../lib/partnerInventory'
+import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
 import { createAssignment, variantLabel } from '../lib/partnerWorkflow'
 import { verifyPayment, getProofSignedUrl } from '../lib/payments'
 import { formatDateDDMMYY, formatDateTimeDDMMYY } from '../lib/date'
@@ -90,6 +91,9 @@ function useInfiniteList(items, step = 3) {
   return { visible: capped, sentinelRef, hasMore: capped < total }
 }
 
+// 10-digit phone required for buyer capture on the Add-Sale form.
+const PHONE_RE = /^\d{10}$/
+
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Status' },
   { value: 'new', label: 'New' },
@@ -138,9 +142,14 @@ export default function Leads() {
     units: '',
     buyer_name: '',
     buyer_contact: '',
+    buyer_location: '',
     notes: '',
   })
   const [saleEntryPartnerAvailable, setSaleEntryPartnerAvailable] = useState(null)
+  // Live unit prices from logistics.price_settings. Loaded once at mount so
+  // that the DISPLAYED price === the CHARGED price for the length of this
+  // session. Sell forms stay disabled until this resolves.
+  const [prices, setPrices] = useState(null)
   const [retractFormData, setRetractFormData] = useState({
     target: 'partner',       // 'partner' | 'agent' (agent target is admin-only)
     destination: 'agent',    // partner branch: 'agent' (default) | 'central' (admin-only)
@@ -961,6 +970,25 @@ export default function Leads() {
     setSalesPage(1)
   }, [salesItemsPerPage])
 
+  // Load current unit prices once at mount. Demo mode uses old fallbacks so
+  // its stubbed screens still render meaningfully.
+  useEffect(() => {
+    if (isDemo) {
+      setPrices({ multigrain: 149, plain: 109 })
+      return
+    }
+    let cancelled = false
+    ;(async () => {
+      try {
+        const settings = await getPriceSettings()
+        if (!cancelled) setPrices(priceMapOf(settings))
+      } catch (err) {
+        console.warn('Failed to load price_settings — sell forms will stay disabled.', err)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [isDemo])
+
   const today = new Date()
   today.setHours(0, 0, 0, 0) // Normalize to start of day
   
@@ -1000,12 +1028,17 @@ export default function Leads() {
 
     // When only a single variant is assigned, tag the row with that variant so
     // downstream views can attribute it cleanly; mixed assignments stay null.
-    const singleVariant =
+    // Unit price is stamped from LIVE price_settings (loaded at mount) rather
+    // than the old hardcoded VARIANTS.*.price — same cached value both here
+    // (display) and on the DB row (audit).
+    const singleVariantKey =
       multigrainAssigned > 0 && plainAssigned === 0
-        ? VARIANTS.multigrain
+        ? 'multigrain'
         : plainAssigned > 0 && multigrainAssigned === 0
-          ? VARIANTS.plain
+          ? 'plain'
           : null
+    const singleVariant = singleVariantKey ? VARIANTS[singleVariantKey] : null
+    const singleVariantPrice = singleVariantKey ? prices?.[singleVariantKey] ?? null : null
 
     try {
 
@@ -1021,7 +1054,7 @@ export default function Leads() {
         units_sold: 0,
         date_of_assignment: assignmentDate,
         product_variant: singleVariant?.name || null,
-        unit_price: singleVariant?.price || null,
+        unit_price: singleVariantPrice,
       };
 
 
@@ -1065,7 +1098,7 @@ export default function Leads() {
             date_of_assignment: assignmentDate,
             retracted_units: retractedUnits,
             product_variant: singleVariant?.name || null,
-            unit_price: singleVariant?.price || null,
+            unit_price: singleVariantPrice,
           })
           .eq('id', editingSaleId)
 
@@ -1392,18 +1425,46 @@ export default function Leads() {
       alert(`Partner has only ${saleEntryPartnerAvailable} × ${vLabel} in hand — cannot record ${units}.`)
       return
     }
+    const buyerName = saleEntryFormData.buyer_name.trim()
+    const buyerContact = saleEntryFormData.buyer_contact.trim()
+    const buyerLocation = saleEntryFormData.buyer_location.trim()
+    if (!buyerName) {
+      alert('Buyer name is required.')
+      return
+    }
+    if (!PHONE_RE.test(buyerContact)) {
+      alert('Enter a valid 10-digit buyer phone number.')
+      return
+    }
+    if (!prices) {
+      alert('Prices are still loading. Please try again in a moment.')
+      return
+    }
+    const unitPrice = prices[saleEntryFormData.variant] ?? null
 
     try {
       const trainer = trainers.find(t => t.id === saleEntryFormData.trainer_id)
-      await recordAgentSaleForPartner({
+      const receipt = await recordAgentSaleForPartner({
         agentId: profile.id,
         partnerId: saleEntryFormData.trainer_id,
         variant: saleEntryFormData.variant,
         units,
-        buyerName: saleEntryFormData.buyer_name || null,
-        buyerContact: saleEntryFormData.buyer_contact || null,
+        unitPrice,
+        buyerName,
+        buyerContact,
         customerNotes: saleEntryFormData.notes || null,
       })
+
+      // Optional buyer_location: recorded post-RPC on the sale row the RPC
+      // created/updated. record_agent_sale_for_partner doesn't accept
+      // p_buyer_location; RLS is_admin_or_sales() covers this UPDATE.
+      if (buyerLocation && receipt?.last_sale_id) {
+        const { error: locErr } = await supabase
+          .from('sales')
+          .update({ buyer_location: buyerLocation })
+          .eq('id', receipt.last_sale_id)
+        if (locErr) console.warn('Failed to stamp buyer_location:', locErr)
+      }
 
       await logAuditEvent({
         actionType: 'CREATE',
@@ -1414,6 +1475,10 @@ export default function Leads() {
           trainer_id: saleEntryFormData.trainer_id,
           variant: saleEntryFormData.variant,
           units,
+          unit_price: unitPrice,
+          buyer_name: buyerName,
+          buyer_contact: buyerContact,
+          buyer_location: buyerLocation || null,
         },
         metadata: {
           trainer_id: saleEntryFormData.trainer_id,
@@ -1427,6 +1492,7 @@ export default function Leads() {
         units: '',
         buyer_name: '',
         buyer_contact: '',
+        buyer_location: '',
         notes: '',
       })
       setIsAddSaleEntryModalOpen(false)
@@ -1453,6 +1519,7 @@ export default function Leads() {
       units: '',
       buyer_name: '',
       buyer_contact: '',
+      buyer_location: '',
       notes: '',
     })
   }
@@ -2550,14 +2617,14 @@ export default function Leads() {
             return (
               <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <NumberStepper
-                  label={`Multi-Grain (₹${VARIANTS.multigrain.price})`}
+                  label={`Multi-Grain${prices?.multigrain != null ? ` (₹${prices.multigrain})` : ''}`}
                   value={saleFormData.multigrain_assigned}
                   onChange={(value) => setSaleFormData({ ...saleFormData, multigrain_assigned: value })}
                   max={capMg}
                   hint={!isAdmin && !isEditing ? `${mgAvail} available` : undefined}
                 />
                 <NumberStepper
-                  label={`Plain (₹${VARIANTS.plain.price})`}
+                  label={`Plain${prices?.plain != null ? ` (₹${prices.plain})` : ''}`}
                   value={saleFormData.plain_assigned}
                   onChange={(value) => setSaleFormData({ ...saleFormData, plain_assigned: value })}
                   max={capPl}
@@ -2572,7 +2639,9 @@ export default function Leads() {
             const mg = parseInt(saleFormData.multigrain_assigned) || 0
             const pl = parseInt(saleFormData.plain_assigned) || 0
             const totalUnits = mg + pl
-            const totalValue = mg * VARIANTS.multigrain.price + pl * VARIANTS.plain.price
+            const mgP = prices?.multigrain ?? 0
+            const plP = prices?.plain ?? 0
+            const totalValue = mg * mgP + pl * plP
             return (
               <div className="mb-4 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2.5">
                 <div className="flex items-center justify-between text-sm">
@@ -2594,7 +2663,9 @@ export default function Leads() {
           {!editingSaleId && (() => {
             const mg = parseInt(saleFormData.multigrain_assigned) || 0
             const pl = parseInt(saleFormData.plain_assigned) || 0
-            const gross = mg * VARIANTS.multigrain.price + pl * VARIANTS.plain.price
+            const mgP = prices?.multigrain ?? 0
+            const plP = prices?.plain ?? 0
+            const gross = mg * mgP + pl * plP
             const partner = trainers.find((t) => t.id === saleFormData.trainer_id)
             const clampPct = (v) => Math.min(100, Math.max(0, Number(v) || 0))
             const mgMargin = clampPct(partner?.margin_percent_multigrain ?? partner?.margin_percent)
@@ -2602,8 +2673,8 @@ export default function Leads() {
             const mgSet = partner?.margin_percent_multigrain != null || partner?.margin_percent != null
             const plSet = partner?.margin_percent_plain != null || partner?.margin_percent != null
             const owed = Math.round(
-              mg * VARIANTS.multigrain.price * (100 - mgMargin) +
-              pl * VARIANTS.plain.price * (100 - plMargin)
+              mg * mgP * (100 - mgMargin) +
+              pl * plP * (100 - plMargin)
             ) / 100
             const isCredit = saleFormData.payment_method !== 'paid'
             return (
@@ -2885,16 +2956,35 @@ export default function Leads() {
           </div>
 
           <FormField
-            label="Buyer Name (optional)"
+            label="Buyer Name"
             value={saleEntryFormData.buyer_name}
             onChange={(value) => setSaleEntryFormData({ ...saleEntryFormData, buyer_name: value })}
             placeholder="e.g. Ravi Kumar"
+            required
           />
           <FormField
-            label="Buyer Contact (optional)"
+            label="Buyer Contact"
+            type="tel"
             value={saleEntryFormData.buyer_contact}
-            onChange={(value) => setSaleEntryFormData({ ...saleEntryFormData, buyer_contact: value })}
-            placeholder="Phone or email"
+            onChange={(value) =>
+              setSaleEntryFormData({
+                ...saleEntryFormData,
+                buyer_contact: value.replace(/\D/g, '').slice(0, 10),
+              })
+            }
+            placeholder="10-digit mobile number"
+            required
+            error={
+              saleEntryFormData.buyer_contact && !PHONE_RE.test(saleEntryFormData.buyer_contact.trim())
+                ? 'Enter a valid 10-digit number.'
+                : undefined
+            }
+          />
+          <FormField
+            label="Buyer Location"
+            value={saleEntryFormData.buyer_location}
+            onChange={(value) => setSaleEntryFormData({ ...saleEntryFormData, buyer_location: value })}
+            placeholder="Area / landmark (optional)"
           />
           <FormField
             label="Notes (optional)"
@@ -2903,6 +2993,16 @@ export default function Leads() {
             onChange={(value) => setSaleEntryFormData({ ...saleEntryFormData, notes: value })}
             placeholder="Any additional details"
           />
+
+          {/* Live-price preview so the agent sees exactly what will be stamped
+              on the sale row (matches the RPC's p_unit_price arg). */}
+          {saleEntryFormData.variant && prices && (
+            <div className="mb-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-slate-300">
+              Unit price: ₹{prices[saleEntryFormData.variant] ?? '—'} · Line total: ₹
+              {((parseInt(saleEntryFormData.units) || 0) *
+                (prices[saleEntryFormData.variant] || 0)).toLocaleString()}
+            </div>
+          )}
 
           {saleEntryFormData.trainer_id && saleEntryPartnerAvailable === 0 && (
             <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
@@ -2921,11 +3021,14 @@ export default function Leads() {
             <button
               type="submit"
               disabled={
+                !prices ||
                 !saleEntryFormData.trainer_id ||
                 !saleEntryFormData.variant ||
                 !parseInt(saleEntryFormData.units) ||
                 saleEntryPartnerAvailable === 0 ||
-                (saleEntryPartnerAvailable !== null && parseInt(saleEntryFormData.units) > saleEntryPartnerAvailable)
+                (saleEntryPartnerAvailable !== null && parseInt(saleEntryFormData.units) > saleEntryPartnerAvailable) ||
+                !saleEntryFormData.buyer_name.trim() ||
+                !PHONE_RE.test(saleEntryFormData.buyer_contact.trim())
               }
               className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-[#fbf3d4] rounded-lg transition-colors font-medium disabled:cursor-not-allowed disabled:opacity-50"
             >

@@ -43,7 +43,7 @@ export default function PartnerProfile() {
       // Calculate revenue (units sold - retracted) * unit price
       const totalRevenue = ordersData?.reduce((sum, o) => {
         const effectiveSold = Math.max(0, (o.units_sold || 0) - (o.units_retracted || 0))
-        return sum + (effectiveSold * (o.unit_price || 100))
+        return sum + (effectiveSold * (o.unit_price || 0))
       }, 0) || 0
 
       setStats({

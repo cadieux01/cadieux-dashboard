@@ -13,6 +13,7 @@ import { formatDateDDMMYY } from '../lib/date'
 import { demoBlock, demoPartnerSales } from '../lib/demoData'
 import { listMyAssignments, listMyRequests } from '../lib/partnerWorkflow'
 import { recordPartnerSale } from '../lib/partnerInventory'
+import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
 import PartnerUnsold from '../components/PartnerUnsold'
 import PartnerPayments from '../components/PartnerPayments'
 import {
@@ -24,11 +25,22 @@ import {
   isLastDay,
 } from '../lib/shelfLife'
 
-const QUICK_SALE_DEFAULTS = { mg_units: 0, plain_units: 0, customer_name: '', customer_phone: '' }
+// 10-digit phone required for buyer capture on every sale form.
+const PHONE_RE = /^\d{10}$/
 
+const QUICK_SALE_DEFAULTS = {
+  mg_units: 0,
+  plain_units: 0,
+  customer_name: '',
+  customer_phone: '',
+  buyer_location: '',
+}
+
+// Prices are read at mount from logistics.price_settings — no hardcoded ₹ here.
+// `name` + `short` are UI labels only; unit_price arrives via the `prices` state.
 const VARIANTS = {
-  multigrain: { name: 'Multi-Grain High Protein Bread', short: 'Multigrain', price: 149 },
-  plain: { name: 'Plain High Protein Bread', short: 'Plain', price: 109 },
+  multigrain: { name: 'Multi-Grain High Protein Bread', short: 'Multigrain' },
+  plain: { name: 'Plain High Protein Bread', short: 'Plain' },
 }
 
 // A fresh, empty "Add Customer" form. Supports selecting BOTH variants on one
@@ -38,6 +50,7 @@ const VARIANTS = {
 const emptyCustomerForm = () => ({
   buyer_name: '',
   buyer_contact: '',
+  buyer_location: '',
   mg_selected: false,
   pl_selected: false,
   mg_units: '',
@@ -56,11 +69,11 @@ const variantFromSale = (sale) => {
   return null
 }
 
-// Per-sale revenue: prefer the unit price stored at time of sale, fall back to
-// the variant's current price, and finally to 0 for legacy rows.
+// Per-sale revenue: uses the unit price stored at time of sale. Never
+// fabricates a price for a row that has none — legacy/null rows contribute 0.
 const saleRevenue = (sale) => {
   const units = sale.units_sold || 0
-  const price = sale.unit_price ?? variantFromSale(sale)?.price ?? 0
+  const price = Number(sale.unit_price) || 0
   return units * price
 }
 
@@ -84,6 +97,10 @@ export default function PartnerDashboard() {
   const [quickSaleData, setQuickSaleData] = useState(QUICK_SALE_DEFAULTS)
   const [quickToast, setQuickToast] = useState(null)
   const [savedToast, setSavedToast] = useState(null)
+  // Live unit prices from logistics.price_settings. Loaded once at mount so
+  // that DISPLAYED price === CHARGED price for the length of this session.
+  // Sell buttons stay disabled until this resolves.
+  const [prices, setPrices] = useState(null)
   // Live Home: auto-refetch on focus/visibility + a short poll so an accepted
   // request or a changed assignment status from an agent shows up on its own,
   // without a manual reload (Supabase realtime is not enabled on the logistics
@@ -93,17 +110,22 @@ export default function PartnerDashboard() {
     { auto: true, intervalMs: 8000 },
   )
 
+  const mgPrice = prices?.multigrain ?? 0
+  const plPrice = prices?.plain ?? 0
+
   const mgUnits = parseInt(customerFormData.mg_units) || 0
   const plUnits = parseInt(customerFormData.pl_units) || 0
   const previewRevenue =
-    (customerFormData.mg_selected ? mgUnits * VARIANTS.multigrain.price : 0) +
-    (customerFormData.pl_selected ? plUnits * VARIANTS.plain.price : 0)
+    (customerFormData.mg_selected ? mgUnits * mgPrice : 0) +
+    (customerFormData.pl_selected ? plUnits * plPrice : 0)
 
   const quickMgUnits = parseInt(quickSaleData.mg_units) || 0
   const quickPlUnits = parseInt(quickSaleData.plain_units) || 0
-  const quickTotal = quickMgUnits * VARIANTS.multigrain.price + quickPlUnits * VARIANTS.plain.price
+  const quickTotal = quickMgUnits * mgPrice + quickPlUnits * plPrice
   const quickPhone = quickSaleData.customer_phone.trim()
-  const quickPhoneValid = !quickPhone || /^\d{10}$/.test(quickPhone)
+  // Buyer contact is REQUIRED on every sale form — must be exactly 10 digits.
+  const quickPhoneValid = PHONE_RE.test(quickPhone)
+  const quickNameValid = quickSaleData.customer_name.trim().length > 0
 
   const closeQuickSale = () => {
     setIsQuickSaleOpen(false)
@@ -116,7 +138,9 @@ export default function PartnerDashboard() {
       errors.buyer_name = 'Name must be at least 2 characters.'
     }
     const contact = customerFormData.buyer_contact.trim()
-    if (contact && !/^\d{10}$/.test(contact)) {
+    if (!contact) {
+      errors.buyer_contact = 'Customer phone is required.'
+    } else if (!PHONE_RE.test(contact)) {
       errors.buyer_contact = 'Enter a valid 10-digit number.'
     }
     if (!customerFormData.mg_selected && !customerFormData.pl_selected) {
@@ -132,15 +156,34 @@ export default function PartnerDashboard() {
   }
 
   const isCustomerFormValid =
+    !!prices &&
     customerFormData.buyer_name.trim().length >= 2 &&
+    PHONE_RE.test(customerFormData.buyer_contact.trim()) &&
     (customerFormData.mg_selected || customerFormData.pl_selected) &&
     (!customerFormData.mg_selected || mgUnits >= 1) &&
-    (!customerFormData.pl_selected || plUnits >= 1) &&
-    (!customerFormData.buyer_contact.trim() || /^\d{10}$/.test(customerFormData.buyer_contact.trim()))
+    (!customerFormData.pl_selected || plUnits >= 1)
 
   useEffect(() => {
     fetchTrainerAndSales()
   }, [profile])
+
+  // Load current unit prices once at mount. Demo mode skips (uses fallbacks).
+  useEffect(() => {
+    if (isDemo) {
+      setPrices({ multigrain: 149, plain: 109 })
+      return
+    }
+    let cancelled = false
+    ;(async () => {
+      try {
+        const settings = await getPriceSettings()
+        if (!cancelled) setPrices(priceMapOf(settings))
+      } catch (err) {
+        console.warn('Failed to load price_settings — sell forms will stay disabled.', err)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [isDemo])
 
   const fetchTrainerAndSales = async () => {
     if (isDemo) {
@@ -219,6 +262,10 @@ export default function PartnerDashboard() {
       setFormErrors(errors)
       return
     }
+    if (!prices) {
+      alert('Prices are still loading. Please try again in a moment.')
+      return
+    }
     setFormErrors({})
 
     try {
@@ -231,17 +278,18 @@ export default function PartnerDashboard() {
       const currentTrainerId = trainerId || user.id
       setTrainerId(currentTrainerId)
 
-      // Selected variants → one line item each (units + its own price). The
-      // partner can pick Multigrain, Plain, or BOTH on a single entry.
+      // Selected variants → one line item each (units + LIVE unit price from
+      // price_settings). The partner can pick Multigrain, Plain, or BOTH on a
+      // single entry. Same cached price is displayed AND passed to the RPC.
       const lines = []
       if (customerFormData.mg_selected && mgUnits > 0) {
-        lines.push({ variant: VARIANTS.multigrain, units: mgUnits })
+        lines.push({ key: 'multigrain', variant: VARIANTS.multigrain, units: mgUnits, price: mgPrice })
       }
       if (customerFormData.pl_selected && plUnits > 0) {
-        lines.push({ variant: VARIANTS.plain, units: plUnits })
+        lines.push({ key: 'plain', variant: VARIANTS.plain, units: plUnits, price: plPrice })
       }
       if (lines.length === 0) return
-      const totalRevenue = lines.reduce((s, l) => s + l.units * l.variant.price, 0)
+      const totalRevenue = lines.reduce((s, l) => s + l.units * l.price, 0)
 
       // Upload picture if provided (shared across the variant rows)
       let pictureUrl = null
@@ -267,10 +315,12 @@ export default function PartnerDashboard() {
         pictureUrl = urlData?.publicUrl
       }
 
-      // Fields shared by every row (buyer + optional metadata).
+      // Fields shared by every row (buyer + optional metadata). Name + phone
+      // are guaranteed non-empty here (validator gate above).
+      const buyerLocation = customerFormData.buyer_location.trim()
       const basePayload = {
-        buyer_name: customerFormData.buyer_name,
-        buyer_contact: customerFormData.buyer_contact,
+        buyer_name: customerFormData.buyer_name.trim(),
+        buyer_contact: customerFormData.buyer_contact.trim(),
       }
       if (customerFormData.purchase_date) {
         basePayload.purchase_date = customerFormData.purchase_date
@@ -292,8 +342,9 @@ export default function PartnerDashboard() {
           ...basePayload,
           units_sold: line.units,
           product_variant: line.variant.name,
-          unit_price: line.variant.price,
+          unit_price: line.price,
         }
+        if (buyerLocation) updatePayload.buyer_location = buyerLocation
 
         const { error } = await supabase
           .from('sales')
@@ -310,10 +361,11 @@ export default function PartnerDashboard() {
           actionType: 'UPDATE',
           entityType: 'sale',
           entityId: editingSaleId,
-          description: `Updated customer sale: ${customerFormData.buyer_name || 'Unknown'} | ${line.variant.name} | ${line.units} units | ₹${line.units * line.variant.price}`,
+          description: `Updated customer sale: ${customerFormData.buyer_name || 'Unknown'} | ${line.variant.name} | ${line.units} units | ₹${line.units * line.price}`,
           oldValues: oldSale ? {
             buyer_name: oldSale.buyer_name,
             buyer_contact: oldSale.buyer_contact,
+            buyer_location: oldSale.buyer_location,
             units_sold: oldSale.units_sold,
             purchase_date: oldSale.purchase_date,
             customer_notes: oldSale.customer_notes,
@@ -331,22 +383,25 @@ export default function PartnerDashboard() {
           return
         }
 
-        const variantKeyOf = (name) => (name === VARIANTS.multigrain.name ? 'multigrain' : 'plain')
         // First line carries buyer info; subsequent lines pass null to avoid
         // duplicating buyer_name across multiple rows.
         let attachedBuyer = false
+        // Track the first sale row created — used to stamp buyer_location via
+        // a post-RPC UPDATE (record_partner_sale doesn't take p_buyer_location).
+        let firstSaleId = null
         for (const l of lines) {
           try {
-            await recordPartnerSale({
+            const receipt = await recordPartnerSale({
               partnerId: currentTrainerId,
-              variant: variantKeyOf(l.variant.name),
+              variant: l.key,
               units: l.units,
-              unitPrice: l.variant.price,
-              buyerName: attachedBuyer ? null : (basePayload.buyer_name || null),
-              buyerContact: attachedBuyer ? null : (basePayload.buyer_contact || null),
+              unitPrice: l.price,
+              buyerName: attachedBuyer ? null : basePayload.buyer_name,
+              buyerContact: attachedBuyer ? null : basePayload.buyer_contact,
               pictureUrl: attachedBuyer ? null : (basePayload.picture_url || null),
               customerNotes: attachedBuyer ? null : (basePayload.customer_notes || null),
             })
+            if (!attachedBuyer && receipt?.last_sale_id) firstSaleId = receipt.last_sale_id
             attachedBuyer = true
           } catch (err) {
             const msg = err?.message || ''
@@ -360,6 +415,18 @@ export default function PartnerDashboard() {
           }
         }
 
+        // buyer_location is optional and NOT accepted by record_partner_sale
+        // (RPC signature is fixed). Stamp it post-RPC on the first sale row.
+        // RLS: trainer_id = auth.uid() covers the partner path. Silent on
+        // failure — the sale itself is already committed.
+        if (buyerLocation && firstSaleId) {
+          const { error: locErr } = await supabase
+            .from('sales')
+            .update({ buyer_location: buyerLocation })
+            .eq('id', firstSaleId)
+          if (locErr) console.warn('Failed to stamp buyer_location:', locErr)
+        }
+
         // Audit log per-call is already recorded by recordPartnerSale; add a
         // grouped summary event for the multi-line case.
         if (lines.length > 1) {
@@ -370,7 +437,10 @@ export default function PartnerDashboard() {
             description: `Created customer sale (multi-variant): ${customerFormData.buyer_name || 'Unknown'} | ${lines.map((l) => `${l.units}×${l.variant.short}`).join(' + ')} | ₹${totalRevenue}`,
             newValues: {
               partner_id: currentTrainerId,
-              lines: lines.map((l) => ({ variant: l.variant.short, units: l.units, price: l.variant.price })),
+              buyer_name: basePayload.buyer_name,
+              buyer_contact: basePayload.buyer_contact,
+              buyer_location: buyerLocation || null,
+              lines: lines.map((l) => ({ variant: l.variant.short, units: l.units, price: l.price })),
             },
           })
         }
@@ -397,13 +467,19 @@ export default function PartnerDashboard() {
     }
   }
 
-  // Quick Sale: one insert per variant that has units > 0. No picture/contact;
-  // customer name optional. Stock guard happens client-side from `summary`.
+  // Quick Sale: one insert per variant that has units > 0. Buyer name + phone
+  // are REQUIRED; location optional. Stock guard happens client-side from
+  // `summary`; live unit price comes from price_settings (loaded at mount).
   const handleSaveQuickSale = async () => {
     if (isDemo) return demoBlock()
     if (quickMgUnits <= 0 && quickPlUnits <= 0) return
     if (quickMgUnits > summary.variants.multigrain.left) return
     if (quickPlUnits > summary.variants.plain.left) return
+    if (!prices) {
+      alert('Prices are still loading. Please try again in a moment.')
+      return
+    }
+    if (!quickNameValid || !quickPhoneValid) return
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -414,15 +490,17 @@ export default function PartnerDashboard() {
       const tid = trainerId || user.id
       setTrainerId(tid)
 
-      const buyerName = quickSaleData.customer_name.trim() || null
-      const buyerContact = quickSaleData.customer_phone.trim() || null
+      const buyerName = quickSaleData.customer_name.trim()
+      const buyerContact = quickSaleData.customer_phone.trim()
+      const buyerLocation = quickSaleData.buyer_location.trim()
 
       // Quick Sale → SECURITY DEFINER RPC (Phase 4). Server draws down real
       // in-hand units FIFO and caps by partner_variant_available.
       let attachedBuyer = false
+      let firstSaleId = null
       const submitLine = async (variantKey, units, price) => {
         try {
-          await recordPartnerSale({
+          const receipt = await recordPartnerSale({
             partnerId: tid,
             variant: variantKey,
             units,
@@ -430,6 +508,7 @@ export default function PartnerDashboard() {
             buyerName: attachedBuyer ? null : buyerName,
             buyerContact: attachedBuyer ? null : buyerContact,
           })
+          if (!attachedBuyer && receipt?.last_sale_id) firstSaleId = receipt.last_sale_id
           attachedBuyer = true
         } catch (err) {
           const msg = err?.message || ''
@@ -439,8 +518,17 @@ export default function PartnerDashboard() {
           throw err
         }
       }
-      if (quickMgUnits > 0) await submitLine('multigrain', quickMgUnits, VARIANTS.multigrain.price)
-      if (quickPlUnits > 0) await submitLine('plain', quickPlUnits, VARIANTS.plain.price)
+      if (quickMgUnits > 0) await submitLine('multigrain', quickMgUnits, mgPrice)
+      if (quickPlUnits > 0) await submitLine('plain', quickPlUnits, plPrice)
+
+      // Optional buyer_location on the first sale row (post-RPC UPDATE).
+      if (buyerLocation && firstSaleId) {
+        const { error: locErr } = await supabase
+          .from('sales')
+          .update({ buyer_location: buyerLocation })
+          .eq('id', firstSaleId)
+        if (locErr) console.warn('Failed to stamp buyer_location:', locErr)
+      }
 
       closeQuickSale()
       setQuickToast(`Sale recorded: ₹${quickTotal.toLocaleString()}`)
@@ -463,6 +551,7 @@ export default function PartnerDashboard() {
       ...emptyCustomerForm(),
       buyer_name: sale.buyer_name || '',
       buyer_contact: sale.buyer_contact || '',
+      buyer_location: sale.buyer_location || '',
       mg_selected: variantKey === 'multigrain',
       pl_selected: variantKey === 'plain',
       mg_units: variantKey === 'multigrain' ? units : '',
@@ -681,23 +770,26 @@ export default function PartnerDashboard() {
   )
 
   // Per-variant REVENUE = the partner's own cut, not the gross sale value:
-  //   (margin% / 100) × MRP × units SOLD of that variant.
+  //   (margin% / 100) × LIVE MRP (price_settings) × units SOLD of that variant.
   // Margins live on the profile (per-variant, with a legacy single-value
-  // fallback). Multi-Grain MRP ₹149, Plain ₹109.
+  // fallback). MRP comes from price_settings (loaded at mount into `prices`);
+  // while prices are loading (`prices == null`) the amount reads ₹0.
   const revenueByVariant = useMemo(() => {
     const mgPct = profile?.margin_percent_multigrain ?? profile?.margin_percent ?? 0
     const plPct = profile?.margin_percent_plain ?? profile?.margin_percent ?? 0
     return {
       multigrain: {
         pct: Number(mgPct) || 0,
-        amount: (Number(mgPct) || 0) / 100 * VARIANTS.multigrain.price * summary.variants.multigrain.sold,
+        price: mgPrice,
+        amount: (Number(mgPct) || 0) / 100 * mgPrice * summary.variants.multigrain.sold,
       },
       plain: {
         pct: Number(plPct) || 0,
-        amount: (Number(plPct) || 0) / 100 * VARIANTS.plain.price * summary.variants.plain.sold,
+        price: plPrice,
+        amount: (Number(plPct) || 0) / 100 * plPrice * summary.variants.plain.sold,
       },
     }
-  }, [profile, summary])
+  }, [profile, summary, mgPrice, plPrice])
 
   const inrShort = (n) =>
     `₹${(Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
@@ -836,7 +928,7 @@ export default function PartnerDashboard() {
               {inrShort(revenueByVariant.multigrain.amount)}
             </p>
             <p className="mt-1.5 text-[11px] text-slate-400">
-              {revenueByVariant.multigrain.pct}% × ₹{VARIANTS.multigrain.price} ·{' '}
+              {revenueByVariant.multigrain.pct}% × ₹{revenueByVariant.multigrain.price} ·{' '}
               {summary.variants.multigrain.sold.toLocaleString()} sold
             </p>
           </div>
@@ -850,7 +942,7 @@ export default function PartnerDashboard() {
               {inrShort(revenueByVariant.plain.amount)}
             </p>
             <p className="mt-1.5 text-[11px] text-slate-400">
-              {revenueByVariant.plain.pct}% × ₹{VARIANTS.plain.price} ·{' '}
+              {revenueByVariant.plain.pct}% × ₹{revenueByVariant.plain.price} ·{' '}
               {summary.variants.plain.sold.toLocaleString()} sold
             </p>
           </div>
@@ -1175,9 +1267,22 @@ export default function PartnerDashboard() {
             label="Customer Number"
             type="tel"
             value={customerFormData.buyer_contact}
-            onChange={(value) => setCustomerFormData({ ...customerFormData, buyer_contact: value })}
-            placeholder="Enter customer phone number (optional)"
+            onChange={(value) =>
+              setCustomerFormData({
+                ...customerFormData,
+                buyer_contact: value.replace(/\D/g, '').slice(0, 10),
+              })
+            }
+            placeholder="10-digit mobile number"
+            required
             error={formErrors.buyer_contact}
+          />
+
+          <FormField
+            label="Customer Location"
+            value={customerFormData.buyer_location}
+            onChange={(value) => setCustomerFormData({ ...customerFormData, buyer_location: value })}
+            placeholder="Area / landmark (optional)"
           />
 
           <div className="mb-4">
@@ -1191,6 +1296,7 @@ export default function PartnerDashboard() {
               ].map(({ key, sel }) => {
                 const variant = VARIANTS[key]
                 const active = customerFormData[sel]
+                const chipPrice = prices?.[key]
                 return (
                   <button
                     key={key}
@@ -1215,7 +1321,7 @@ export default function PartnerDashboard() {
                   >
                     <div className="text-sm font-semibold">{variant.short}</div>
                     <div className={`text-xs ${active ? 'text-[#fbf3d4]/80' : 'text-slate-500'}`}>
-                      ₹{variant.price}/unit
+                      {chipPrice != null ? `₹${chipPrice}/unit` : 'Loading price…'}
                     </div>
                   </button>
                 )
@@ -1267,14 +1373,14 @@ export default function PartnerDashboard() {
               {customerFormData.mg_selected || customerFormData.pl_selected
                 ? [
                     customerFormData.mg_selected
-                      ? `${mgUnits} × ₹${VARIANTS.multigrain.price}`
+                      ? `${mgUnits} × ₹${mgPrice}`
                       : null,
                     customerFormData.pl_selected
-                      ? `${plUnits} × ₹${VARIANTS.plain.price}`
+                      ? `${plUnits} × ₹${plPrice}`
                       : null,
                   ]
                     .filter(Boolean)
-                    .join(' + ') + ' (auto-calculated)'
+                    .join(' + ') + ' (live price from Central Stock settings)'
                 : 'Select a variant and units to calculate revenue'}
             </p>
           </div>
@@ -1377,7 +1483,13 @@ export default function PartnerDashboard() {
           const plLeft = summary.variants.plain.left
           const mgOver = quickMgUnits > mgLeft
           const plOver = quickPlUnits > plLeft
-          const valid = (quickMgUnits > 0 || quickPlUnits > 0) && !mgOver && !plOver && quickPhoneValid
+          const valid =
+            !!prices &&
+            (quickMgUnits > 0 || quickPlUnits > 0) &&
+            !mgOver &&
+            !plOver &&
+            quickNameValid &&
+            quickPhoneValid
 
           return (
             <form
@@ -1400,7 +1512,8 @@ export default function PartnerDashboard() {
                       </p>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-400">
-                      ₹149 · Avail: <span className="font-semibold text-slate-100">{mgLeft}</span>
+                      {mgPrice ? `₹${mgPrice}` : '—'} · Avail:{' '}
+                      <span className="font-semibold text-slate-100">{mgLeft}</span>
                     </p>
                     <div className="mt-3">
                       <UnitWheel
@@ -1416,7 +1529,8 @@ export default function PartnerDashboard() {
                       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Plain</p>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-400">
-                      ₹109 · Avail: <span className="font-semibold text-slate-100">{plLeft}</span>
+                      {plPrice ? `₹${plPrice}` : '—'} · Avail:{' '}
+                      <span className="font-semibold text-slate-100">{plLeft}</span>
                     </p>
                     <div className="mt-3">
                       <UnitWheel
@@ -1433,17 +1547,36 @@ export default function PartnerDashboard() {
                 label="Customer Name"
                 value={quickSaleData.customer_name}
                 onChange={(value) => setQuickSaleData({ ...quickSaleData, customer_name: value })}
-                placeholder="Optional"
+                placeholder="Enter customer name"
+                required
+                error={
+                  quickSaleData.customer_name && !quickNameValid
+                    ? 'Customer name is required.'
+                    : undefined
+                }
               />
 
               <FormField
                 label="Customer Phone"
+                type="tel"
                 value={quickSaleData.customer_phone}
                 onChange={(value) =>
                   setQuickSaleData({ ...quickSaleData, customer_phone: value.replace(/\D/g, '').slice(0, 10) })
                 }
-                placeholder="Optional"
-                error={!quickPhoneValid ? 'Enter a valid 10-digit number.' : undefined}
+                placeholder="10-digit mobile number"
+                required
+                error={
+                  quickSaleData.customer_phone && !quickPhoneValid
+                    ? 'Enter a valid 10-digit number.'
+                    : undefined
+                }
+              />
+
+              <FormField
+                label="Customer Location"
+                value={quickSaleData.buyer_location}
+                onChange={(value) => setQuickSaleData({ ...quickSaleData, buyer_location: value })}
+                placeholder="Area / landmark (optional)"
               />
 
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2.5">
@@ -1454,7 +1587,8 @@ export default function PartnerDashboard() {
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400">
-                  ({quickMgUnits || 0} × ₹149) + ({quickPlUnits || 0} × ₹109) — auto-calculated
+                  ({quickMgUnits || 0} × ₹{mgPrice}) + ({quickPlUnits || 0} × ₹{plPrice}) — live price
+                  from Central Stock settings
                 </p>
               </div>
 

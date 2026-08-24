@@ -36,6 +36,9 @@ export function categoryForEntity(entityType) {
  * @param {Object} params.metadata - Additional context
  * @param {string} [params.category] - Override category (else derived from entityType)
  * @param {string} [params.source] - Origin of the event (default 'dashboard')
+ * @param {boolean} [params.strict] - When true, throws on any failure instead of
+ *   swallowing it. Use for irreversible writes (e.g. stock archive) where the
+ *   caller must abort if the audit trail can't be established.
  */
 export async function logAuditEvent({
   actionType,
@@ -47,12 +50,15 @@ export async function logAuditEvent({
   metadata = null,
   category = null,
   source = 'dashboard',
+  strict = false,
 }) {
   try {
     // Get current user and profile
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
-      console.warn('Cannot log audit: No authenticated user')
+      const msg = 'Cannot log audit: No authenticated user'
+      if (strict) throw new Error(msg)
+      console.warn(msg)
       return
     }
 
@@ -82,10 +88,12 @@ export async function logAuditEvent({
       })
 
     if (error) {
+      if (strict) throw error
       console.error('Error logging audit event:', error)
       // Don't throw - audit logging shouldn't break the main flow
     }
   } catch (error) {
+    if (strict) throw error
     console.error('Exception in audit logging:', error)
     // Fail silently to not disrupt user experience
   }

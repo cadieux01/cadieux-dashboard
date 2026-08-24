@@ -10,6 +10,11 @@ import {
   getPartnerVariantAvailable,
   recordAgentSaleForPartner,
 } from '../lib/partnerInventory'
+import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
+
+// 10-digit Indian mobile — server RPC accepts anything; UI enforces this
+// tighter format so buyer_contact is a usable phone number for follow-up.
+const PHONE_RE = /^\d{10}$/
 
 // ============================================================================
 // Phase 4 (Change 4): Agent (or admin) records a sale ON BEHALF of a partner.
@@ -37,9 +42,12 @@ import {
 
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 
+// Variant labels only. Unit price now lives in logistics.price_settings and
+// is loaded once at mount into `prices` state, then passed explicitly to the
+// RPC as p_unit_price so displayed-price === charged-price.
 const VARIANTS = {
-  multigrain: { name: 'Multi-Grain High Protein Bread', short: 'Multi-Grain', price: 149 },
-  plain: { name: 'Plain High Protein Bread', short: 'Plain', price: 109 },
+  multigrain: { name: 'Multi-Grain High Protein Bread', short: 'Multi-Grain' },
+  plain: { name: 'Plain High Protein Bread', short: 'Plain' },
 }
 
 const VARIANT_KEYS = ['multigrain', 'plain']
@@ -51,6 +59,7 @@ function emptyForm() {
     units: 0,
     buyer_name: '',
     buyer_contact: '',
+    buyer_location: '',
     customer_notes: '',
   }
 }
@@ -98,6 +107,19 @@ export default function SellForPartner() {
   const [submitting, setSubmitting] = useState(false)
   const [toast, setToast] = useState(null)
   const [errMsg, setErrMsg] = useState(null)
+  // Prices loaded once at mount; the cached value is both DISPLAYED and
+  // PASSED to the RPC, so an admin editing the price mid-session cannot
+  // create a "shown != charged" mismatch for this open form.
+  const [prices, setPrices] = useState(null)
+
+  useEffect(() => {
+    if (isDemo) return
+    let alive = true
+    getPriceSettings()
+      .then((s) => { if (alive) setPrices(priceMapOf(s)) })
+      .catch((e) => console.warn('SellForPartner: price settings load failed:', e.message))
+    return () => { alive = false }
+  }, [isDemo])
 
   const loadPartners = useCallback(async () => {
     if (isDemo) {
@@ -209,11 +231,19 @@ export default function SellForPartner() {
   const cap = form.variant && selectedHoldings ? selectedHoldings[form.variant] : 0
   const maxUnits = Number.isFinite(cap) ? Math.max(0, cap) : 0
 
+  // Customer capture is now REQUIRED. buyer_name must be non-empty; buyer_contact
+  // must be a 10-digit phone. buyer_location + notes stay optional.
+  const buyerNameOk = form.buyer_name.trim().length > 0
+  const buyerContactOk = PHONE_RE.test(form.buyer_contact.trim())
+
   const canSubmit =
     !!form.partner_id &&
     !!form.variant &&
     form.units > 0 &&
     form.units <= maxUnits &&
+    buyerNameOk &&
+    buyerContactOk &&
+    !!prices &&
     !submitting &&
     !isDemo
 
@@ -247,28 +277,50 @@ export default function SellForPartner() {
     setSubmitting(true)
     try {
       const variantDef = VARIANTS[form.variant]
+      const unitPrice = prices?.[form.variant] ?? null
       const receipt = await recordAgentSaleForPartner({
         agentId: profile.id,
         partnerId: form.partner_id,
         variant: form.variant,
         units: form.units,
-        unitPrice: variantDef.price,
-        buyerName: form.buyer_name.trim() || null,
-        buyerContact: form.buyer_contact.trim() || null,
+        unitPrice,
+        buyerName: form.buyer_name.trim(),
+        buyerContact: form.buyer_contact.trim(),
         customerNotes: form.customer_notes.trim() || null,
       })
+
+      // Post-RPC UPDATE of buyer_location. No RPC param exists for it and
+      // adding one is out-of-scope here; `sales` UPDATE RLS (`is_admin_or_sales()`)
+      // covers this caller. Missing location is silent — it's optional.
+      const buyerLocation = form.buyer_location.trim()
+      if (buyerLocation && receipt?.last_sale_id) {
+        const { error: locErr } = await supabase
+          .from('sales')
+          .update({ buyer_location: buyerLocation })
+          .eq('id', receipt.last_sale_id)
+        if (locErr) {
+          console.warn(
+            `SellForPartner: buyer_location update failed for sale ${receipt.last_sale_id}:`,
+            locErr.message,
+          )
+        }
+      }
 
       await logAuditEvent({
         actionType: 'CREATE',
         entityType: 'sale',
         entityId: receipt?.last_sale_id || form.partner_id,
         category: 'partner',
-        description: `Agent recorded ${form.units} × ${variantDef.short} sale for ${selectedPartner?.full_name || 'partner'}`,
+        description: `Agent recorded ${form.units} × ${variantDef.short} sale for ${selectedPartner?.full_name || 'partner'} (buyer: ${form.buyer_name.trim()})`,
         newValues: {
           partner_id: form.partner_id,
           agent_id: profile.id,
           variant: form.variant,
           units: form.units,
+          unit_price: unitPrice,
+          buyer_name: form.buyer_name.trim(),
+          buyer_contact: form.buyer_contact.trim(),
+          buyer_location: buyerLocation || null,
         },
       })
 
@@ -284,6 +336,7 @@ export default function SellForPartner() {
         units: 0,
         buyer_name: '',
         buyer_contact: '',
+        buyer_location: '',
         customer_notes: '',
       }))
       await refreshOnePartner(form.partner_id)
@@ -487,19 +540,30 @@ export default function SellForPartner() {
                 max={maxUnits}
                 hint="Server enforces the cap"
               />
+              {prices && form.units > 0 && (
+                <p className="mt-2 text-xs text-slate-400">
+                  {form.units} × ₹{prices[form.variant]} ={' '}
+                  <span className="font-semibold text-slate-200">
+                    ₹{form.units * prices[form.variant]}
+                  </span>{' '}
+                  <span className="text-slate-500">
+                    · unit price from Central Stock settings
+                  </span>
+                </p>
+              )}
             </div>
           )}
         </section>
 
-        {/* Buyer / notes — optional metadata for the sale. Inline label+control
-            for the same reason as Steps 1/2/3: FormField discards children. */}
+        {/* Buyer capture — REQUIRED (name + 10-digit phone) so every sale row
+            has a real customer attached. Location + notes stay optional. */}
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="mb-1">
             <label
               htmlFor="sfp-buyer-name"
               className="mb-1 block text-xs font-semibold text-slate-300"
             >
-              Buyer name (optional)
+              Buyer name<span className="ml-1 text-rose-400">*</span>
             </label>
             <input
               id="sfp-buyer-name"
@@ -507,8 +571,9 @@ export default function SellForPartner() {
               type="text"
               value={form.buyer_name}
               onChange={(e) => onChange('buyer_name', e.target.value)}
-              placeholder="Walk-in"
+              placeholder="Customer name"
               maxLength={120}
+              required
             />
           </div>
           <div className="mb-1">
@@ -516,31 +581,56 @@ export default function SellForPartner() {
               htmlFor="sfp-buyer-contact"
               className="mb-1 block text-xs font-semibold text-slate-300"
             >
-              Buyer contact (optional)
+              Buyer phone<span className="ml-1 text-rose-400">*</span>
             </label>
             <input
               id="sfp-buyer-contact"
               className="dashboard-input"
-              type="text"
+              type="tel"
+              inputMode="numeric"
+              pattern="[0-9]{10}"
               value={form.buyer_contact}
-              onChange={(e) => onChange('buyer_contact', e.target.value)}
-              placeholder="Phone or note"
-              maxLength={120}
+              onChange={(e) => onChange('buyer_contact', e.target.value.replace(/\D/g, '').slice(0, 10))}
+              placeholder="10-digit mobile"
+              maxLength={10}
+              required
             />
+            {form.buyer_contact.length > 0 && !buyerContactOk && (
+              <p className="mt-1 text-[11px] text-rose-300">
+                Enter a 10-digit phone number.
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mb-1">
+            <label
+              htmlFor="sfp-buyer-location"
+              className="mb-1 block text-xs font-semibold text-slate-300"
+            >
+              Buyer location <span className="text-slate-500">(optional)</span>
+            </label>
+            <input
+              id="sfp-buyer-location"
+              className="dashboard-input"
+              type="text"
+              value={form.buyer_location}
+              onChange={(e) => onChange('buyer_location', e.target.value)}
+              placeholder="Area / landmark"
+              maxLength={200}
+            />
+          </div>
           <div className="mb-1">
             <label
               htmlFor="sfp-notes"
               className="mb-1 block text-xs font-semibold text-slate-300"
             >
-              Notes (optional)
+              Notes <span className="text-slate-500">(optional)</span>
             </label>
             <textarea
               id="sfp-notes"
-              className="dashboard-input min-h-[72px]"
+              className="dashboard-input min-h-[38px]"
               value={form.customer_notes}
               onChange={(e) => onChange('customer_notes', e.target.value)}
               placeholder="Anything worth remembering for this sale"

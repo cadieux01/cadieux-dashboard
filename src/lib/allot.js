@@ -72,11 +72,16 @@ export async function getStockPool() {
     .select('variant, total_stock')
   if (pErr) throw pErr
 
-  // Total (incl. expired): sum quantity_remaining across ALL batches — expired
-  // batches remain counted here. Nothing is cleaned up or hidden.
+  // Total (incl. expired): sum quantity_remaining across ALL non-archived
+  // batches. Expired remain counted (they're part of the visible lifecycle);
+  // archived rows are mistakes and are excluded here — the AFTER-UPDATE
+  // trigger sync_stock_pool_after_batch_change already zeroed them out of
+  // logistics.stock_pool, so this keeps the "Total (incl. expired)" figure
+  // consistent with what stock_pool.total_stock reports.
   const { data: allBatches, error: bErr } = await supabase
     .from('central_stock_batches')
     .select('variant, quantity_remaining')
+    .is('archived_at', null)
   if (bErr) throw bErr
 
   // Pending allotments reserving units from active (used to explain why
@@ -131,6 +136,7 @@ async function pickFifoBatchId(variant, units) {
     .from('central_stock_batches')
     .select('id, quantity_remaining, expiry_at, created_at, batch_number')
     .eq('variant', variant)
+    .is('archived_at', null)
     .order('created_at', { ascending: true })
     .order('batch_number', { ascending: true })
   if (bErr || !batches?.length) return null

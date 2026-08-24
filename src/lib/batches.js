@@ -60,12 +60,60 @@ export async function updateShelfLife({ variant, days }) {
 
 // --- Batches ---------------------------------------------------------------
 
-// All batches via the live view (FIFO: oldest first), enriched with a display
-// label. Each row carries expiry_at + seconds_left + status + is_expired.
+// Active batches only — archived rows are hidden from the normal Stock list
+// and from every lifecycle tab. Archived rows are surfaced via
+// listArchivedBatches() and never fall through here.
 export async function listBatches() {
   const { data, error } = await supabase
     .from('central_stock_batches_v')
     .select('*')
+    .is('archived_at', null)
+  if (error) throw error
+  return (data || []).map((b) => ({ ...b, variant_label: variantLabel(b.variant) }))
+}
+
+// Archived rows only. Sorted newest-archived-first for the audit-style view.
+// Enriches each row with `archived_by_name` from profiles (best-effort — a
+// permission or lookup failure falls back to the raw id in the UI).
+export async function listArchivedBatches() {
+  const { data, error } = await supabase
+    .from('central_stock_batches_v')
+    .select('*')
+    .not('archived_at', 'is', null)
+    .order('archived_at', { ascending: false })
+  if (error) throw error
+
+  const ids = [...new Set((data || []).map((b) => b.archived_by).filter(Boolean))]
+  let profileMap = {}
+  if (ids.length > 0) {
+    const { data: profs, error: pErr } = await supabase
+      .from('profiles')
+      .select('id, full_name')
+      .in('id', ids)
+    if (!pErr) {
+      profileMap = Object.fromEntries((profs || []).map((p) => [p.id, p.full_name]))
+    }
+  }
+
+  return (data || []).map((b) => ({
+    ...b,
+    variant_label: variantLabel(b.variant),
+    archived_by_name: b.archived_by ? (profileMap[b.archived_by] || null) : null,
+  }))
+}
+
+// Batches whose created_at falls in [fromISO, toISO] — used by Print. By
+// default archived rows are EXCLUDED; pass includeArchived:true to include
+// them (checkbox in the Print modal).
+export async function listBatchesInRange({ fromISO, toISO, includeArchived = false }) {
+  let q = supabase
+    .from('central_stock_batches_v')
+    .select('*')
+    .order('created_at', { ascending: false })
+  if (fromISO) q = q.gte('created_at', fromISO)
+  if (toISO)   q = q.lte('created_at', toISO)
+  if (!includeArchived) q = q.is('archived_at', null)
+  const { data, error } = await q
   if (error) throw error
   return (data || []).map((b) => ({ ...b, variant_label: variantLabel(b.variant) }))
 }
@@ -152,4 +200,180 @@ export function fmtBatchLeft(ms) {
   return `${sec}s`
 }
 
-export { VARIANT_KEYS }
+// --- Archive (admin-only, mistakes-only) ------------------------------------
+//
+// Archive is a SOFT DELETE for a stock entry that was created by mistake. It is
+// NEVER used to close out a batch that has produced real activity — those go
+// through the natural lifecycle (dispatched → sold → expired) and stay in
+// history for reconciliation. Guard rails:
+//
+//   (a) quantity_remaining MUST equal quantity — nothing consumed yet.
+//   (b) NO rows may reference this batch_id in ANY of the five tables that
+//       carry batch_id today (verified against information_schema):
+//         logistics.allotments, logistics.partner_assignments,
+//         logistics.agent_inventory_ledger, logistics.sales,
+//         logistics.unsold_units
+//
+// The DB does the physical bookkeeping — an AFTER UPDATE trigger
+// (sync_stock_pool_after_batch_change) drops the archived units out of
+// logistics.stock_pool automatically, and sync_stock_pool_for_variant +
+// central_available already exclude archived_at IS NOT NULL. So the client
+// ONLY writes archived_at / archived_by / archive_reason.
+//
+// Audit trail is REQUIRED — the audit row is written BEFORE the archive with
+// strict:true so a failed audit ABORTS the whole operation.
+
+const REFERENCE_TABLES = [
+  'allotments',
+  'partner_assignments',
+  'agent_inventory_ledger',
+  'sales',
+  'unsold_units',
+]
+
+// Check the 5 batch_id-bearing tables. Returns { blocked, tables: [{table,
+// count}], totalCount }. Any non-zero count blocks archive.
+export async function checkBatchReferences(batchId) {
+  if (!batchId) return { blocked: false, tables: [], totalCount: 0 }
+  const results = await Promise.all(
+    REFERENCE_TABLES.map(async (table) => {
+      const { count, error } = await supabase
+        .from(table)
+        .select('*', { count: 'exact', head: true })
+        .eq('batch_id', batchId)
+      // Any RLS or column error here is treated as "unknown — block to be
+      // safe" rather than silently allowing archive.
+      if (error) return { table, count: null, error: error.message }
+      return { table, count: count || 0 }
+    }),
+  )
+  const withRefs = results.filter((r) => r.error || (r.count && r.count > 0))
+  const totalCount = results.reduce((s, r) => s + (r.count || 0), 0)
+  return {
+    blocked: withRefs.length > 0,
+    tables: withRefs,
+    allTables: results,
+    totalCount,
+  }
+}
+
+async function currentUserId() {
+  const { data: { user } } = await supabase.auth.getUser()
+  return user?.id || null
+}
+
+// Fetch the exact pre-archive row snapshot for the audit trail. Reads from
+// the base table (not the view) so we capture the real, persisted state.
+async function fetchBatchSnapshot(batchId) {
+  const { data, error } = await supabase
+    .from('central_stock_batches')
+    .select('*')
+    .eq('id', batchId)
+    .single()
+  if (error) throw error
+  return data
+}
+
+// Archive a stock entry created by mistake. See gate comment above.
+//   { batchId, reason? } → returns the archived row.
+// Order of operations is deliberate:
+//   1. snapshot (for audit old_values)
+//   2. gate: quantity_remaining === quantity
+//   3. gate: no references in any of the 5 tables
+//   4. audit write (strict — throws on failure, aborts archive)
+//   5. UPDATE archived_at / archived_by / archive_reason
+// The stock_pool trigger fires on step 5 and drops the units automatically.
+export async function archiveBatch({ batchId, reason = null }) {
+  if (!batchId) throw new Error('archiveBatch: batchId is required')
+
+  const snapshot = await fetchBatchSnapshot(batchId)
+  if (snapshot.archived_at) {
+    throw new Error('This stock entry is already archived.')
+  }
+  if ((snapshot.quantity_remaining ?? 0) !== (snapshot.quantity ?? 0)) {
+    throw new Error('This stock entry has already been assigned or sold and cannot be archived.')
+  }
+
+  const refs = await checkBatchReferences(batchId)
+  if (refs.blocked) {
+    const details = refs.tables
+      .map((t) => (t.count != null ? `${t.table}=${t.count}` : `${t.table}=error`))
+      .join(', ')
+    const err = new Error('This stock entry has already been assigned or sold and cannot be archived.')
+    err.details = details
+    err.refs = refs
+    throw err
+  }
+
+  const uid = await currentUserId()
+  const trimmedReason = reason && String(reason).trim() ? String(reason).trim() : null
+
+  // Audit BEFORE archive. Strict — if this fails, we abort the archive.
+  await logAuditEvent({
+    actionType: 'UPDATE',
+    entityType: 'stock_batch',
+    entityId: batchId,
+    category: 'partner',
+    description:
+      `Archived stock #${snapshot.batch_number} ` +
+      `(${snapshot.quantity} × ${variantLabel(snapshot.variant)})` +
+      (trimmedReason ? ` — ${trimmedReason}` : ''),
+    oldValues: snapshot,
+    newValues: {
+      archived_at: 'now()',
+      archived_by: uid,
+      archive_reason: trimmedReason,
+    },
+    strict: true,
+  })
+
+  // Physical archive. The AFTER-UPDATE trigger drops the units from stock_pool.
+  const { data, error } = await supabase
+    .from('central_stock_batches')
+    .update({
+      archived_at: new Date().toISOString(),
+      archived_by: uid,
+      archive_reason: trimmedReason,
+    })
+    .eq('id', batchId)
+    .is('archived_at', null) // second-writer guard
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+// Reverse of archive. Same trigger fires — units return to stock_pool.
+export async function unarchiveBatch({ batchId }) {
+  if (!batchId) throw new Error('unarchiveBatch: batchId is required')
+
+  const snapshot = await fetchBatchSnapshot(batchId)
+  if (!snapshot.archived_at) {
+    throw new Error('This stock entry is not archived.')
+  }
+
+  await logAuditEvent({
+    actionType: 'UPDATE',
+    entityType: 'stock_batch',
+    entityId: batchId,
+    category: 'partner',
+    description:
+      `Unarchived stock #${snapshot.batch_number} ` +
+      `(${snapshot.quantity} × ${variantLabel(snapshot.variant)})`,
+    oldValues: snapshot,
+    newValues: { archived_at: null, archived_by: null, archive_reason: null },
+    strict: true,
+  })
+
+  const { data, error } = await supabase
+    .from('central_stock_batches')
+    .update({ archived_at: null, archived_by: null, archive_reason: null })
+    .eq('id', batchId)
+    .not('archived_at', 'is', null)
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+export { VARIANT_KEYS, REFERENCE_TABLES }

@@ -17,6 +17,7 @@ import PartnerUnsold from '../../components/PartnerUnsold'
 import PartnerPayments from '../../components/PartnerPayments'
 import EarningsCalculator from '../../components/EarningsCalculator'
 import { setPartnerMargins } from '../../lib/payments'
+import { getPriceSettings, priceMapOf } from '../../lib/priceSettings'
 import {
   PageHeader,
   StatTile,
@@ -98,30 +99,39 @@ function buildLiveMonthly(soldRows) {
 
 // Shapes a live profile row + raw sales rows into the same object the demo
 // builder returns, so every section below renders identically.
-function buildLivePartnerProfile(prof, salesRows, range) {
+function buildLivePartnerProfile(prof, salesRows, range, priceMap) {
   const rows = (salesRows || []).filter((r) => liveInRange(r.purchase_date || r.created_at, range))
+  // Live-setting price (from logistics.price_settings) for the info label
+  // "₹X/unit" shown at the top of each variant tile. Historical revenue below
+  // is computed row-by-row from the STORED unit_price so past sales aren't
+  // retroactively rewritten by a settings change.
+  const livePrice = (k) => (priceMap && priceMap[k] != null ? priceMap[k] : 0)
 
   const variantRow = (key) => {
-    const price = VARIANTS[key].price
     const assigned = rows.reduce(
       (s, r) => s + (key === 'multigrain' ? (r.multigrain_assigned || 0) : (r.plain_assigned || 0)),
       0,
     )
-    const sold = rows
-      .filter((r) => variantKeyFromName(r.product_variant) === key)
-      .reduce((s, r) => s + (r.units_sold || 0), 0)
-    const retracted = rows
-      .filter((r) => variantKeyFromName(r.product_variant) === key)
-      .reduce((s, r) => s + (r.retracted_units || 0), 0)
+    const variantRows = rows.filter((r) => variantKeyFromName(r.product_variant) === key)
+    const sold = variantRows.reduce((s, r) => s + (r.units_sold || 0), 0)
+    const retracted = variantRows.reduce((s, r) => s + (r.retracted_units || 0), 0)
+    // FIX: revenue was computed as `sold * hardcoded VARIANTS[key].price`
+    // which ignored the per-row stored unit_price and produced a wrong
+    // number on partner profile screens after the price change (159/120).
+    // Sum per-row (units_sold × unit_price), never fabricate a fallback.
+    const revenue = variantRows.reduce(
+      (s, r) => s + (r.units_sold || 0) * (Number(r.unit_price) || 0),
+      0,
+    )
     return {
       key,
       label: VARIANTS[key].short,
-      price,
+      price: livePrice(key),
       assigned,
       sold,
       retracted,
       left: Math.max(0, assigned - sold - retracted),
-      revenue: sold * price,
+      revenue,
       sellThrough: assigned > 0 ? (sold / assigned) * 100 : 0,
     }
   }
@@ -144,7 +154,9 @@ function buildLivePartnerProfile(prof, salesRows, range) {
         variant: key,
         variant_label: v.short,
         units: r.units_sold || 0,
-        revenue: (r.units_sold || 0) * (r.unit_price || v.price),
+        // Historical fidelity: use the row's stamped unit_price; never
+        // fabricate from a hardcoded fallback. Null → 0 revenue.
+        revenue: (r.units_sold || 0) * (Number(r.unit_price) || 0),
         customer: r.buyer_name || '—',
         contact: r.buyer_contact || '',
         days_to_sell: days,
@@ -398,7 +410,16 @@ export default function PartnerProfile() {
         console.warn('Partner sales query failed:', err.message)
       }
 
-      if (alive) { setLiveProfile(buildLivePartnerProfile(prof, salesRows, range)); setLiveLoading(false) }
+      // Live unit prices — used only for the "₹X/unit" info label on the
+      // variant tile. Historical revenue always uses each row's stamped price.
+      let priceMap = null
+      try {
+        priceMap = priceMapOf(await getPriceSettings())
+      } catch (err) {
+        console.warn('Price settings fetch failed:', err.message)
+      }
+
+      if (alive) { setLiveProfile(buildLivePartnerProfile(prof, salesRows, range, priceMap)); setLiveLoading(false) }
     })()
     return () => { alive = false }
   }, [isDemo, id, range, tick])

@@ -60,7 +60,10 @@ function aggregateVariantRows(rows, nameById) {
 
     const isPlain = r.product_variant === VARIANTS.plain.name
     const units = r.units_sold || 0
-    const price = r.unit_price ?? (isPlain ? VARIANTS.plain.price : VARIANTS.multigrain.price)
+    // Never fabricate a price for a row that has none — a null unit_price row
+    // contributes 0 to revenue rather than inflating totals with a stale
+    // hardcoded MRP. Prod today has 0 such rows; guard is defensive.
+    const price = r.unit_price ?? 0
     const rev = units * price
     if (isPlain) {
       byPartner[pid].plain_sold += units

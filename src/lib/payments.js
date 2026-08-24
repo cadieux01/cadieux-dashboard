@@ -291,6 +291,12 @@ export async function calculateEarnings({ partnerId = null, fromDate = null, toD
     const prof = profById[r.trainer_id] || null
     const m = marginsOf(prof)
     const marginPct = m[key] == null ? 0 : m[key]
+    // TODO(Payments build): hardcoded MRP from demoData.VARIANTS. Replace with
+    // read from logistics.price_settings (via getPriceSettings/priceMapOf in
+    // lib/priceSettings.js) OR — for historical fidelity — with the row's
+    // stored r.unit_price. Left as-is now because payment_status/amount_owed/
+    // amount_gross/margin_percent are being reworked in a separate build; do
+    // not touch here without updating the settlement logic end-to-end.
     const mrp = VARIANTS[key].price
     const gross = units * mrp
     const earned = Math.round(gross * marginPct) / 100

@@ -1,18 +1,25 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { VARIANTS } from '../lib/demoData'
 import { useAuth } from '../context/AuthContext'
-import { formatDateTimeDDMMYY } from '../lib/date'
+import { formatDateTimeDDMMYY, formatDateDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
 import WheelDateTime from '../components/WheelDateTime'
 import CentralStockSummary from '../components/CentralStockSummary'
 import BatchHoldersCell from '../components/BatchHoldersCell'
+import Modal from '../components/Modal'
 import { getBatchHolders } from '../lib/batchHolders'
+import { getPriceSettings, updatePriceSetting } from '../lib/priceSettings'
 import {
   getShelfLife,
   updateShelfLife,
   listBatches,
+  listArchivedBatches,
+  listBatchesInRange,
   createBatch,
   editBatch,
+  archiveBatch,
+  unarchiveBatch,
+  checkBatchReferences,
   fmtBatchLeft,
   VARIANT_KEYS,
 } from '../lib/batches'
@@ -36,6 +43,93 @@ import {
 // ============================================================================
 
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
+
+// Escape user-supplied strings before injecting into the print HTML doc.
+// The print doc is written into a fresh window via document.write, so any
+// unescaped '&' / '<' / '>' / quote in a batch note could break layout or
+// smuggle markup.
+function htmlEscape(v) {
+  if (v === null || v === undefined) return ''
+  return String(v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+// Build a standalone printable HTML document (self-contained CSS, no external
+// deps) for the Stock print dialog. Deliberately not a React component — this
+// string is written into a new tab via window.open() + document.write, so it
+// needs to survive without the parent page's stylesheet.
+function buildPrintDoc({ rangeLabel, includeArchived, rows, totalQty, totalRem }) {
+  const now = new Date()
+  const generated = `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`
+  const body = rows.length
+    ? rows
+        .map((r) => {
+          const created = r.created_at ? new Date(r.created_at).toLocaleString() : '—'
+          const expiry  = r.expiry_at  ? new Date(r.expiry_at).toLocaleString()  : '—'
+          const status  = r.is_archived
+            ? 'Archived'
+            : (r.status || (r.is_expired ? 'Expired' : 'Active'))
+          const editionLabel = r.variant_label || r.edition || r.variant || ''
+          return `<tr class="${r.is_archived ? 'archived' : ''}">
+            <td>#${htmlEscape(r.batch_number)}</td>
+            <td>${htmlEscape(editionLabel)}</td>
+            <td class="num">${htmlEscape(r.quantity)}</td>
+            <td class="num">${htmlEscape(r.quantity_remaining)}</td>
+            <td>${htmlEscape(created)}</td>
+            <td>${htmlEscape(expiry)}</td>
+            <td>${htmlEscape(status)}</td>
+          </tr>`
+        })
+        .join('')
+    : `<tr><td colspan="7" class="empty">No stock entries in this range.</td></tr>`
+
+  return `<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Stock — ${htmlEscape(rangeLabel)}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+         color: #111; margin: 24px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #555; font-size: 12px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f5f5f5; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.archived td { background: #fef2f2; color: #666; }
+  tfoot td { font-weight: 700; background: #fafafa; }
+  .empty { text-align: center; color: #888; padding: 24px 8px; }
+  @media print { body { margin: 12mm; } }
+</style></head>
+<body>
+  <h1>Stock — ${htmlEscape(rangeLabel)}</h1>
+  <p class="meta">
+    Generated ${htmlEscape(generated)} · ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}
+    · ${includeArchived ? 'Including archived' : 'Archived excluded'}
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Stock #</th><th>Edition</th><th class="num">Quantity</th>
+        <th class="num">Remaining</th><th>Created</th><th>Expiry</th><th>Status</th>
+      </tr>
+    </thead>
+    <tbody>${body}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">Totals</td>
+        <td class="num">${totalQty}</td>
+        <td class="num">${totalRem}</td>
+        <td colspan="3"></td>
+      </tr>
+    </tfoot>
+  </table>
+</body></html>`
+}
 
 // Upper bound for a batch's start clock: no future date/month, and at most one
 // hour ahead of now — but never spilling past the end of the current day (so a
@@ -73,7 +167,14 @@ function renderBatchSection({
   editBusy,
   editErr,
   submitEdit,
+  isAdmin,
+  onArchiveClick,
 }) {
+  // Archive is only offered on batches that are (a) untouched
+  // (quantity_remaining === quantity) and (b) not in the Expired section
+  // (expired batches are lifecycle-natural, not "created by mistake").
+  const canOfferArchive = (b) =>
+    isAdmin && !isExpiredSection && (b.quantity_remaining ?? 0) === (b.quantity ?? 0)
   return (
     <div>
       <div className="mb-2 flex items-center gap-2">
@@ -138,13 +239,25 @@ function renderBatchSection({
                         {soldOut ? 'Sold out' : ms == null ? '—' : fmtBatchLeft(ms)}
                       </td>
                       <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => (editId === b.id ? setEditId(null) : openEdit(b))}
-                          className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700"
-                        >
-                          {editId === b.id ? 'Close' : 'Edit'}
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          {canOfferArchive(b) && (
+                            <button
+                              type="button"
+                              onClick={() => onArchiveClick(b)}
+                              className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                              title="Archive (only for stock created by mistake)"
+                            >
+                              Archive
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => (editId === b.id ? setEditId(null) : openEdit(b))}
+                            className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                          >
+                            {editId === b.id ? 'Close' : 'Edit'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                     {editId === b.id && (
@@ -203,10 +316,11 @@ function renderBatchSection({
 }
 
 export default function CentralStock({ embedded = false }) {
-  const { isDemo } = useAuth()
+  const { isDemo, isAdmin } = useAuth()
 
   const [shelf, setShelf] = useState({ multigrain: 3, plain: 6 })
   const [batches, setBatches] = useState([])
+  const [archivedBatches, setArchivedBatches] = useState([])
   const [batchHolders, setBatchHolders] = useState({})
   const [summaryKey, setSummaryKey] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -216,12 +330,48 @@ export default function CentralStock({ embedded = false }) {
   // Which of the four lifecycle tabs is active. Internal keys mirror the
   // CentralStockSummary lifecycle map so the accounting is identical.
   const [stockTab, setStockTab] = useState('at_hand') // at_hand|dispatched|sold_out|expired
+  // Toggle: when true, hide the four lifecycle tabs and render the archived
+  // stock list instead. Admin-only surface.
+  const [showArchived, setShowArchived] = useState(false)
+
+  // Archive confirm modal + state.
+  const [archiveTarget, setArchiveTarget] = useState(null)   // batch row or null
+  const [archiveReason, setArchiveReason] = useState('')
+  const [archiveBusy, setArchiveBusy] = useState(false)
+  const [archiveErr, setArchiveErr] = useState(null)
+  const [archiveBlocked, setArchiveBlocked] = useState(null) // { tables, totalCount } | null
+  const [archiveChecking, setArchiveChecking] = useState(false)
+  const [archiveToast, setArchiveToast] = useState(null)
+
+  // Unarchive confirm modal.
+  const [unarchiveTarget, setUnarchiveTarget] = useState(null)
+  const [unarchiveBusy, setUnarchiveBusy] = useState(false)
+  const [unarchiveErr, setUnarchiveErr] = useState(null)
+
+  // Print modal state.
+  const [printOpen, setPrintOpen] = useState(false)
+  const [printPreset, setPrintPreset] = useState('today') // today|month|custom
+  const [printFrom, setPrintFrom] = useState('')
+  const [printTo, setPrintTo] = useState('')
+  const [printIncludeArchived, setPrintIncludeArchived] = useState(false)
+  const [printBusy, setPrintBusy] = useState(false)
+  const [printErr, setPrintErr] = useState(null)
 
   // Shelf-life edit
   const [shelfEdit, setShelfEdit] = useState(null) // variant key or null
   const [shelfValue, setShelfValue] = useState('')
   const [shelfBusy, setShelfBusy] = useState(false)
   const [shelfErr, setShelfErr] = useState(null)
+
+  // Price settings (admin-only card). Mirrors the shelf-life edit flow with an
+  // added confirmation step because a wrong unit price directly changes what
+  // sellers charge on their next mount.
+  const [priceSettings, setPriceSettings] = useState(null)
+  const [priceEdit, setPriceEdit] = useState(null)      // variant key or null
+  const [priceValue, setPriceValue] = useState('')
+  const [priceConfirm, setPriceConfirm] = useState(false)
+  const [priceBusy, setPriceBusy] = useState(false)
+  const [priceErr, setPriceErr] = useState(null)
 
   // Create batch (when = the batch-start clock; defaults to now)
   const [createForm, setCreateForm] = useState({ variant: 'multigrain', quantity: '', when: new Date() })
@@ -266,10 +416,22 @@ export default function CentralStock({ embedded = false }) {
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
     try {
-      const [s, b, holders] = await Promise.all([getShelfLife(), listBatches(), getBatchHolders()])
+      const [s, b, arch, holders, ps] = await Promise.all([
+        getShelfLife(),
+        listBatches(),
+        // Archived listing is admin-surface only; skip the fetch when the
+        // user can't see it (non-admins would just get a permission denial).
+        isAdmin ? listArchivedBatches() : Promise.resolve([]),
+        getBatchHolders(),
+        // Same gate for price settings — non-admins see current prices via
+        // the RPCs' server-side fallback, they don't need the metadata card.
+        isAdmin ? getPriceSettings() : Promise.resolve(null),
+      ])
       setShelf(s)
       setBatches(b)
+      setArchivedBatches(arch || [])
       setBatchHolders(holders)
+      setPriceSettings(ps)
       setSummaryKey((k) => k + 1)
     } catch (e) {
       console.warn('Central stock load failed:', e.message)
@@ -292,7 +454,8 @@ export default function CentralStock({ embedded = false }) {
       clearInterval(tickRef.current)
       clearInterval(pollRef.current)
     }
-  }, [isDemo])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDemo, isAdmin])
 
   const visibleBatches = batches.filter((b) => filter === 'all' || b.variant === filter)
 
@@ -366,6 +529,43 @@ export default function CentralStock({ embedded = false }) {
     }
   }
 
+  // Price-edit flow: first Save asks for confirmation (unit-price changes
+  // immediately affect what sellers charge on their next mount); second
+  // confirms and writes. Cancel resets both edit + confirm state.
+  const openPrice = (variant) => {
+    setPriceEdit(variant)
+    setPriceValue(String(priceSettings?.[variant]?.unit_price ?? ''))
+    setPriceConfirm(false)
+    setPriceErr(null)
+  }
+
+  const closePrice = () => {
+    setPriceEdit(null)
+    setPriceConfirm(false)
+    setPriceErr(null)
+  }
+
+  const submitPrice = async (e) => {
+    e.preventDefault()
+    setPriceErr(null)
+    const next = Number(priceValue)
+    if (!Number.isFinite(next) || next <= 0) { setPriceErr('Enter a price greater than 0.'); return }
+    // Two-step: first submit surfaces the confirmation banner, second submit
+    // (with priceConfirm already true) actually writes.
+    if (!priceConfirm) { setPriceConfirm(true); return }
+    setPriceBusy(true)
+    try {
+      const previousPrice = priceSettings?.[priceEdit]?.unit_price ?? null
+      await updatePriceSetting({ variant: priceEdit, unitPrice: next, previousPrice })
+      closePrice()
+      await load(true)
+    } catch (e2) {
+      setPriceErr(e2.message)
+    } finally {
+      setPriceBusy(false)
+    }
+  }
+
   const submitCreate = async (e) => {
     e.preventDefault()
     setCreateErr(null)
@@ -418,6 +618,148 @@ export default function CentralStock({ embedded = false }) {
       setEditErr(e2.message)
     } finally {
       setEditBusy(false)
+    }
+  }
+
+  // --- Archive handlers ------------------------------------------------------
+  // Two-step UX: clicking Archive opens the modal AND kicks off a
+  // reference-count query. If any of the 5 batch_id-bearing tables has a
+  // row, we surface "blocked" instead of the confirm form. On confirm we
+  // call archiveBatch, which re-runs the same guard server-side (defence in
+  // depth) and only then flips archived_at.
+  const openArchive = async (b) => {
+    if (!isAdmin) return
+    setArchiveTarget(b)
+    setArchiveReason('')
+    setArchiveErr(null)
+    setArchiveBlocked(null)
+    setArchiveChecking(true)
+    try {
+      const refs = await checkBatchReferences(b.id)
+      if (refs.blocked) setArchiveBlocked(refs)
+    } catch (e2) {
+      setArchiveErr(e2.message)
+    } finally {
+      setArchiveChecking(false)
+    }
+  }
+
+  const closeArchive = () => {
+    if (archiveBusy) return
+    setArchiveTarget(null)
+    setArchiveReason('')
+    setArchiveErr(null)
+    setArchiveBlocked(null)
+  }
+
+  const submitArchive = async () => {
+    if (!archiveTarget || archiveBlocked) return
+    setArchiveBusy(true)
+    setArchiveErr(null)
+    try {
+      await archiveBatch({ batchId: archiveTarget.id, reason: archiveReason })
+      setArchiveToast(`Archived stock #${archiveTarget.batch_number}.`)
+      setTimeout(() => setArchiveToast(null), 3000)
+      closeArchive()
+      await load(true)
+    } catch (e2) {
+      setArchiveErr(e2.message || 'Archive failed.')
+    } finally {
+      setArchiveBusy(false)
+    }
+  }
+
+  const openUnarchive = (b) => {
+    if (!isAdmin) return
+    setUnarchiveTarget(b)
+    setUnarchiveErr(null)
+  }
+
+  const closeUnarchive = () => {
+    if (unarchiveBusy) return
+    setUnarchiveTarget(null)
+    setUnarchiveErr(null)
+  }
+
+  const submitUnarchive = async () => {
+    if (!unarchiveTarget) return
+    setUnarchiveBusy(true)
+    setUnarchiveErr(null)
+    try {
+      await unarchiveBatch({ batchId: unarchiveTarget.id })
+      setArchiveToast(`Unarchived stock #${unarchiveTarget.batch_number}.`)
+      setTimeout(() => setArchiveToast(null), 3000)
+      closeUnarchive()
+      await load(true)
+    } catch (e2) {
+      setUnarchiveErr(e2.message || 'Unarchive failed.')
+    } finally {
+      setUnarchiveBusy(false)
+    }
+  }
+
+  // --- Print handlers --------------------------------------------------------
+  // Resolves the selected preset to an [fromISO, toISO] window that covers the
+  // whole calendar day at each end (00:00 start, 23:59:59.999 end).
+  const printRange = () => {
+    const now = new Date()
+    if (printPreset === 'today') {
+      const start = new Date(now); start.setHours(0, 0, 0, 0)
+      const end   = new Date(now); end.setHours(23, 59, 59, 999)
+      return { fromISO: start.toISOString(), toISO: end.toISOString(),
+               label: formatDateDDMMYY(start) }
+    }
+    if (printPreset === 'month') {
+      const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
+      const end   = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
+      return { fromISO: start.toISOString(), toISO: end.toISOString(),
+               label: `${formatDateDDMMYY(start)} – ${formatDateDDMMYY(end)}` }
+    }
+    // custom
+    if (!printFrom || !printTo) return null
+    const start = new Date(`${printFrom}T00:00:00`)
+    const end   = new Date(`${printTo}T23:59:59.999`)
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null
+    if (start > end) return null
+    return { fromISO: start.toISOString(), toISO: end.toISOString(),
+             label: `${formatDateDDMMYY(start)} – ${formatDateDDMMYY(end)}` }
+  }
+
+  // Build a self-contained printable HTML doc, open in a new tab, call
+  // window.print(). No print library needed; the source page keeps rendering
+  // untouched. Matches the "totals row + selected range header" spec.
+  const submitPrint = async () => {
+    setPrintErr(null)
+    const range = printRange()
+    if (!range) { setPrintErr('Pick a valid date range.'); return }
+    setPrintBusy(true)
+    try {
+      const rows = await listBatchesInRange({
+        fromISO: range.fromISO,
+        toISO: range.toISO,
+        includeArchived: printIncludeArchived,
+      })
+      const totalQty = rows.reduce((s, r) => s + (r.quantity || 0), 0)
+      const totalRem = rows.reduce((s, r) => s + (r.quantity_remaining || 0), 0)
+      const html = buildPrintDoc({
+        rangeLabel: range.label,
+        includeArchived: printIncludeArchived,
+        rows,
+        totalQty,
+        totalRem,
+      })
+      const w = window.open('', '_blank', 'width=900,height=700')
+      if (!w) { setPrintErr('Pop-up blocked — allow pop-ups and try again.'); return }
+      w.document.open()
+      w.document.write(html)
+      w.document.close()
+      // Give the browser a tick to lay out before triggering print.
+      w.onload = () => { w.focus(); w.print() }
+      setPrintOpen(false)
+    } catch (e2) {
+      setPrintErr(e2.message || 'Print failed.')
+    } finally {
+      setPrintBusy(false)
     }
   }
 
@@ -533,20 +875,115 @@ export default function CentralStock({ embedded = false }) {
             )}
           </div>
 
+          {/* 2b. Unit price settings (admin-only). Mirrors the shelf-life card:
+              per-variant tile showing current price + who last edited + when,
+              with an inline confirm-then-save edit form. RLS restricts UPDATE
+              to admin; UI mirrors that gate by only rendering for isAdmin.
+              Audit trail is written inside updatePriceSetting. */}
+          {isAdmin && priceSettings && (
+            <div className={CARD}>
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold text-slate-100">Unit price</h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Price shown on sell forms and charged when a sale is recorded. Changes take effect on the next form mount.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {VARIANT_KEYS.map((v) => {
+                  const row = priceSettings[v]
+                  return (
+                    <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
+                      <p className="text-xs uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
+                      <p className="mt-1 font-display text-3xl font-bold text-slate-100">
+                        ₹{row?.unit_price} <span className="text-base font-normal text-slate-500">/ unit</span>
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {row?.updated_at
+                          ? `Updated ${formatDateTimeDDMMYY(row.updated_at)}${row.updated_by_name ? ` by ${row.updated_by_name}` : ''}`
+                          : 'Never edited (default)'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => openPrice(v)}
+                        className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {priceEdit && (
+                <form onSubmit={submitPrice} className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+                  <p className="text-sm font-semibold text-slate-200">
+                    Unit price — {VARIANTS[priceEdit]?.short || priceEdit}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-slate-400">₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={priceValue}
+                      onChange={(e) => { setPriceValue(e.target.value); setPriceConfirm(false) }}
+                      className="dashboard-input"
+                      placeholder="Unit price (₹)"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Current: ₹{priceSettings[priceEdit]?.unit_price ?? '—'}. Every open sell form keeps its already-loaded price for that session; new mounts pick up the new price.
+                  </p>
+                  {priceConfirm && !priceErr && (
+                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs font-semibold text-amber-200">
+                      Confirm: set {VARIANTS[priceEdit]?.short || priceEdit} price to ₹{Number(priceValue) || 0}
+                      {priceSettings[priceEdit]?.unit_price != null ? ` (was ₹${priceSettings[priceEdit].unit_price})` : ''}? Click Save again to apply.
+                    </p>
+                  )}
+                  {priceErr && <p className="text-sm font-semibold text-rose-400">{priceErr}</p>}
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      disabled={priceBusy}
+                      className={`rounded-lg px-3 py-2 text-sm font-medium text-[#fbf3d4] disabled:opacity-50 ${
+                        priceConfirm ? 'bg-amber-600 hover:bg-amber-500' : 'bg-emerald-600 hover:bg-emerald-500'
+                      }`}
+                    >
+                      {priceBusy ? '…' : priceConfirm ? 'Confirm & save' : 'Save'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closePrice}
+                      className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-300 hover:bg-slate-700"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
           {/* 3. Stock entries — four lifecycle TABS. Identity closes per batch
               (qty = qty_remaining + held + sold) so the tab totals reconcile
               to lifetime quantity, verified in SQL. "Assigned to" lists who
               currently holds unsold units from a batch. */}
           <div className={CARD}>
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-slate-100">Stock</h2>
+                <h2 className="text-lg font-semibold text-slate-100">
+                  {showArchived ? 'Archived stock' : 'Stock'}
+                </h2>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Four lifecycle tabs — units reconcile per-edition against lifetime quantity
+                  {showArchived
+                    ? 'Entries removed from circulation (created by mistake). Not counted in At Hand / Dispatched / Sold Out / Expired.'
+                    : 'Four lifecycle tabs — units reconcile per-edition against lifetime quantity'}
                 </p>
               </div>
-              <div className="flex flex-shrink-0 gap-1">
-                {['all', 'multigrain', 'plain'].map((f) => (
+              <div className="flex flex-shrink-0 flex-wrap items-center gap-1.5">
+                {!showArchived && ['all', 'multigrain', 'plain'].map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -558,9 +995,80 @@ export default function CentralStock({ embedded = false }) {
                     {f === 'all' ? 'All' : VARIANTS[f]?.short || f}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setPrintOpen(true)}
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                >
+                  Print
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setShowArchived((v) => !v)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      showArchived
+                        ? 'bg-rose-600 text-[#fbf3d4] hover:bg-rose-500'
+                        : 'border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                    }`}
+                  >
+                    {showArchived ? `Back to active` : `Show archived (${archivedBatches.length})`}
+                  </button>
+                )}
               </div>
             </div>
 
+            {showArchived ? (
+              archivedBatches.length === 0 ? (
+                <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-500">
+                  No archived stock entries.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[48rem] border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-400">
+                        <th className="py-2 pr-3 font-medium">Stock #</th>
+                        <th className="py-2 pr-3 font-medium">Edition</th>
+                        <th className="py-2 pr-3 font-medium">Quantity</th>
+                        <th className="py-2 pr-3 font-medium">Archived at</th>
+                        <th className="py-2 pr-3 font-medium">Archived by</th>
+                        <th className="py-2 pr-3 font-medium">Reason</th>
+                        <th className="py-2 font-medium text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {archivedBatches.map((b) => (
+                        <tr key={b.id} className="border-b border-slate-800/70">
+                          <td className="py-2.5 pr-3 font-medium text-slate-100">#{b.batch_number}</td>
+                          <td className="py-2.5 pr-3 text-slate-300">{b.variant_label || VARIANTS[b.variant]?.short || b.variant}</td>
+                          <td className="py-2.5 pr-3 text-slate-300">{b.quantity}</td>
+                          <td className="py-2.5 pr-3 text-slate-400">
+                            {b.archived_at ? formatDateTimeDDMMYY(b.archived_at) : '—'}
+                          </td>
+                          <td className="py-2.5 pr-3 text-slate-400">
+                            {b.archived_by_name || (b.archived_by ? b.archived_by.slice(0, 8) : '—')}
+                          </td>
+                          <td className="py-2.5 pr-3 text-slate-400">
+                            {b.archive_reason || <span className="text-slate-600">—</span>}
+                          </td>
+                          <td className="py-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openUnarchive(b)}
+                              className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                            >
+                              Unarchive
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            ) : (
+              <>
             {/* Tab bar — each button shows its lifecycle unit total.
                 Underlying quantity_remaining is untouched by tab switch. */}
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -629,11 +1137,223 @@ export default function CentralStock({ embedded = false }) {
                   editBusy,
                   editErr,
                   submitEdit,
+                  isAdmin,
+                  onArchiveClick: openArchive,
                 })
               })()
             )}
+              </>
+            )}
           </div>
         </>
+      )}
+
+      {/* Archive-confirm modal */}
+      <Modal
+        isOpen={!!archiveTarget}
+        onClose={closeArchive}
+        title={archiveTarget ? `Archive stock #${archiveTarget.batch_number}?` : 'Archive'}
+      >
+        {archiveTarget && (
+          <div className="space-y-3 text-sm">
+            {archiveChecking ? (
+              <p className="text-slate-400">Checking references…</p>
+            ) : archiveBlocked ? (
+              <>
+                <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-200">
+                  This stock entry has already been assigned or sold and cannot be archived.
+                </p>
+                <ul className="ml-4 list-disc text-xs text-slate-400">
+                  {archiveBlocked.tables.map((t) => (
+                    <li key={t.table}>
+                      <span className="text-slate-300">{t.table}</span>: {t.count} row{t.count === 1 ? '' : 's'}
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={closeArchive}
+                    className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700"
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-slate-300">
+                  This removes <span className="font-semibold text-slate-100">#{archiveTarget.batch_number}</span>{' '}
+                  ({archiveTarget.variant_label || VARIANTS[archiveTarget.variant]?.short || archiveTarget.variant}, qty{' '}
+                  {archiveTarget.quantity}) from the active stock list and the At Hand pool. Only entries created
+                  by mistake — nothing assigned or sold — can be archived. You can unarchive later.
+                </p>
+                <div>
+                  <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">
+                    Reason (optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={archiveReason}
+                    onChange={(e) => setArchiveReason(e.target.value)}
+                    className="dashboard-input w-full"
+                    placeholder="e.g. duplicate entry, wrong edition"
+                    maxLength={500}
+                  />
+                </div>
+                {archiveErr && <p className="text-sm font-semibold text-rose-400">{archiveErr}</p>}
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeArchive}
+                    disabled={archiveBusy}
+                    className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={submitArchive}
+                    disabled={archiveBusy}
+                    className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-[#fbf3d4] hover:bg-rose-500 disabled:opacity-50"
+                  >
+                    {archiveBusy ? '…' : 'Archive'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* Unarchive-confirm modal */}
+      <Modal
+        isOpen={!!unarchiveTarget}
+        onClose={closeUnarchive}
+        title={unarchiveTarget ? `Unarchive stock #${unarchiveTarget.batch_number}?` : 'Unarchive'}
+      >
+        {unarchiveTarget && (
+          <div className="space-y-3 text-sm">
+            <p className="text-slate-300">
+              This returns <span className="font-semibold text-slate-100">#{unarchiveTarget.batch_number}</span>{' '}
+              ({unarchiveTarget.variant_label || VARIANTS[unarchiveTarget.variant]?.short || unarchiveTarget.variant},
+              qty {unarchiveTarget.quantity}) to the active stock list. It will be counted in At Hand again
+              (unless expired).
+            </p>
+            {unarchiveErr && <p className="text-sm font-semibold text-rose-400">{unarchiveErr}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeUnarchive}
+                disabled={unarchiveBusy}
+                className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={submitUnarchive}
+                disabled={unarchiveBusy}
+                className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-[#fbf3d4] hover:bg-emerald-500 disabled:opacity-50"
+              >
+                {unarchiveBusy ? '…' : 'Unarchive'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Print modal */}
+      <Modal
+        isOpen={printOpen}
+        onClose={() => { if (!printBusy) { setPrintOpen(false); setPrintErr(null) } }}
+        title="Print stock"
+      >
+        <div className="space-y-3 text-sm">
+          <div>
+            <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">Range</label>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { k: 'today',  l: 'Today' },
+                { k: 'month',  l: 'This month' },
+                { k: 'custom', l: 'Custom' },
+              ].map((opt) => (
+                <button
+                  key={opt.k}
+                  type="button"
+                  onClick={() => setPrintPreset(opt.k)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                    printPreset === opt.k
+                      ? 'bg-emerald-600 text-[#fbf3d4]'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {opt.l}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {printPreset === 'custom' && (
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">From</label>
+                <input
+                  type="date"
+                  value={printFrom}
+                  onChange={(e) => setPrintFrom(e.target.value)}
+                  className="dashboard-input w-full"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">To</label>
+                <input
+                  type="date"
+                  value={printTo}
+                  onChange={(e) => setPrintTo(e.target.value)}
+                  className="dashboard-input w-full"
+                />
+              </div>
+            </div>
+          )}
+
+          <label className="flex items-center gap-2 text-slate-300">
+            <input
+              type="checkbox"
+              checked={printIncludeArchived}
+              onChange={(e) => setPrintIncludeArchived(e.target.checked)}
+            />
+            <span>Include archived entries</span>
+          </label>
+
+          {printErr && <p className="text-sm font-semibold text-rose-400">{printErr}</p>}
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => { if (!printBusy) { setPrintOpen(false); setPrintErr(null) } }}
+              disabled={printBusy}
+              className="rounded-lg bg-slate-800 px-3 py-2 text-sm text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={submitPrint}
+              disabled={printBusy}
+              className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-[#fbf3d4] hover:bg-emerald-500 disabled:opacity-50"
+            >
+              {printBusy ? '…' : 'Print'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Transient toast for archive / unarchive success */}
+      {archiveToast && (
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 shadow-lg backdrop-blur">
+          {archiveToast}
+        </div>
       )}
     </div>
   )

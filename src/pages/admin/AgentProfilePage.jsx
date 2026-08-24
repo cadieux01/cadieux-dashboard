@@ -25,6 +25,7 @@ import {
   MonthlyLineChart,
 } from '../../components/drilldown/Shared'
 import AgentUnits from '../../components/AgentUnits'
+import { getPriceSettings, priceMapOf } from '../../lib/priceSettings'
 
 const ROWS_PER_PAGE = 20
 
@@ -79,9 +80,12 @@ function buildLiveMonthly(soldRows) {
   return months
 }
 
-function buildLiveAgentProfile(agentRow, partnerRows, salesRows, range) {
+function buildLiveAgentProfile(agentRow, partnerRows, salesRows, range, priceMap) {
   const partnerById = Object.fromEntries((partnerRows || []).map((p) => [p.id, p]))
   const rows = (salesRows || []).filter((r) => liveInRange(r.purchase_date || r.date_of_assignment || r.created_at, range))
+  // Live-setting price for the info label on each variant tile. Historical
+  // revenue below always uses the row's stamped unit_price.
+  const livePrice = (k) => (priceMap && priceMap[k] != null ? priceMap[k] : 0)
 
   const perPartner = {}
   for (const p of partnerRows || []) {
@@ -97,11 +101,12 @@ function buildLiveAgentProfile(agentRow, partnerRows, salesRows, range) {
   for (const r of rows) {
     const pp = perPartner[r.trainer_id]
     if (!pp) continue
-    const key = variantKeyFromName(r.product_variant)
     pp.assigned += r.units_assigned || ((r.multigrain_assigned || 0) + (r.plain_assigned || 0))
     pp.sold += r.units_sold || 0
     pp.retracted += r.retracted_units || 0
-    pp.revenue += (r.units_sold || 0) * (r.unit_price || VARIANTS[key].price)
+    // Historical fidelity: use each row's stamped unit_price; never
+    // fabricate from a hardcoded fallback. Null → 0 revenue contribution.
+    pp.revenue += (r.units_sold || 0) * (Number(r.unit_price) || 0)
   }
   const partnerPerformance = Object.values(perPartner)
     .map((p) => ({ ...p, sellThrough: p.assigned > 0 ? Math.round((p.sold / p.assigned) * 100) : 0 }))
@@ -113,11 +118,17 @@ function buildLiveAgentProfile(agentRow, partnerRows, salesRows, range) {
   const totalRevenue   = partnerPerformance.reduce((s, p) => s + p.revenue, 0)
 
   const variantRow = (key) => {
-    const price = VARIANTS[key].price
     const assigned = rows.reduce((s, r) => s + (key === 'multigrain' ? (r.multigrain_assigned || 0) : (r.plain_assigned || 0)), 0)
-    const sold = rows.filter((r) => variantKeyFromName(r.product_variant) === key).reduce((s, r) => s + (r.units_sold || 0), 0)
-    const retracted = rows.filter((r) => variantKeyFromName(r.product_variant) === key).reduce((s, r) => s + (r.retracted_units || 0), 0)
-    return { key, label: VARIANTS[key].short, price, assigned, sold, retracted, revenue: sold * price, sellThrough: assigned > 0 ? (sold / assigned) * 100 : 0 }
+    const variantRows = rows.filter((r) => variantKeyFromName(r.product_variant) === key)
+    const sold = variantRows.reduce((s, r) => s + (r.units_sold || 0), 0)
+    const retracted = variantRows.reduce((s, r) => s + (r.retracted_units || 0), 0)
+    // FIX: revenue was `sold * hardcoded VARIANTS[key].price`, ignoring each
+    // row's stored unit_price. Sum per-row instead — no fabricated fallback.
+    const revenue = variantRows.reduce(
+      (s, r) => s + (r.units_sold || 0) * (Number(r.unit_price) || 0),
+      0,
+    )
+    return { key, label: VARIANTS[key].short, price: livePrice(key), assigned, sold, retracted, revenue, sellThrough: assigned > 0 ? (sold / assigned) * 100 : 0 }
   }
 
   const deliveries = rows
@@ -315,8 +326,17 @@ export default function AgentProfilePage() {
         console.warn('Audit log query failed:', err.message)
       }
 
+      // Live unit prices — used only for the "₹X/unit" info label on the
+      // variant tile. Historical revenue always uses each row's stamped price.
+      let priceMap = null
+      try {
+        priceMap = priceMapOf(await getPriceSettings())
+      } catch (err) {
+        console.warn('Price settings fetch failed:', err.message)
+      }
+
       if (alive) {
-        const built = buildLiveAgentProfile(agentRow, partnerRows, salesRows, range)
+        const built = buildLiveAgentProfile(agentRow, partnerRows, salesRows, range, priceMap)
         built.todayActivity = todayActivity
         built.partnerAssignmentConfigured = partnerAssignmentConfigured
         setLiveProfile(built)
