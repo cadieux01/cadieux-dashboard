@@ -26,6 +26,11 @@ export default function FormField({
   options,
   error,
   minLength,
+  // Optional and defaulting to false, so every existing call site is
+  // unaffected. Added for the Materials unit field, which must be met as a
+  // locked control rather than as a database error after the form is typed:
+  // the composite FK (material_id, unit) is ON UPDATE RESTRICT.
+  disabled = false,
 }) {
   const [showPassword, setShowPassword] = useState(false)
 
@@ -48,7 +53,8 @@ export default function FormField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={required}
-          className={`dashboard-select ${error ? 'dashboard-input-error' : ''}`}
+          disabled={disabled}
+          className={`dashboard-select disabled:cursor-not-allowed disabled:opacity-60 ${error ? 'dashboard-input-error' : ''}`}
         >
           <option value="">Select {label}</option>
           {options?.map((opt) => (
@@ -71,8 +77,9 @@ export default function FormField({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
+          disabled={disabled}
           rows={3}
-          className={`dashboard-textarea ${error ? 'dashboard-input-error' : ''}`}
+          className={`dashboard-textarea disabled:cursor-not-allowed disabled:opacity-60 ${error ? 'dashboard-input-error' : ''}`}
         />
         {errorEl}
       </div>
@@ -121,7 +128,8 @@ export default function FormField({
         placeholder={placeholder}
         required={required}
         minLength={minLength}
-        className={`dashboard-input ${error ? 'dashboard-input-error' : ''}`}
+        disabled={disabled}
+        className={`dashboard-input disabled:cursor-not-allowed disabled:opacity-60 ${error ? 'dashboard-input-error' : ''}`}
       />
       {errorEl}
     </div>

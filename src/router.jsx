@@ -32,6 +32,8 @@ const PartnerProfile     = lazy(() => import('./pages/admin/PartnerProfile'))
 const AgentProfile       = lazy(() => import('./pages/admin/AgentProfilePage'))
 const VariantDetail      = lazy(() => import('./pages/admin/VariantDetail'))
 const Chat               = lazy(() => import('./pages/Chat'))
+const Materials          = lazy(() => import('./pages/Materials'))
+const Vendors            = lazy(() => import('./pages/Vendors'))
 
 const PageLoader = () => (
   <div className="dashboard-page flex min-h-[50vh] w-full items-center justify-center">
@@ -178,6 +180,17 @@ export const router = createBrowserRouter([
       {
         path: 'reconcile',
         element: <ProtectedRoute requiredRole="admin">{withSuspense(Reconcile)}</ProtectedRoute>,
+      },
+      {
+        // Raw materials + vendors. Admin only — raw-material costs and vendor
+        // terms are not partner- or agent-visible. NOT named "stock": in this
+        // dashboard that word already means consignment loaves.
+        path: 'materials',
+        element: <ProtectedRoute requiredRole="admin">{withSuspense(Materials)}</ProtectedRoute>,
+      },
+      {
+        path: 'vendors',
+        element: <ProtectedRoute requiredRole="admin">{withSuspense(Vendors)}</ProtectedRoute>,
       },
       {
         // Phase 4 Change 4: agent/admin records a sale on behalf of a partner
