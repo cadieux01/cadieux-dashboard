@@ -21,7 +21,7 @@ import useRefreshable from '../lib/useRefreshable'
 function StatusBadge({ status }) {
   const s = (status || 'pending').toLowerCase()
   const map = {
-    pending: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    pending: 'border-amber-700 bg-amber-500/10 text-amber-700',
     approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
   }
@@ -281,7 +281,7 @@ export default function ChangeRequests({ embedded = false }) {
         <button
           onClick={() => gate(() => handleApprove(r), 'Approve change request')}
           disabled={busy}
-          className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
+          className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-600 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
         >
           {busy ? '...' : 'Approve'}
         </button>

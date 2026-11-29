@@ -87,7 +87,7 @@ export default function Onboarding() {
           </p>
         </div>
 
-        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200">
+        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700">
           🎬 Onboarding Preview — This is how new partners and agents are onboarded
         </div>
 

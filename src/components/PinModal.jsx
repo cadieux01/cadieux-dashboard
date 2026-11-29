@@ -274,7 +274,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
             <div className="h-7 w-7 animate-spin rounded-full border-4 border-[#024628] border-t-transparent" />
           </div>
         ) : noPin ? (
-          <div className="my-4 rounded-lg border border-amber-700/40 bg-amber-500/10 px-3 py-3 text-sm text-amber-200">
+          <div className="my-4 rounded-lg border border-amber-700/40 bg-amber-500/10 px-3 py-3 text-sm text-amber-700">
             No dashboard PIN has been set for this account. An admin must set one
             in <span className="font-semibold">Profile → Dashboard Security PIN</span> before
             this action can be approved.

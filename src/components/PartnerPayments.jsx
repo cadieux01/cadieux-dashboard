@@ -13,7 +13,7 @@ import {
 import EarningsCalculator from './EarningsCalculator'
 
 const STATUS_META = {
-  pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-200' },
+  pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-700' },
   awaiting_verification: { label: 'Awaiting verification', cls: 'border-sky-700 bg-sky-500/10 text-sky-300' },
   paid: { label: 'Paid', cls: 'border-emerald-700 bg-emerald-500/10 text-emerald-300' },
 }

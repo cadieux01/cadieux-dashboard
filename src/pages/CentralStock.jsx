@@ -937,7 +937,7 @@ export default function CentralStock({ embedded = false }) {
                     Current: ₹{priceSettings[priceEdit]?.unit_price ?? '—'}. Every open sell form keeps its already-loaded price for that session; new mounts pick up the new price.
                   </p>
                   {priceConfirm && !priceErr && (
-                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs font-semibold text-amber-200">
+                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs font-semibold text-amber-700">
                       Confirm: set {VARIANTS[priceEdit]?.short || priceEdit} price to ₹{Number(priceValue) || 0}
                       {priceSettings[priceEdit]?.unit_price != null ? ` (was ₹${priceSettings[priceEdit].unit_price})` : ''}? Click Save again to apply.
                     </p>
@@ -1056,7 +1056,7 @@ export default function CentralStock({ embedded = false }) {
                             <button
                               type="button"
                               onClick={() => openUnarchive(b)}
-                              className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20"
+                              className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/20"
                             >
                               Unarchive
                             </button>

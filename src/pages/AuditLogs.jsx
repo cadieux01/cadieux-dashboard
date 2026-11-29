@@ -90,7 +90,7 @@ function rangeForPreset(preset, customFrom, customTo) {
 function actionBadgeClass(value) {
   switch (value) {
     case 'CREATE':
-      return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+      return 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30'
     case 'UPDATE':
       return 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
     case 'DELETE':
@@ -429,7 +429,7 @@ export default function AuditLogs() {
             type="button"
             onClick={exportCsv}
             disabled={filtered.length === 0}
-            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-sans text-emerald-300 transition-colors hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-sans text-emerald-600 transition-colors hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Export CSV
           </button>

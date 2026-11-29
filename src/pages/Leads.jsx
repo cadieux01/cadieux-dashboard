@@ -658,7 +658,7 @@ export default function Leads() {
   const getStatusBadge = (status) => {
     const styles = {
       new: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
-      converted: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+      converted: 'bg-emerald-500/20 text-emerald-600 border-emerald-500/30',
       lost: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
     }
     return (
@@ -1823,7 +1823,7 @@ export default function Leads() {
           {row.buyer_contact && (
             <button
               onClick={() => handleCall(row.buyer_contact)}
-              className="px-3 py-1 text-xs bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 rounded transition-colors flex items-center gap-1"
+              className="px-3 py-1 text-xs bg-emerald-500/20 text-emerald-600 hover:bg-emerald-500/30 rounded transition-colors flex items-center gap-1"
               title={`Call ${row.buyer_contact}`}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1877,7 +1877,7 @@ export default function Leads() {
         {getPartnerContact(sale) && (
           <button
             onClick={() => handleCallPartner(getPartnerContact(sale))}
-            className="flex-1 px-3 py-2 text-xs bg-emerald-500/20 text-emerald-300 rounded transition-colors"
+            className="flex-1 px-3 py-2 text-xs bg-emerald-500/20 text-emerald-600 rounded transition-colors"
           >
             Call
           </button>
@@ -1912,7 +1912,7 @@ export default function Leads() {
         {lead.buyer_contact && (
           <button
             onClick={() => handleCall(lead.buyer_contact)}
-            className="flex-1 px-3 py-2 text-xs bg-emerald-500/20 text-emerald-300 rounded transition-colors"
+            className="flex-1 px-3 py-2 text-xs bg-emerald-500/20 text-emerald-600 rounded transition-colors"
           >
             Call
           </button>
@@ -2151,7 +2151,7 @@ export default function Leads() {
                   const proof = proofMap[sale.id]
                   const payMeta = sale.payment_status
                     ? {
-                        pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-200' },
+                        pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-700' },
                         awaiting_verification: { label: 'Awaiting', cls: 'border-sky-700 bg-sky-500/10 text-sky-300' },
                         paid: { label: 'Paid', cls: 'border-emerald-700 bg-emerald-500/10 text-emerald-300' },
                       }[sale.payment_status] || { label: sale.payment_status, cls: 'border-slate-700 bg-slate-800 text-slate-300' }

@@ -23,11 +23,11 @@ function profilePhone(profile) {
 function StatusBadge({ status }) {
   const s = (status || 'pending').toLowerCase()
   const map = {
-    pending: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    pending: 'border-amber-700 bg-amber-500/10 text-amber-700',
     approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
     active: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
-    inactive: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    inactive: 'border-amber-700 bg-amber-500/10 text-amber-700',
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (

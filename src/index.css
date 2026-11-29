@@ -8,6 +8,36 @@
    `slate/emerald/indigo/amber/rose/violet` utility across the app inherits the
    new premium palette without per-file edits.
    =========================================================================== */
+/* ===========================================================================
+   READ THIS BEFORE PICKING A COLOUR UTILITY
+   ---------------------------------------------------------------------------
+   The slate scale below is REMAPPED, and it runs the OPPOSITE WAY to its
+   names. In stock Tailwind, slate-900 is nearly black and slate-100 is nearly
+   white. Here it is inverted:
+
+       --color-slate-900: #FFFFFF   <- white. `bg-slate-900` is a WHITE card.
+       --color-slate-100: #1A2B1F   <- near-black green. This is BODY TEXT.
+
+   So the high numbers are SURFACES and the low numbers are TEXT. A class name
+   tells you nothing about whether it is light or dark. Reading the names the
+   stock way produces pale text on white, every time.
+
+   Worked example, the mistake this file keeps causing:
+
+       text-slate-500  is NOT light text.
+       It is #8A9890 on a white card = 3.01:1, which FAILS WCAG AA (needs 4.5).
+       text-slate-400 (#5C6D62) on the same card = 5.50:1, which passes.
+
+   Rule of thumb: for text on these cards use the DARK END — slate-400 or
+   lower (400, 300, 200, 100). slate-500 and slate-600 are decoration only:
+   disabled text, a faint icon, a hairline. Never body copy, never a label.
+
+   The same trap applies to the tinted families. Text on a translucent field
+   gets its contrast from the COMPOSITE, not from the token: emerald-300 on
+   bg-emerald-500/20 over white is 4.11:1 and fails, while emerald-600 on the
+   same field is 8.24:1. The more opaque the field, the darker the text has to
+   be. Compute it against the composite before shipping it.
+   =========================================================================== */
 @theme {
   --font-display: "Nunito", system-ui, sans-serif;
   --font-body: "Nunito", system-ui, sans-serif;
