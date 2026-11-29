@@ -474,7 +474,7 @@ export default function AuditLogs() {
               <tbody>
                 {pageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-left sm:text-center text-slate-400 font-sans">
+                    <td colSpan={6} className="px-4 py-12 text-left sm:text-left text-slate-400 font-sans">
                       No matching entries.
                     </td>
                   </tr>

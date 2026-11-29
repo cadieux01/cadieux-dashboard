@@ -86,6 +86,17 @@
    be. Compute it against the composite before shipping it.
    =========================================================================== */
 @theme {
+  /* 14px FLOOR, HELD CENTRALLY. The under-14px text was cleared site by site,
+     which worked — and the next `text-xs` anyone types brings 12px straight
+     back. Raising the scale itself means text-xs RESOLVES to 14px, so the
+     floor holds for code nobody has written yet.
+
+     text-xs and text-sm therefore render the same size. That is the price of
+     a floor, not an oversight: anything that needs to read as secondary uses
+     weight, colour or letter-spacing, never a size below 14px. */
+  --text-xs: 14px;
+  --text-xs--line-height: calc(1.25 / 0.875);
+
   --font-display: "Nunito", system-ui, sans-serif;
   --font-body: "Nunito", system-ui, sans-serif;
   --font-sans: "Nunito", system-ui, sans-serif;
@@ -188,6 +199,8 @@
      chips — so they are pinned rather than darkened and nothing moves on
      screen. The point of pinning is that the scan can RESOLVE them instead
      of skipping them, which is how they stayed invisible for four sweeps. */
+  --color-purple-800: #6b21a8; /* Retract button, dark end — cream 7.84:1 */
+  --color-purple-700: #7e22ce; /* Retract button, light end — cream 6.28:1 */
   --color-purple-600: #9810fa; /* surface: bg-purple-600 button */
   --color-sky-600:    #0084d1; /* surface: bg-sky-600 button    */
   --color-sky-700:    #0069a8; /* border:  border-sky-700 chips */
@@ -384,7 +397,7 @@ button {
   border-radius: 999px;
   background: var(--app-surface-soft);
   color: var(--app-text-muted);
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -703,13 +716,13 @@ button {
 
 .recharts-text {
   fill: #5C6D62;
-  font-size: 12px;
+  font-size: 14px;
   font-family: var(--font-body);
 }
 
 .recharts-default-legend {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -717,7 +730,7 @@ button {
 }
 
 .recharts-tooltip-wrapper .recharts-default-tooltip {
-  font-size: 12px !important;
+  font-size: 14px !important;
   padding: 6px 10px !important;
 }
 

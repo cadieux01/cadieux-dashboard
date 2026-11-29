@@ -154,7 +154,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                       className="h-full rounded transition-[width] duration-500 ease-out"
                       style={{
                         width: `${Math.max(soldPct, p.totalSold > 0 ? 6 : 0)}%`,
-                        backgroundColor: '#10b981',
+                        backgroundColor: 'var(--color-emerald-500)',
                       }}
                     />
                   </div>
@@ -181,7 +181,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                       className="h-full rounded transition-[width] duration-500 ease-out"
                       style={{
                         width: `${Math.max(retPct, p.totalRetracted > 0 ? 6 : 0)}%`,
-                        backgroundColor: '#ef4444',
+                        backgroundColor: 'var(--color-rose-600)',
                       }}
                     />
                   </div>
@@ -198,18 +198,18 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                     {soldHovered ? (
                       <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
                         <div className="flex justify-between gap-6">
-                          <span className="text-[#7c8a9a]">Total Sold</span>
+                          <span className="text-slate-400">Total Sold</span>
                           <span>{p.totalSold} units</span>
                         </div>
                         <div className="flex justify-between gap-6">
-                          <span className="text-[#7c8a9a]">Revenue</span>
-                          <span className="text-[#34d399]">₹{p.totalRevenue.toLocaleString()}</span>
+                          <span className="text-slate-400">Revenue</span>
+                          <span className="text-emerald-600">₹{p.totalRevenue.toLocaleString()}</span>
                         </div>
                       </div>
                     ) : (
                       <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
                         <div className="flex justify-between gap-6">
-                          <span className="text-[#7c8a9a]">Total Retracted</span>
+                          <span className="text-slate-400">Total Retracted</span>
                           <span>{p.totalRetracted} units</span>
                         </div>
                       </div>
@@ -398,7 +398,7 @@ function AgentInsightsSection({ agentId }) {
                               <span className="flex-shrink-0 font-semibold text-slate-100">{p.sold} units</span>
                             </div>
                             <div className="h-2.5 w-full overflow-hidden rounded bg-[#F0EBE3]">
-                              <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: '#10b981' }} />
+                              <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: 'var(--color-emerald-500)' }} />
                             </div>
                             {fmtRange(p) && <p className="mt-0.5 text-sm text-slate-400">{fmtRange(p)}</p>}
                           </div>

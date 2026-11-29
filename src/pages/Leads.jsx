@@ -1951,6 +1951,7 @@ export default function Leads() {
           <div className="grid grid-cols-4 gap-2 w-full lg:w-auto">
             <button
               onClick={() => setIsAddSaleModalOpen(true)}
+              aria-label="Assign stock to a partner"
               className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1960,6 +1961,7 @@ export default function Leads() {
             </button>
             <button
               onClick={() => setIsAddSaleEntryModalOpen(true)}
+              aria-label="Record a sale"
               className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1969,7 +1971,8 @@ export default function Leads() {
             </button>
             <button
               onClick={() => setIsAddRetractModalOpen(true)}
-              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
+              aria-label="Retract units from a partner"
+              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
@@ -2030,7 +2033,7 @@ export default function Leads() {
             <tbody className="divide-y divide-slate-800">
               {availableBatches.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-left sm:text-center text-slate-400">
+                  <td colSpan={5} className="px-3 py-6 text-left sm:text-left text-slate-400">
                     No stock entries yet.
                   </td>
                 </tr>
@@ -2113,7 +2116,7 @@ export default function Leads() {
               })}
               {agentActiveRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No active agent stock.</td>
+                  <td colSpan={6} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No active agent stock.</td>
                 </tr>
               )}
             </tbody>
@@ -2222,7 +2225,7 @@ export default function Leads() {
                 })}
                 {partnerActiveRows.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No partner currently holding unsold units.</td>
+                    <td colSpan={7} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No partner currently holding unsold units.</td>
                   </tr>
                 )}
               </tbody>
@@ -2261,9 +2264,9 @@ export default function Leads() {
                         <p className="font-semibold text-slate-100">{getPartnerName(sale)}</p>
                         <p className="text-sm text-slate-400">{getPartnerContact(sale) || 'No contact'}</p>
                       </td>
-                      <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{sale.multigrain_retracted || 0}</td>
-                      <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{sale.plain_retracted || 0}</td>
-                      <td className="px-2 py-2 text-right font-mono font-semibold text-[#c084fc]">{total}</td>
+                      <td className="px-2 py-2 text-right font-mono text-purple-200">{sale.multigrain_retracted || 0}</td>
+                      <td className="px-2 py-2 text-right font-mono text-purple-200">{sale.plain_retracted || 0}</td>
+                      <td className="px-2 py-2 text-right font-mono font-semibold text-purple-200">{total}</td>
                       <td className="px-3 py-2 text-slate-300">
                         <p className="capitalize">{sale.retract_reason || '—'}</p>
                         {sale.retract_notes && <p className="text-sm text-slate-400">{sale.retract_notes}</p>}
@@ -2280,7 +2283,7 @@ export default function Leads() {
                 })}
                 {retractedSales.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No retracted units.</td>
+                    <td colSpan={6} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No retracted units.</td>
                   </tr>
                 )}
               </tbody>
@@ -2340,7 +2343,7 @@ export default function Leads() {
                     </td>
                     <td className="px-3 py-2 text-slate-300">{row.variant_label}</td>
                     <td className="px-2 py-2 text-right font-mono text-emerald-300">{row.sold}</td>
-                    <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{row.retracted}</td>
+                    <td className="px-2 py-2 text-right font-mono text-purple-200">{row.retracted}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-slate-400">
                       {row.lastDate ? formatDateDDMMYY(new Date(row.lastDate).toISOString()) : 'N/A'}
                     </td>
@@ -2348,7 +2351,7 @@ export default function Leads() {
                 ))}
                 {agentHistoryRows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No closed agent batches yet.</td>
+                    <td colSpan={5} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No closed agent batches yet.</td>
                   </tr>
                 )}
               </tbody>
@@ -2375,7 +2378,7 @@ export default function Leads() {
                     <td className="px-2 py-2 text-right font-mono text-slate-200">{sale.multigrain_assigned || 0}</td>
                     <td className="px-2 py-2 text-right font-mono text-slate-200">{sale.plain_assigned || 0}</td>
                     <td className="px-2 py-2 text-right font-mono text-emerald-300">{sale.units_sold || 0}</td>
-                    <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{sale.retracted_units || 0}</td>
+                    <td className="px-2 py-2 text-right font-mono text-purple-200">{sale.retracted_units || 0}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-slate-400">
                       {sale.purchase_date
                         ? formatDateDDMMYY(sale.purchase_date)
@@ -2389,7 +2392,7 @@ export default function Leads() {
                 ))}
                 {partnerHistoryRows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No sold or retracted assignments yet.</td>
+                    <td colSpan={6} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No sold or retracted assignments yet.</td>
                   </tr>
                 )}
               </tbody>
@@ -2417,9 +2420,9 @@ export default function Leads() {
                         <p className="font-semibold text-slate-100">{getPartnerName(sale)}</p>
                         <p className="text-sm text-slate-400">{getPartnerContact(sale) || 'No contact'}</p>
                       </td>
-                      <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{sale.multigrain_retracted || 0}</td>
-                      <td className="px-2 py-2 text-right font-mono text-[#c084fc]">{sale.plain_retracted || 0}</td>
-                      <td className="px-2 py-2 text-right font-mono font-semibold text-[#c084fc]">{total}</td>
+                      <td className="px-2 py-2 text-right font-mono text-purple-200">{sale.multigrain_retracted || 0}</td>
+                      <td className="px-2 py-2 text-right font-mono text-purple-200">{sale.plain_retracted || 0}</td>
+                      <td className="px-2 py-2 text-right font-mono font-semibold text-purple-200">{total}</td>
                       <td className="px-3 py-2 text-slate-300">
                         <p className="capitalize">{sale.retract_reason || '—'}</p>
                         {sale.retract_notes && <p className="text-sm text-slate-400">{sale.retract_notes}</p>}
@@ -2436,7 +2439,7 @@ export default function Leads() {
                 })}
                 {retractedSales.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No retracted units.</td>
+                    <td colSpan={6} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No retracted units.</td>
                   </tr>
                 )}
               </tbody>
@@ -2468,7 +2471,7 @@ export default function Leads() {
                       <td className="px-2 py-2.5 text-right font-mono text-slate-300">{b.quantity_remaining}</td>
                       <td className="px-2 py-2.5 text-right font-mono text-emerald-300">{b.heldNow}</td>
                       <td className="px-2 py-2.5 text-right font-mono text-emerald-300">{b.sold}</td>
-                      <td className="px-2 py-2.5 text-right font-mono text-[#c084fc]">{b.retracted}</td>
+                      <td className="px-2 py-2.5 text-right font-mono text-purple-200">{b.retracted}</td>
                       <td className={`px-3 py-2.5 font-mono ${expired ? 'text-rose-400' : 'text-slate-300'}`}>
                         {left || '—'}
                       </td>
@@ -2477,7 +2480,7 @@ export default function Leads() {
                 })}
                 {batchHistoryRows.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="px-3 py-6 text-left sm:text-center text-sm text-slate-400">No stock entries yet.</td>
+                    <td colSpan={8} className="px-3 py-6 text-left sm:text-left text-sm text-slate-400">No stock entries yet.</td>
                   </tr>
                 )}
               </tbody>
