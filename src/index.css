@@ -647,60 +647,16 @@ button {
 }
 
 /* ---------------------------------------------------------------------------
-   Dough cursor (desktop only) — matches cadieux.in
-   A gold dot drawn on a fixed overlay (see DoughCursor.jsx) replaces the
-   native pointer. The OS cursor is hidden EVERYWHERE so the hand/arrow never
-   leaks through links/buttons, but the I-beam is kept on real text entry so
-   typing still reads correctly. Gated to fine-pointer + no-reduced-motion;
-   the component only adds `dough-cursor` to <html> under those conditions, so
-   touch / reduced-motion users keep their native cursor untouched. The dot is
-   pointer-events:none, so it never intercepts clicks, inputs, or dropdowns.
+   Pointer on buttons.
+   A UA stylesheet gives <button> `cursor: default`, and Tailwind v4's preflight
+   does not override it — measured, not assumed: with the dough cursor removed a
+   button computed to `default` while <a href> computed to `pointer`. While the
+   cursor was hidden page-wide this was invisible, so removing it would otherwise
+   leave buttons with an arrow. Disabled buttons are excluded so the existing
+   `.dashboard-button:disabled` / `.dashboard-action-btn:disabled` not-allowed
+   rules keep their meaning at any source order.
    --------------------------------------------------------------------------- */
-.dough-cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #c9922e;
-  pointer-events: none;
-  z-index: 99999;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  will-change: transform, opacity;
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Hide the OS cursor on every element AND in every interaction state —
-     hover, mousedown/active, focus, focus-within, and during text-selection
-     drags — plus on generated content. This stops the native arrow / hand /
-     I-beam from flashing back when an element is clicked, pressed, focused,
-     or selected. (Native popups like an open <select> list are drawn by the
-     OS outside the page, so their cursor can't be suppressed here.) */
-  html.dough-cursor,
-  html.dough-cursor *,
-  html.dough-cursor *::before,
-  html.dough-cursor *::after,
-  html.dough-cursor *:hover,
-  html.dough-cursor *:active,
-  html.dough-cursor *:focus,
-  html.dough-cursor *:focus-visible,
-  html.dough-cursor *:focus-within {
-    cursor: none !important;
-  }
-
-  /* Keep the I-beam on real text entry ONLY (including while focused/active),
-     so typing still reads correctly. The attribute-heavy selectors are more
-     specific than the universal state rules above, so they always win. */
-  html.dough-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]),
-  html.dough-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):focus,
-  html.dough-cursor input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):active,
-  html.dough-cursor textarea,
-  html.dough-cursor textarea:focus,
-  html.dough-cursor textarea:active,
-  html.dough-cursor [contenteditable="true"],
-  html.dough-cursor [contenteditable=""] {
-    cursor: text !important;
-  }
+button:not(:disabled):not([aria-disabled='true']),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
 }
