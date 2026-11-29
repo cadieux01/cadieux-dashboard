@@ -1352,4 +1352,174 @@ export function demoAgentProfile(agentId, { range = 'all' } = {}) {
   }
 }
 
+// --- Raw materials + vendors (demo mode) ------------------------------------
+// Fixtures for /admin/materials and /admin/vendors. Shaped exactly like the
+// rows the real screens read: DEMO_RAW_MATERIALS matches the
+// raw_material_stock VIEW (plus the notes/vendor_name the screens merge in),
+// DEMO_VENDORS matches the vendors table.
+//
+// The set is chosen to cover every branch the screens can render, so demo
+// mode can prove each one without a database:
+//   · needs_reorder true  → REORDER badge
+//   · needs_reorder false → OK badge
+//   · needs_reorder null  → NO REORDER LEVEL badge (reorder_level is null)
+//   · unit_locked false   → unit editable
+//   · unit_locked ABSENT  → unit LOCKED, which is the fail-closed default and
+//     the state every real row is in today, because the applied view does not
+//     carry the column at all. SALT-01 deliberately omits the key rather than
+//     setting it to true, so the screenshot proves absence locks the field.
+//   · current_qty 0       → renders "0", never "—"
+//   · an inactive row     → exercises the Active / Inactive / All tabs
+const DEMO_VENDORS = [
+  {
+    id: 'demo-vendor-1',
+    name: 'Shree Flour Mills',
+    contact_person: 'Anil Shah',
+    phone: '9876501234',
+    whatsapp: '9876501234',
+    address: 'Plot 14, MIDC, Pune',
+    notes: 'Delivers Tue and Fri.',
+    is_active: true,
+    created_at: '2026-09-02T06:00:00Z',
+    updated_at: '2026-10-28T06:00:00Z',
+  },
+  {
+    id: 'demo-vendor-2',
+    name: 'Konkan Dairy',
+    contact_person: 'Meera Patil',
+    phone: '9820011223',
+    whatsapp: null,
+    address: null,
+    notes: null,
+    is_active: true,
+    created_at: '2026-09-11T06:00:00Z',
+    updated_at: '2026-09-11T06:00:00Z',
+  },
+  {
+    id: 'demo-vendor-3',
+    name: 'Old Harbour Supplies',
+    contact_person: null,
+    phone: null,
+    whatsapp: null,
+    address: null,
+    notes: 'Stopped supplying Oct 2026 — kept for past records.',
+    is_active: false,
+    created_at: '2026-07-20T06:00:00Z',
+    updated_at: '2026-10-05T06:00:00Z',
+  },
+]
+
+const DEMO_RAW_MATERIALS = [
+  {
+    material_id: 'demo-mat-1',
+    code: 'FLR-01',
+    name: 'Whole wheat flour',
+    unit: 'kg',
+    category: 'Flour',
+    reorder_level: 50,
+    lead_time_days: 3,
+    vendor_id: 'demo-vendor-1',
+    vendor_name: 'Shree Flour Mills',
+    is_active: true,
+    current_qty: '42.500',
+    movement_count: 18,
+    last_movement_at: '2026-11-13T04:30:00Z',
+    needs_reorder: true,
+    unit_locked: false,
+    notes: 'Switch to the 25kg sacks — the 10kg ones cost more per kg.',
+  },
+  {
+    material_id: 'demo-mat-2',
+    code: 'MLK-01',
+    name: 'Full cream milk',
+    unit: 'l',
+    category: 'Dairy',
+    reorder_level: 20,
+    lead_time_days: 1,
+    vendor_id: 'demo-vendor-2',
+    vendor_name: 'Konkan Dairy',
+    is_active: true,
+    current_qty: '64.000',
+    movement_count: 41,
+    last_movement_at: '2026-11-14T02:10:00Z',
+    needs_reorder: false,
+    unit_locked: false,
+    notes: null,
+  },
+  {
+    material_id: 'demo-mat-3',
+    code: 'SALT-01',
+    name: 'Sea salt',
+    unit: 'kg',
+    category: null,
+    reorder_level: null,
+    lead_time_days: null,
+    vendor_id: null,
+    vendor_name: null,
+    is_active: true,
+    current_qty: '7.250',
+    movement_count: 4,
+    last_movement_at: '2026-11-02T05:00:00Z',
+    needs_reorder: null,
+    // unit_locked intentionally ABSENT — see the note above.
+    notes: null,
+  },
+  {
+    material_id: 'demo-mat-4',
+    code: 'YST-01',
+    name: 'Instant dry yeast',
+    unit: 'g',
+    category: 'Leavening',
+    reorder_level: 500,
+    lead_time_days: 7,
+    vendor_id: 'demo-vendor-1',
+    vendor_name: 'Shree Flour Mills',
+    is_active: true,
+    current_qty: '0',
+    movement_count: 9,
+    last_movement_at: '2026-11-10T05:00:00Z',
+    needs_reorder: true,
+    unit_locked: false,
+    notes: 'Ran out on the 10th — reorder placed, not yet received.',
+  },
+  {
+    material_id: 'demo-mat-5',
+    code: 'SEED-OLD',
+    name: 'Mixed seed blend (discontinued)',
+    unit: 'packet',
+    category: 'Seeds',
+    reorder_level: 10,
+    lead_time_days: 5,
+    vendor_id: 'demo-vendor-3',
+    vendor_name: 'Old Harbour Supplies',
+    is_active: false,
+    current_qty: '3.000',
+    movement_count: 6,
+    last_movement_at: '2026-09-30T05:00:00Z',
+    needs_reorder: true,
+    unit_locked: false,
+    notes: null,
+  },
+]
+
+const DEMO_MOVEMENTS = {
+  'demo-mat-1': [
+    { id: 'demo-mv-1', direction: 'out', reason: 'production', qty: '12.500', entered_at: '2026-11-13T04:30:00Z', entered_by: 'Demo Admin', note: null },
+    { id: 'demo-mv-2', direction: 'in', reason: 'purchase', qty: '25.000', entered_at: '2026-11-11T06:00:00Z', entered_by: 'Demo Admin', note: 'Invoice 4471' },
+    { id: 'demo-mv-3', direction: 'adjust', reason: 'correction', qty: '-2.000', entered_at: '2026-11-09T06:00:00Z', entered_by: 'Demo Admin', note: 'Counted 2kg short against the 9 Nov entry.' },
+  ],
+}
+
+export function getDemoRawMaterials() {
+  return DEMO_RAW_MATERIALS.map((m) => ({ ...m }))
+}
+
+export function getDemoVendors() {
+  return DEMO_VENDORS.map((v) => ({ ...v }))
+}
+
+export function getDemoMovements(materialId) {
+  return (DEMO_MOVEMENTS[materialId] || []).map((m) => ({ ...m }))
+}
+
 export default DEMO_DATA

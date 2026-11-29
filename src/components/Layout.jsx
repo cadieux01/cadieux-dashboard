@@ -27,6 +27,8 @@ import {
   ChevronRight as ChevronRightIcon,
   MoreHorizontal,
   MessageCircle,
+  Wheat,
+  Truck,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import SessionTimeout from './SessionTimeout'
@@ -79,6 +81,8 @@ const adminNavigation = [
   { name: 'Requests', href: '/admin/requests', badge: 'pendingRequests', Icon: Inbox },
   { name: 'Chat', href: '/admin/chat', Icon: MessageCircle },
   { name: 'Stock', href: '/admin/stock', Icon: Package },
+  { name: 'Materials', href: '/admin/materials', Icon: Wheat },
+  { name: 'Vendors', href: '/admin/vendors', Icon: Truck },
   { name: 'Payments', href: '/admin/payments', Icon: Wallet },
   { name: 'Unsold', href: '/admin/unsold', Icon: Trash2 },
   { name: 'Reconcile', href: '/admin/reconcile', Icon: Scale },

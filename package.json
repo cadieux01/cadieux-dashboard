@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "test": "node --test \"src/**/*.test.js\"",
+    "test": "node --test \"src/**/*.test.js\" \"tests/*.test.mjs\"",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist"
   },
