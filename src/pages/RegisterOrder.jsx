@@ -193,7 +193,7 @@ export default function RegisterOrder() {
               Order registered — {done.count} line{done.count === 1 ? '' : 's'},{' '}
               {formatPaise(done.totalPaise)}
             </p>
-            <p className="mt-0.5 font-mono text-xs opacity-80">{done.saleId}</p>
+            <p className="mt-0.5 font-mono text-sm opacity-80">{done.saleId}</p>
           </div>
         </div>
       )}
@@ -220,7 +220,7 @@ export default function RegisterOrder() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-400">Partner</span>
+            <span className="mb-1 block text-sm font-medium text-slate-400">Partner</span>
             <select
               value={partnerId}
               onChange={(e) => setPartnerId(e.target.value)}
@@ -236,7 +236,7 @@ export default function RegisterOrder() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-400">
+            <span className="mb-1 block text-sm font-medium text-slate-400">
               Phone {mayLookup && <span className="text-slate-400">— look up to attach</span>}
             </span>
             <div className="flex gap-2">
@@ -266,7 +266,7 @@ export default function RegisterOrder() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-400">Name</span>
+            <span className="mb-1 block text-sm font-medium text-slate-400">Name</span>
             <input
               value={buyerName}
               onChange={(e) => setBuyerName(e.target.value)}
@@ -275,7 +275,7 @@ export default function RegisterOrder() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-400">Notes</span>
+            <span className="mb-1 block text-sm font-medium text-slate-400">Notes</span>
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -284,7 +284,7 @@ export default function RegisterOrder() {
           </label>
         </div>
 
-        {lookupMsg && <p className="text-xs text-slate-400">{lookupMsg}</p>}
+        {lookupMsg && <p className="text-sm text-slate-400">{lookupMsg}</p>}
         {matches && matches.length > 0 && (
           <ul className="space-y-1">
             {matches.map((m) => (
@@ -292,7 +292,7 @@ export default function RegisterOrder() {
                 <button
                   type="button"
                   onClick={() => setBuyerName(m.name || '')}
-                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-xs font-medium text-emerald-800"
+                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-sm font-medium text-emerald-800"
                 >
                   Use “{m.name || 'unnamed'}” · {m.phone}
                 </button>
@@ -318,14 +318,14 @@ export default function RegisterOrder() {
                   {l.name}
                   {!STOCK_TRACKED.has(l.slug) && (
                     <span
-                      className="ml-2 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-xs font-semibold text-amber-700"
+                      className="ml-2 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-sm font-semibold text-amber-700"
                       title="No stock model for this product — the line is recorded, but nothing is drawn down."
                     >
                       no stock tracking
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm text-slate-400">
                   {l.weight} · {formatPaise(l.unitPricePaise)} each
                 </p>
               </div>
@@ -349,7 +349,7 @@ export default function RegisterOrder() {
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E0D4] pt-3">
           <span className="text-sm font-semibold text-[#1D1D1F]">
             Total {formatPaise(totalPaise)}
-            <span className="ml-2 text-xs font-normal text-slate-400">
+            <span className="ml-2 text-sm font-normal text-slate-400">
               {activeLines.length} line{activeLines.length === 1 ? '' : 's'}
             </span>
           </span>
