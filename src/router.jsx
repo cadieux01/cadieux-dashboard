@@ -35,6 +35,7 @@ const Chat               = lazy(() => import('./pages/Chat'))
 // Website buyers (public.customers), NOT the logistics leads screen that lives
 // as a Team sub-tab in pages/Customers.jsx.
 const WebsiteCustomers   = lazy(() => import('./pages/WebsiteCustomers'))
+const RegisterOrder      = lazy(() => import('./pages/RegisterOrder'))
 
 const PageLoader = () => (
   <div className="dashboard-page flex min-h-[50vh] w-full items-center justify-center">
@@ -195,6 +196,12 @@ export const router = createBrowserRouter([
         // Super-admin only — the WhatsApp Chat queue never appears for sales.
         path: 'chat',
         element: <ProtectedRoute requiredRole="admin">{withSuspense(Chat)}</ProtectedRoute>,
+      },
+      {
+        // Admin AND sales: registering an order is the sales job. The screen
+        // itself only lets sales RESOLVE a phone number, never browse.
+        path: 'register-order',
+        element: <ProtectedRoute allowedRoles={['admin', 'sales']}>{withSuspense(RegisterOrder)}</ProtectedRoute>,
       },
       {
         // Admin only, and deliberately so: this is the website's buyer list

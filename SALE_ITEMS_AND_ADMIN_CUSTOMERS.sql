@@ -499,6 +499,204 @@ end
 $function$;
 
 
+-- ============================================================================
+-- PART 4 — logistics.record_sale_with_items: one order, one header, N lines
+-- ============================================================================
+-- WHAT record_partner_sale ACTUALLY DOES (read from prod 2026-11-29, because
+-- the design below only makes sense once you know this):
+--   It is NOT a "create a sale" call. It is a FIFO DRAWDOWN. It walks the
+--   partner's existing logistics.sales rows and logistics.partner_assignments
+--   in assignment-date order, incrementing units_sold on rows that have free
+--   units and converting partner_assignments into new sales rows as it
+--   consumes them. ONE call can touch SEVERAL rows — it returns
+--   touched_sales, touched_partner_assignments and last_sale_id.
+--
+-- So "the header" does not exist in today's model: a 10-unit sale can be
+-- spread across three sales rows, none of which owns the order.
+--
+-- This function therefore does two separate jobs and keeps them separate:
+--   1. creates ONE sales row to BE the order header — buyer, date, and the
+--      lines hanging off it — carrying ZERO units, because it is an order
+--      record and not an assignment of stock.
+--   2. delegates the actual stock drawdown, per stock-bearing variant, to
+--      logistics.record_partner_sale. That logic is hardened and bounded
+--      (agent_stock phases 2-4) and is NOT reimplemented here. Reimplementing
+--      a FIFO walk beside the real one is how the two silently diverge.
+--
+-- Consequences, stated rather than hidden:
+--   * the header row has units_assigned = units_sold = multigrain_assigned =
+--     plain_assigned = 0. Anything that SUMS units is unaffected. Anything
+--     that COUNTS sales rows will see one extra row per order. An order
+--     header is identifiable without a new column:
+--         exists (select 1 from logistics.sale_items si where si.sale_id = s.id)
+--     and only ever has zero units.
+--   * buyer details are written ONLY to the header. record_partner_sale is
+--     called with NULL buyer fields so it cannot also stamp the buyer onto
+--     whichever historical rows its FIFO happens to touch.
+--   * only 'multigrain' and 'high-protein' have a stock path. The four newer
+--     products (buns, pizza bases) get line items with NO stock accounting
+--     behind them, because central_stock / partner_assignments are modelled
+--     per variant and only those two variants exist there. An order made up
+--     solely of buns draws nothing down. That gap is real and is not closed
+--     by this migration.
+--   * if the drawdown raises (partner_insufficient_stock), the whole call
+--     rolls back, header and lines included. That is intended: a sale that
+--     could not be taken out of stock must not leave an order behind.
+create or replace function logistics.record_sale_with_items(
+  p_partner        uuid,
+  p_buyer_name     text    default null,
+  p_buyer_contact  text    default null,
+  -- [{"slug":"multigrain","qty":2,"unit_price_paise":16000}, ...]
+  p_items          jsonb   default '[]'::jsonb,
+  p_customer_notes text    default null,
+  p_agent_override uuid    default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  v_role     text := logistics.app_role();
+  v_caller   uuid := auth.uid();
+  v_header   uuid;
+  v_count    integer;
+  v_bad      text;
+  v_variant  text;
+  r          record;
+begin
+  if v_role is null then
+    raise exception 'Not authenticated' using errcode = '42501';
+  end if;
+  -- Same authorisation rule as record_partner_sale: staff, or the partner
+  -- acting for themselves.
+  -- NULL-SAFE ON PURPOSE. `v_caller = p_partner` is NULL when auth.uid() has
+  -- no JWT subject, and `false or NULL` is NULL, and `if NULL then` does not
+  -- fire — so the naive form lets an unidentified caller through. Caught by a
+  -- probe where role='partner' and auth.uid() was NULL: the write succeeded.
+  if not (v_role in ('admin', 'sales')
+          or (v_caller is not null and v_caller = p_partner)) then
+    raise exception 'Not authorized to record a sale for this partner'
+      using errcode = '42501';
+  end if;
+  if p_partner is null then
+    raise exception 'partner is required' using errcode = 'check_violation';
+  end if;
+  if p_items is null or jsonb_typeof(p_items) <> 'array'
+     or jsonb_array_length(p_items) = 0 then
+    raise exception 'p_items must be a non-empty JSON array of lines'
+      using errcode = 'check_violation';
+  end if;
+
+  -- Validate every line BEFORE writing anything. The CHECK constraints on
+  -- sale_items would catch most of this, but a clear error naming the bad
+  -- line beats a constraint violation naming a column.
+  select string_agg(format('line %s: %s', idx, why), '; ')
+    into v_bad
+    from (
+      select ord as idx,
+             case
+               when nullif(btrim(coalesce(e ->> 'slug', '')), '') is null
+                 then 'missing slug'
+               when coalesce((e ->> 'qty')::numeric, 0) <= 0
+                 then 'qty must be > 0'
+               when coalesce((e ->> 'qty')::numeric, 0)
+                    <> trunc(coalesce((e ->> 'qty')::numeric, 0))
+                 then 'qty must be a whole number'
+               when coalesce((e ->> 'unit_price_paise')::numeric, 0) <= 0
+                 then 'unit_price_paise must be > 0'
+               when not exists (
+                      select 1 from public.products p
+                       where p.id = e ->> 'slug' and p.is_active
+                    )
+                 then format('unknown or inactive product %L', e ->> 'slug')
+               else null
+             end as why
+        from jsonb_array_elements(p_items) with ordinality as t(e, ord)
+    ) x
+   where why is not null;
+
+  if v_bad is not null then
+    raise exception 'invalid order lines: %', v_bad using errcode = 'check_violation';
+  end if;
+
+  -- Reject the same product twice in one order rather than storing two lines
+  -- that every total then has to remember to add up.
+  select count(*) into v_count
+    from (
+      select e ->> 'slug' as slug
+        from jsonb_array_elements(p_items) e
+       group by 1 having count(*) > 1
+    ) d;
+  if v_count > 0 then
+    raise exception 'the same product appears more than once in p_items'
+      using errcode = 'check_violation';
+  end if;
+
+  -- 1. the order header: zero units, by design (see the note above).
+  insert into logistics.sales (
+    trainer_id, agent_id,
+    units_assigned, units_sold, retracted_units,
+    multigrain_assigned, plain_assigned,
+    date_of_assignment, purchase_date,
+    buyer_name, buyer_contact, customer_notes
+  ) values (
+    p_partner, p_agent_override,
+    0, 0, 0,
+    0, 0,
+    current_date, current_date,
+    p_buyer_name, p_buyer_contact, p_customer_notes
+  ) returning id into v_header;
+
+  -- 2. the lines. product_name is snapshotted from the catalogue AS IT IS NOW,
+  --    so a later rename does not rewrite history.
+  insert into logistics.sale_items
+    (sale_id, product_slug, product_name, qty, unit_price_paise)
+  select v_header,
+         e ->> 'slug',
+         coalesce(p.name, e ->> 'slug'),
+         (e ->> 'qty')::integer,
+         (e ->> 'unit_price_paise')::integer
+    from jsonb_array_elements(p_items) e
+    left join public.products p on p.id = e ->> 'slug';
+
+  -- 3. stock drawdown, only for the two variants that HAVE stock.
+  --    Buyer fields are deliberately NULL here; the buyer belongs to the
+  --    header, not to whichever rows the FIFO walk touches.
+  for r in
+    select e ->> 'slug'                      as slug,
+           (e ->> 'qty')::integer            as qty,
+           (e ->> 'unit_price_paise')::numeric as paise
+      from jsonb_array_elements(p_items) e
+  loop
+    v_variant := case r.slug
+                   when 'multigrain'   then 'multigrain'
+                   when 'high-protein' then 'plain'
+                   else null
+                 end;
+    if v_variant is not null then
+      perform logistics.record_partner_sale(
+        p_partner        => p_partner,
+        p_variant        => v_variant,
+        p_units          => r.qty,
+        -- rupees: record_partner_sale and sales.unit_price are both numeric
+        -- rupees, while sale_items is paise. Convert once, here.
+        p_unit_price     => r.paise / 100.0,
+        p_buyer_name     => null,
+        p_buyer_contact  => null,
+        p_picture_url    => null,
+        p_qr_code_url    => null,
+        p_customer_notes => null,
+        p_agent_override => p_agent_override
+      );
+    end if;
+  end loop;
+
+  return v_header;
+end
+$function$;
+
+
 -- A SECURITY DEFINER function is executable by PUBLIC the moment it is created.
 -- Revoke first, then grant narrowly — the is_admin() guard inside is the real
 -- gate, but an un-revoked function is one `is_admin()` regression away from
@@ -506,10 +704,12 @@ $function$;
 revoke all on function logistics.admin_customers(text, integer, integer, text, boolean, integer) from public;
 revoke all on function logistics.admin_customer_totals(uuid) from public;
 revoke all on function logistics.lookup_customer_by_phone(text) from public;
+revoke all on function logistics.record_sale_with_items(uuid, text, text, jsonb, text, uuid) from public;
 
 grant execute on function logistics.admin_customers(text, integer, integer, text, boolean, integer) to authenticated;
 grant execute on function logistics.admin_customer_totals(uuid) to authenticated;
 grant execute on function logistics.lookup_customer_by_phone(text) to authenticated;
+grant execute on function logistics.record_sale_with_items(uuid, text, text, jsonb, text, uuid) to authenticated;
 
 
 -- ------------------------------------------------- the silent-failure tripwire
