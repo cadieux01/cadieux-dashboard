@@ -16,7 +16,7 @@ import { matchPageMeta } from '../lib/pageMeta'
 // .dashboard-subtitle is what keeps it to roughly two lines.
 // ============================================================================
 
-export default function PageHeader({ title, description, children }) {
+export default function PageHeader({ title, description, children, className = '' }) {
   const { pathname } = useLocation()
   const meta = matchPageMeta(pathname)
 
@@ -28,7 +28,7 @@ export default function PageHeader({ title, description, children }) {
   if (!heading) return null
 
   return (
-    <div className="dashboard-page-header">
+    <div className={`dashboard-page-header ${className}`.trim()}>
       <div className="min-w-0">
         <h1 className="dashboard-title">{heading}</h1>
         {copy ? <p className="dashboard-subtitle">{copy}</p> : null}

@@ -56,7 +56,7 @@ export default function SessionTimeout({
         textAlign: 'center',
         background: 'rgba(251,191,36,0.95)',
         color: '#111827',
-        fontSize: '0.85rem',
+        fontSize: '0.875rem', // 14px floor — this is a session-expiry warning
         fontWeight: 500,
       }}
       onClick={() => setWarning(null)}

@@ -289,7 +289,11 @@ export default function AuditLogs() {
 
   return (
     <div className="dashboard-page font-mono">
-      <PageHeader>
+      {/* font-sans: this page wrapper is font-mono for the log rows, and the
+          original header markup carried an explicit font-sans that the
+          PageHeader conversion dropped, leaving the title and description in
+          monospace. */}
+      <PageHeader className="font-sans">
         <RefreshButton onRefresh={refresh} loading={refreshing} />
       </PageHeader>
 

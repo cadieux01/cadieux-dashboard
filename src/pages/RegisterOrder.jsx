@@ -320,8 +320,12 @@ export default function RegisterOrder() {
 
       {/* -------------------------------------------------------- products */}
       <section className="rounded-xl border border-[#E8E0D4] bg-white p-4">
+        {/* Was "Products — MRP from the live catalogue". Uppercase at 14px with
+            0.12em tracking, that wrapped to two heavy lines at 390px. The MRP
+            point is already made by the page description directly above, so
+            the heading carries the noun and nothing else. */}
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
-          Products — MRP from the live catalogue
+          Products
         </h2>
         <div className="space-y-2">
           {lines.map((l) => (

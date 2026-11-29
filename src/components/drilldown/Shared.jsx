@@ -210,7 +210,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
               x={padding.left - 4}
               y={yScale(v) + 3}
               fill="#7c8a9a"
-              fontSize="9"
+              fontSize="12"
               textAnchor="end"
             >
               {Math.round(v)}
@@ -223,7 +223,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
               x={xScale(i)}
               y={h - 6}
               fill="#7c8a9a"
-              fontSize="9"
+              fontSize="12"
               textAnchor="middle"
             >
               {d.label}

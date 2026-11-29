@@ -697,11 +697,16 @@ export default function Sales() {
   return (
     <div className="dashboard-page !pt-2 sm:!pt-3 lg:!pt-4">
       <div className="relative z-10 mb-3 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="dashboard-title">Overview</h1>
+        {/* The description must live INSIDE the title's column. The wrapper is
+            xl:flex-row, so as a sibling it became a third column and rendered
+            BESIDE the title at >=1280px instead of beneath it. */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="dashboard-title">Overview</h1>
+            <PageDescription className="mt-1" />
+          </div>
           <RefreshButton onRefresh={refresh} loading={refreshing} />
         </div>
-        <PageDescription className="mt-1" />
 
         <div className="dashboard-panel flex items-center justify-between gap-4 rounded-2xl px-4 py-3 xl:max-w-md">
           <div className="min-w-0">
