@@ -1094,7 +1094,7 @@ export default function PartnerDashboard() {
                             {sale.qr_code_url && (
                               <button
                                 onClick={() => handleShowQR(sale)}
-                                className="inline-flex items-center justify-center rounded-full border border-indigo-300/18 bg-indigo-400/12 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-400/18 sm:text-sm"
+                                className="inline-flex items-center justify-center rounded-full border border-indigo-300/18 bg-indigo-400/12 px-3 py-1.5 text-xs font-semibold text-indigo-500 transition hover:bg-indigo-400/18 sm:text-sm"
                               >
                                 QR
                               </button>
@@ -1450,7 +1450,7 @@ export default function PartnerDashboard() {
 
           {/* Inline confirmation after a "Save and Next" save */}
           {savedToast && !editingSaleId && (
-            <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-3 py-2 text-center text-sm font-semibold text-emerald-200">
+            <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-3 py-2 text-center text-sm font-semibold text-emerald-600">
               {savedToast}
             </div>
           )}
@@ -1581,7 +1581,7 @@ export default function PartnerDashboard() {
 
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-emerald-200">Total</span>
+                  <span className="font-semibold text-emerald-600">Total</span>
                   <span className="font-mono text-base font-semibold text-emerald-100">
                     ₹{quickTotal.toLocaleString()}
                   </span>

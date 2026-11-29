@@ -25,7 +25,7 @@ function StatusBadge({ status }) {
   const map = {
     pending: 'border-amber-700 bg-amber-500/10 text-amber-700',
     approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
-    rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
+    rejected: 'border-rose-700 bg-rose-500/10 text-rose-600',
     active: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     inactive: 'border-amber-700 bg-amber-500/10 text-amber-700',
   }
@@ -158,7 +158,7 @@ export default function Profile() {
     <div className="dashboard-page">
       {/* Green success toast */}
       {toast && (
-        <div className="fixed top-6 right-6 z-50 rounded-xl border border-emerald-600 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-300 shadow-lg backdrop-blur">
+        <div className="fixed top-6 right-6 z-50 rounded-xl border border-emerald-600 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-600 shadow-lg backdrop-blur">
           {toast}
         </div>
       )}
@@ -217,7 +217,7 @@ export default function Profile() {
                 <p className="text-base text-slate-100">{isAdminAccount(profile) ? 'Admin' : (displayName(profile) || '—')}</p>
                 <button
                   onClick={() => { closeEditor(); setEditing('name'); setNameValue(profile.full_name || '') }}
-                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-300 hover:bg-indigo-500/30"
+                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
                 >
                   Change Name
                 </button>
@@ -260,7 +260,7 @@ export default function Profile() {
                 <p className="text-base text-slate-100">{profilePhone(profile) || '—'}</p>
                 <button
                   onClick={() => { closeEditor(); setEditing('phone'); setPhoneValue(profilePhone(profile)) }}
-                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-300 hover:bg-indigo-500/30"
+                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
                 >
                   Change Phone Number
                 </button>
@@ -305,7 +305,7 @@ export default function Profile() {
                   <p className="break-all text-base text-slate-100">{profile.email || '—'}</p>
                   <button
                     onClick={() => { closeEditor(); setEditing('email'); setEmailValue(profile.email || '') }}
-                    className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-300 hover:bg-indigo-500/30"
+                    className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
                   >
                     Change Email
                   </button>
@@ -346,7 +346,7 @@ export default function Profile() {
           {editing !== 'password' && (
             <button
               onClick={() => { closeEditor(); setEditing('password') }}
-              className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-300 hover:bg-indigo-500/30"
+              className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
             >
               Change Password
             </button>
@@ -535,7 +535,7 @@ function DashboardPinSection({ onToast }) {
               <button
                 type="button"
                 onClick={() => { reset(); setMode('changing') }}
-                className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm font-semibold text-indigo-200 hover:bg-indigo-500/30"
+                className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm font-semibold text-indigo-500 hover:bg-indigo-500/30"
               >
                 Change PIN
               </button>

@@ -112,7 +112,7 @@ function StatusPill({ status }) {
   const s = String(status || '').toLowerCase()
   const map = {
     needs_human: 'border-rose-500 bg-rose-500/20 text-rose-100',
-    open: 'border-emerald-500 bg-emerald-500/15 text-emerald-100',
+    open: 'border-emerald-500 bg-emerald-500/15 text-emerald-600',
     closed: 'border-slate-600 bg-slate-800 text-slate-300',
   }
   const cls = map[s] || 'border-slate-600 bg-slate-800 text-slate-300'
@@ -134,7 +134,7 @@ function WindowPill({ lastInboundAt, now }) {
     <span
       className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
         open
-          ? 'border-emerald-500 bg-emerald-500/15 text-emerald-100'
+          ? 'border-emerald-500 bg-emerald-500/15 text-emerald-600'
           : 'border-slate-600 bg-slate-800 text-slate-300'
       }`}
       title={open ? 'You can send a free-form reply until then.' : "You can't message this customer right now — 24h since their last message."}

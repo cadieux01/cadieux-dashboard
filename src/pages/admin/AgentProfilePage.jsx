@@ -405,11 +405,11 @@ export default function AgentProfilePage() {
 
       {/* HEADER — status + contact actions */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold ${active ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200'}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold ${active ? 'bg-emerald-400/15 text-emerald-600' : 'bg-amber-400/15 text-amber-700'}`}>
           {active ? '🟢 Active' : '🟡 Inactive'}
         </span>
         <a href={`tel:${profile.phone}`} className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-400/20">📞 Call</a>
-        <a href={`sms:${profile.phone}`} className="rounded-full border border-indigo-300/20 bg-indigo-400/10 px-3 py-1.5 text-sm font-semibold text-indigo-200 transition hover:bg-indigo-400/20">💬 SMS</a>
+        <a href={`sms:${profile.phone}`} className="rounded-full border border-indigo-300/20 bg-indigo-400/10 px-3 py-1.5 text-sm font-semibold text-indigo-500 transition hover:bg-indigo-400/20">💬 SMS</a>
       </div>
 
       {/* TIME RANGE — affects every section below */}
@@ -463,7 +463,7 @@ export default function AgentProfilePage() {
                         <td className="px-3 py-2 text-slate-400" title={a.confirmed_by_name ? `by ${a.confirmed_by_name}` : ''}>{a.confirmed_at ? formatDateDDMMYY(a.confirmed_at) : '—'}</td>
                         <td className="px-3 py-2 text-right">
                           {a.status === 'confirmed' ? (
-                            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">Delivered</span>
+                            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">Delivered</span>
                           ) : (
                             <button
                               type="button"
@@ -487,7 +487,7 @@ export default function AgentProfilePage() {
                     <div className="flex items-center justify-between">
                       <Link to={`/admin/partner/${a.partner_id}`} className="font-semibold text-slate-100">{a.partner_name}</Link>
                       {a.status === 'confirmed' ? (
-                        <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-200">Delivered</span>
+                        <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-600">Delivered</span>
                       ) : (
                         <button
                           type="button"
@@ -723,7 +723,7 @@ export default function AgentProfilePage() {
           Partners · {profile.partnerPerformance.length}
         </h2>
         {profile.partnerAssignmentConfigured === false && (
-          <div className="mb-2 rounded-[16px] border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-200">
+          <div className="mb-2 rounded-[16px] border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-700">
             ℹ️ Partner assignment not configured yet — showing all partners.
           </div>
         )}

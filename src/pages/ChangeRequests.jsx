@@ -23,7 +23,7 @@ function StatusBadge({ status }) {
   const map = {
     pending: 'border-amber-700 bg-amber-500/10 text-amber-700',
     approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
-    rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
+    rejected: 'border-rose-700 bg-rose-500/10 text-rose-600',
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (
@@ -288,7 +288,7 @@ export default function ChangeRequests({ embedded = false }) {
         <button
           onClick={() => gate(() => { setRejectReason(''); setRejectTarget(r) }, 'Reject change request')}
           disabled={busy}
-          className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-400 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
+          className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
         >
           Reject
         </button>

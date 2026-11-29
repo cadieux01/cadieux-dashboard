@@ -160,7 +160,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
                   {fmtBatchLeft(u.batch ? batchMsLeft(u.batch.expiry_at, now) : null) || u.reason.toUpperCase()}
                 </p>
               </div>
-              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-400">
+              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-600">
                 {u.reason}
               </span>
             </div>

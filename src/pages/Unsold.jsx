@@ -65,7 +65,7 @@ function HolderRow({ h }) {
           <p className="truncate text-sm font-semibold text-slate-100">{h.name}</p>
           {h.contact && <p className="text-xs text-slate-400">{h.contact}</p>}
         </div>
-        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-400">
+        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
           {h.units} unsold
         </span>
       </div>
@@ -273,7 +273,7 @@ export default function Unsold() {
                       <span className="text-sm font-medium text-slate-100">{formatDateDDMMYY(d.day)}</span>
                       <div className="flex flex-wrap items-center gap-3 text-xs">
                         <VariantSplit byVariant={d} />
-                        <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 font-semibold text-rose-400">{d.units} total</span>
+                        <span className="rounded-full bg-rose-500/15 px-2.5 py-0.5 font-semibold text-rose-600">{d.units} total</span>
                       </div>
                     </div>
                   ))}
@@ -305,7 +305,7 @@ export default function Unsold() {
                           {r.batch?.expiry_at ? ` · expired ${formatDateDDMMYY(r.batch.expiry_at)}` : ''}
                         </p>
                       </div>
-                      <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-400">
+                      <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-600">
                         {r.reason}
                       </span>
                     </div>

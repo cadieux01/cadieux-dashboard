@@ -1351,7 +1351,7 @@ export default function CentralStock({ embedded = false }) {
 
       {/* Transient toast for archive / unarchive success */}
       {archiveToast && (
-        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-200 shadow-lg backdrop-blur">
+        <div className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-600 shadow-lg backdrop-blur">
           {archiveToast}
         </div>
       )}

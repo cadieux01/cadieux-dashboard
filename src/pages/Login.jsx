@@ -284,7 +284,7 @@ export default function Login() {
                 <svg className="w-5 h-5 text-rose-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <p className="text-rose-400 text-sm">{error}</p>
+                <p className="text-rose-600 text-sm">{error}</p>
               </div>
             </div>
           )}
@@ -383,7 +383,7 @@ export default function Login() {
             <div className="space-y-5">
               {resetError && (
                 <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-lg">
-                  <p className="text-rose-500 text-sm">{resetError}</p>
+                  <p className="text-rose-600 text-sm">{resetError}</p>
                 </div>
               )}
               {resetMsg && resetStep !== 'done' && (

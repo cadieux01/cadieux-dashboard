@@ -657,9 +657,9 @@ export default function Leads() {
 
   const getStatusBadge = (status) => {
     const styles = {
-      new: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
+      new: 'bg-indigo-500/20 text-indigo-500 border-indigo-500/30',
       converted: 'bg-emerald-500/20 text-emerald-600 border-emerald-500/30',
-      lost: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+      lost: 'bg-rose-500/20 text-rose-700 border-rose-500/30',
     }
     return (
       <span className={`px-2.5 py-1 text-xs font-medium rounded-full border ${styles[status] || styles.new}`}>
@@ -1777,7 +1777,7 @@ export default function Leads() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleEditSale(row)}
-            className="px-3 py-1 text-xs bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 rounded transition-colors"
+            className="px-3 py-1 text-xs bg-indigo-500/20 text-indigo-500 hover:bg-indigo-500/30 rounded transition-colors"
           >
             Edit
           </button>
@@ -1834,7 +1834,7 @@ export default function Leads() {
           )}
           <button
             onClick={() => handleEditLead(row)}
-            className="px-3 py-1 text-xs bg-indigo-500/20 text-indigo-400 hover:bg-indigo-500/30 rounded transition-colors"
+            className="px-3 py-1 text-xs bg-indigo-500/20 text-indigo-500 hover:bg-indigo-500/30 rounded transition-colors"
           >
             Edit
           </button>
@@ -1884,7 +1884,7 @@ export default function Leads() {
         )}
         <button
           onClick={() => handleEditSale(sale)}
-          className="flex-1 px-3 py-2 text-xs bg-indigo-500/20 text-indigo-400 rounded transition-colors"
+          className="flex-1 px-3 py-2 text-xs bg-indigo-500/20 text-indigo-500 rounded transition-colors"
         >
           Edit
         </button>
@@ -1919,7 +1919,7 @@ export default function Leads() {
         )}
         <button
           onClick={() => handleEditLead(lead)}
-          className="flex-1 px-3 py-2 text-xs bg-indigo-500/20 text-indigo-400 rounded transition-colors"
+          className="flex-1 px-3 py-2 text-xs bg-indigo-500/20 text-indigo-500 rounded transition-colors"
         >
           Edit
         </button>
@@ -2211,7 +2211,7 @@ export default function Leads() {
                       <td className="px-3 py-2 text-right">
                         <button
                           onClick={() => handleEditSale(sale)}
-                          className="rounded bg-indigo-500/20 px-3 py-1 text-indigo-400 transition-colors hover:bg-indigo-500/30"
+                          className="rounded bg-indigo-500/20 px-3 py-1 text-indigo-500 transition-colors hover:bg-indigo-500/30"
                         >
                           Edit
                         </button>
@@ -2686,7 +2686,7 @@ export default function Leads() {
                     onClick={() => setSaleFormData({ ...saleFormData, payment_method: 'credit' })}
                     className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       isCredit
-                        ? 'border-amber-500/50 bg-amber-500/15 text-amber-200'
+                        ? 'border-amber-500/50 bg-amber-500/15 text-amber-700'
                         : 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700'
                     }`}
                   >
@@ -2697,7 +2697,7 @@ export default function Leads() {
                     onClick={() => setSaleFormData({ ...saleFormData, payment_method: 'paid' })}
                     className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       !isCredit
-                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-600'
                         : 'border-slate-700 bg-slate-800 text-slate-400 hover:bg-slate-700'
                     }`}
                   >

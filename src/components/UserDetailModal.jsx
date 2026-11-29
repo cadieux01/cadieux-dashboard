@@ -584,7 +584,7 @@ export default function UserDetailModal({
                   type="button"
                   onClick={handleGenerate}
                   disabled={resetting}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm font-medium text-indigo-200 transition-colors hover:bg-indigo-500/20 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm font-medium text-indigo-500 transition-colors hover:bg-indigo-500/20 disabled:opacity-50"
                 >
                   <Sparkles size={16} /> Generate
                 </button>
@@ -610,7 +610,7 @@ export default function UserDetailModal({
                     <button
                       type="button"
                       onClick={handleCopyGenerated}
-                      className="flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-200 transition-colors hover:bg-emerald-500/30"
+                      className="flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/30"
                     >
                       {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
                     </button>
@@ -648,7 +648,7 @@ export default function UserDetailModal({
                   type="button"
                   onClick={() => onDelete(current)}
                   disabled={saving}
-                  className="rounded-lg bg-rose-500/20 px-4 py-2 text-sm font-medium text-rose-400 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
+                  className="rounded-lg bg-rose-500/20 px-4 py-2 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
                 >
                   Remove
                 </button>

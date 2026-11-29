@@ -106,7 +106,7 @@ function ReorderBadge({ state }) {
 
 function StatusPill({ active }) {
   return active ? (
-    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600">
       Active
     </span>
   ) : (
@@ -749,7 +749,7 @@ export default function Materials() {
       >
         {movement && moving && (
           <>
-            <p className="mb-3 rounded-lg border border-amber-400/40 bg-amber-400/10 p-2.5 text-[11px] leading-relaxed text-amber-200">
+            <p className="mb-3 rounded-lg border border-amber-400/40 bg-amber-400/10 p-2.5 text-[11px] leading-relaxed text-amber-700">
               {MOVEMENT_APPEND_ONLY_NOTE}
             </p>
 

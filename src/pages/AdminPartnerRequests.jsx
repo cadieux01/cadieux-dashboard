@@ -427,7 +427,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
                       </button>
                     </div>
                   ) : (
-                    <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+                    <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold text-emerald-600">
                       Delivered {asg.confirmed_at ? formatDateDDMMYY(asg.confirmed_at) : ''}
                     </span>
                   )}

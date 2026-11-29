@@ -367,7 +367,7 @@ function AgentInsightsSection({ agentId }) {
       ) : (
         <>
           {insights.top && (
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-semibold text-emerald-200">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-semibold text-emerald-600">
               Top seller: {VARIANTS[insights.top].short} · {insights.variants.find((x) => x.key === insights.top).sold} units
             </div>
           )}
@@ -828,7 +828,7 @@ export default function Sales() {
               ))}
             </div>
             {variantSummary?.winner && (
-              <div className="mt-4 flex items-center justify-center gap-2 rounded-[16px] border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-200">
+              <div className="mt-4 flex items-center justify-center gap-2 rounded-[16px] border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-600">
                 Winner: {variantSummary.winner} 🏆
               </div>
             )}

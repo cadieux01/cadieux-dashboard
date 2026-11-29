@@ -37,7 +37,7 @@ function StatusBadge({ status }) {
     pending: 'border-amber-700 bg-amber-500/10 text-amber-700',
     approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     serviceable: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
-    rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
+    rejected: 'border-rose-700 bg-rose-500/10 text-rose-600',
     cancelled: 'border-slate-700 bg-slate-800/40 text-slate-400',
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
@@ -51,7 +51,7 @@ function StatusBadge({ status }) {
 function TypeBadge({ type }) {
   const map = {
     delivery: 'bg-sky-500/10 text-sky-400 border-sky-800',
-    items: 'bg-violet-500/10 text-violet-700 border-violet-800',
+    items: 'bg-violet-500/10 text-slate-100 border-violet-800',
     address: 'bg-amber-500/10 text-amber-700 border-amber-800',
     delivery_request: 'bg-emerald-500/10 text-emerald-300 border-emerald-800',
   }
@@ -457,7 +457,7 @@ export default function CustomerRequests({ embedded = false }) {
                                 }, 'Reject customer request')
                               }
                               disabled={busyId === row.id}
-                              className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-400 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
+                              className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
                             >
                               Reject
                             </button>
@@ -510,7 +510,7 @@ export default function CustomerRequests({ embedded = false }) {
             <button
               onClick={handleConfirmReject}
               disabled={busyId === rejectTarget?.id}
-              className="rounded bg-rose-500/20 px-4 py-2 text-sm text-rose-400 hover:bg-rose-500/30 disabled:opacity-50"
+              className="rounded bg-rose-500/20 px-4 py-2 text-sm text-rose-700 hover:bg-rose-500/30 disabled:opacity-50"
             >
               {busyId === rejectTarget?.id ? 'Rejecting…' : 'Reject'}
             </button>

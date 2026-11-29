@@ -145,7 +145,7 @@ export default function Onboarding() {
             <ol className="space-y-5">
               {steps.map((step, i) => (
                 <li key={i} className="flex gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       {step.icon}
                     </svg>

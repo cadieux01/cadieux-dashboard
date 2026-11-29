@@ -70,7 +70,7 @@ function AgentLedgerCard({ a }) {
           <p className="truncate text-sm font-semibold text-slate-100">{a.name}</p>
           {a.contact && <p className="text-xs text-slate-400">{a.contact} · {a.role}</p>}
         </div>
-        <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+        <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600">
           in hand: {a.in_hand}
         </span>
       </div>
@@ -124,9 +124,9 @@ function DriftRow({ r }) {
     : r.drift < 0 ? 'ORPHAN'
     : 'RECONCILED'
   const labelCls =
-    r.drift > 0 ? 'bg-rose-500/15 text-rose-400'
-    : r.drift < 0 ? 'bg-amber-500/15 text-amber-200'
-    : 'bg-emerald-500/15 text-emerald-300'
+    r.drift > 0 ? 'bg-rose-500/15 text-rose-600'
+    : r.drift < 0 ? 'bg-amber-500/15 text-amber-700'
+    : 'bg-emerald-500/15 text-emerald-600'
   return (
     <div className={`rounded-lg border p-3 ${bg}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -395,7 +395,7 @@ export default function Reconcile() {
                             {r.batch_id ? ' · batch attached' : ' · no batch'}
                           </p>
                         </div>
-                        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-400">
+                        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-700">
                           +{r.phantom_units} phantom
                         </span>
                       </div>
@@ -455,7 +455,7 @@ export default function Reconcile() {
                             sold {r.purchase_date ? formatDateDDMMYY(r.purchase_date) : '—'} · created {formatDateTimeDDMMYY(r.created_at)}
                           </p>
                         </div>
-                        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-bold uppercase text-rose-400">
+                        <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-bold uppercase text-rose-700">
                           leak #3
                         </span>
                       </div>

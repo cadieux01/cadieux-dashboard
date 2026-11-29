@@ -47,7 +47,7 @@ const EMPTY_FORM = {
 
 function StatusPill({ active }) {
   return active ? (
-    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600">
       Active
     </span>
   ) : (

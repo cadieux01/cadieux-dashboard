@@ -96,7 +96,7 @@ function PartnerCard({ partner, onClick }) {
           <p className="truncate text-xs text-slate-400">📞 {partner.phone || 'No contact'}</p>
         </div>
       </div>
-      <div className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200'}`}>
+      <div className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-emerald-400/15 text-emerald-600' : 'bg-amber-400/15 text-amber-700'}`}>
         <span aria-hidden>{active ? '🟢' : '🟡'}</span>
         <span>{active ? 'Active' : 'Inactive'}</span>
       </div>

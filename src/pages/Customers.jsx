@@ -226,7 +226,7 @@ export default function Customers() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Users size={18} className="text-[#024628]" />
         <h2 className="dashboard-title">Customers</h2>
-        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-400">
+        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
           {filtered.length}
         </span>
         <button

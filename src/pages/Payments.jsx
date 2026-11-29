@@ -167,7 +167,7 @@ export default function Payments() {
                         <p className="truncate text-sm font-semibold text-slate-100">{p.name}</p>
                         {p.phone && <p className="text-xs text-slate-400">{p.phone}</p>}
                       </div>
-                      <span className="flex-shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-200">
+                      <span className="flex-shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-700">
                         {inr(p.owedOutstanding)} owed
                       </span>
                     </div>

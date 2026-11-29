@@ -72,7 +72,7 @@ const STATUS_CONFIG = {
     kpiColor: 'amber',
     dot: 'bg-amber-400',
     text: 'text-amber-200',
-    badge: 'bg-amber-400/10 border border-amber-400/20 text-amber-200',
+    badge: 'bg-amber-400/10 border border-amber-400/20 text-amber-700',
     card: 'border-[#D97706]/30 bg-[#D97706]/8',
   },
   expired: {

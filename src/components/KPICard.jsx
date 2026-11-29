@@ -2,7 +2,7 @@ export default function KPICard({ title, value, subtitle, icon, trend, trendUp, 
   const themes = {
     indigo: {
       glow: 'from-indigo-400/18 via-indigo-300/6 to-transparent',
-      icon: 'bg-indigo-400/14 text-indigo-200',
+      icon: 'bg-indigo-400/14 text-indigo-500',
       border: 'border-indigo-300/12',
     },
     emerald: {
@@ -22,7 +22,7 @@ export default function KPICard({ title, value, subtitle, icon, trend, trendUp, 
     },
     purple: {
       glow: 'from-violet-300/18 via-violet-200/6 to-transparent',
-      icon: 'bg-violet-300/14 text-violet-700',
+      icon: 'bg-violet-300/14 text-slate-100',
       border: 'border-violet-200/12',
     },
   }
@@ -60,7 +60,7 @@ export default function KPICard({ title, value, subtitle, icon, trend, trendUp, 
           {trend !== undefined && (
             <div
               className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                trendUp ? 'bg-emerald-400/12 text-emerald-200' : 'bg-rose-400/12 text-rose-200'
+                trendUp ? 'bg-emerald-400/12 text-emerald-600' : 'bg-rose-400/12 text-rose-200'
               }`}
             >
               <svg className={`h-3 w-3 ${trendUp ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

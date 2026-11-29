@@ -92,13 +92,13 @@ function actionBadgeClass(value) {
     case 'CREATE':
       return 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/30'
     case 'UPDATE':
-      return 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
+      return 'bg-indigo-500/20 text-indigo-500 border border-indigo-500/30'
     case 'DELETE':
-      return 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+      return 'bg-rose-500/20 text-rose-700 border border-rose-500/30'
     case 'LOGIN':
       return 'bg-cyan-500/20 text-cyan-700 border border-cyan-500/30'
     case 'FEEDBACK_REPLY':
-      return 'bg-violet-500/20 text-violet-700 border border-violet-500/30'
+      return 'bg-violet-500/20 text-slate-100 border border-violet-500/30'
     default:
       return 'bg-slate-500/20 text-slate-300 border border-slate-500/30'
   }
@@ -335,7 +335,7 @@ export default function AuditLogs() {
                   onClick={() => setPreset(p.key)}
                   className={`rounded-lg border px-3 py-2 text-sm font-sans transition-colors ${
                     preset === p.key
-                      ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
+                      ? 'border-indigo-500 bg-indigo-500/20 text-indigo-500'
                       : 'border-slate-700 bg-slate-800 text-slate-300 hover:text-slate-100'
                   }`}
                 >

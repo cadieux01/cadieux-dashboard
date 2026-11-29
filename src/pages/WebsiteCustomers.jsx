@@ -241,7 +241,7 @@ export default function WebsiteCustomers() {
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-indigo-500" />
           <h1 className="text-lg font-semibold text-[#024628]">Website customers</h1>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-400">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
             {total.toLocaleString('en-IN')} {repeatOnly ? 'repeat (2+ orders)' : 'total'}
           </span>
         </div>

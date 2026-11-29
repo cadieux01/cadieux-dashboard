@@ -57,7 +57,7 @@ export function VariantPill({ variant, label }) {
   const isPlain = variant === 'plain'
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${isPlain ? 'border-[#8A6D1F]/30 bg-[#FBF3D4]/40 text-[#8A6D1F]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-200'}`}
+      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${isPlain ? 'border-[#8A6D1F]/30 bg-[#FBF3D4]/40 text-[#8A6D1F]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-600'}`}
     >
       {label}
     </span>

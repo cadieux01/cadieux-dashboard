@@ -198,7 +198,7 @@ function VariantBreakdownCard({ variant, units, total, revenue }) {
           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: isPlain ? ACCENT_CREAM : ACCENT_GREEN }} />
           <p className="font-semibold text-slate-100">{label}</p>
         </div>
-        {winner && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">Winner 🏆</span>}
+        {winner && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">Winner 🏆</span>}
       </div>
       <div className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">
