@@ -34,9 +34,9 @@ import { demoBlock } from '../lib/demoData'
 function StatusBadge({ status }) {
   const s = (status || 'pending').toLowerCase()
   const map = {
-    pending: 'border-amber-700 bg-amber-500/10 text-amber-400',
-    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-400',
-    serviceable: 'border-emerald-700 bg-emerald-500/10 text-emerald-400',
+    pending: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
+    serviceable: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
     cancelled: 'border-slate-700 bg-slate-800/40 text-slate-400',
   }
@@ -51,9 +51,9 @@ function StatusBadge({ status }) {
 function TypeBadge({ type }) {
   const map = {
     delivery: 'bg-sky-500/10 text-sky-400 border-sky-800',
-    items: 'bg-violet-500/10 text-violet-400 border-violet-800',
-    address: 'bg-amber-500/10 text-amber-400 border-amber-800',
-    delivery_request: 'bg-emerald-500/10 text-emerald-400 border-emerald-800',
+    items: 'bg-violet-500/10 text-violet-700 border-violet-800',
+    address: 'bg-amber-500/10 text-amber-200 border-amber-800',
+    delivery_request: 'bg-emerald-500/10 text-emerald-300 border-emerald-800',
   }
   const label =
     type === 'delivery_request' ? 'Pincode' : (type || 'delivery')
@@ -120,16 +120,16 @@ function OrderChangeDiff({ row }) {
   }
 
   if (blocks.length === 0) {
-    return <span className="text-xs text-slate-500">No diff</span>
+    return <span className="text-xs text-slate-400">No diff</span>
   }
   return (
     <div className="space-y-1">
       {blocks.map((b, i) => (
         <div key={i} className="text-xs">
-          <span className="text-slate-500">{b.label}: </span>
+          <span className="text-slate-400">{b.label}: </span>
           <span className="text-slate-400 line-through">{b.from}</span>
-          <span className="mx-1 text-slate-500">→</span>
-          <span className="text-emerald-400">{b.to}</span>
+          <span className="mx-1 text-slate-400">→</span>
+          <span className="text-emerald-300">{b.to}</span>
         </div>
       ))}
     </div>
@@ -142,18 +142,18 @@ function DeliveryRequestSummary({ row }) {
   return (
     <div className="space-y-1 text-xs text-slate-400">
       <div>
-        <span className="text-slate-500">Pincode:</span>{' '}
+        <span className="text-slate-400">Pincode:</span>{' '}
         <span className="font-mono text-slate-200">{row.pincode || '—'}</span>
       </div>
       {row.area_name && (
         <div>
-          <span className="text-slate-500">Area:</span>{' '}
+          <span className="text-slate-400">Area:</span>{' '}
           <span className="text-slate-300">{row.area_name}</span>
         </div>
       )}
       {row.address && (
         <div className="truncate">
-          <span className="text-slate-500">Address:</span>{' '}
+          <span className="text-slate-400">Address:</span>{' '}
           <span className="text-slate-300">{row.address}</span>
         </div>
       )}
@@ -368,7 +368,7 @@ export default function CustomerRequests({ embedded = false }) {
           <h3 className="text-lg font-semibold text-slate-100">Requests</h3>
         </div>
         {rows.length === 0 ? (
-          <div className="px-6 py-12 text-center text-sm text-slate-500">
+          <div className="px-6 py-12 text-center text-sm text-slate-400">
             No customer requests at this status.
           </div>
         ) : (
@@ -408,7 +408,7 @@ export default function CustomerRequests({ embedded = false }) {
                           {customer?.full_name || 'Unknown customer'}
                         </div>
                         {customer?.phone && (
-                          <div className="text-xs text-slate-500 font-mono">
+                          <div className="text-xs text-slate-400 font-mono">
                             {customer.phone}
                           </div>
                         )}
@@ -420,7 +420,7 @@ export default function CustomerRequests({ embedded = false }) {
                           <OrderChangeDiff row={row} />
                         )}
                         {row.reason && (
-                          <div className="mt-1 text-xs italic text-slate-500">
+                          <div className="mt-1 text-xs italic text-slate-400">
                             &ldquo;{row.reason}&rdquo;
                           </div>
                         )}
@@ -445,7 +445,7 @@ export default function CustomerRequests({ embedded = false }) {
                                 }, 'Approve customer request')
                               }
                               disabled={busyId === row.id}
-                              className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-400 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
+                              className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
                             >
                               {busyId === row.id ? '…' : 'Approve'}
                             </button>
@@ -463,7 +463,7 @@ export default function CustomerRequests({ embedded = false }) {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-600">&mdash;</span>
+                          <span className="text-xs text-slate-400">&mdash;</span>
                         )}
                       </td>
                     </tr>

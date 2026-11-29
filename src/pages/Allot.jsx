@@ -31,8 +31,8 @@ const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 const VARIANT_KEYS = ['multigrain', 'plain']
 
 const STATUS_META = {
-  pending: { label: 'Pending', cls: 'text-amber-400' },
-  accepted: { label: 'Accepted', cls: 'text-emerald-400' },
+  pending: { label: 'Pending', cls: 'text-amber-200' },
+  accepted: { label: 'Accepted', cls: 'text-emerald-300' },
   rejected: { label: 'Rejected', cls: 'text-rose-400' },
   withdrawn: { label: 'Withdrawn', cls: 'text-orange-400' },
 }
@@ -229,7 +229,7 @@ export default function Allot({ embedded = false }) {
                         <p className="text-sm font-medium text-slate-100">
                           {a.units} × {a.variant_label} · {a.exec_name}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           {formatDateTimeDDMMYY(a.allotted_at)} · by {a.allotted_by_name}
                         </p>
                       </div>

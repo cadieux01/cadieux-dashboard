@@ -21,8 +21,8 @@ import useRefreshable from '../lib/useRefreshable'
 function StatusBadge({ status }) {
   const s = (status || 'pending').toLowerCase()
   const map = {
-    pending: 'border-amber-700 bg-amber-500/10 text-amber-400',
-    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-400',
+    pending: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
@@ -270,7 +270,7 @@ export default function ChangeRequests({ embedded = false }) {
     if (r.status !== 'pending') {
       return (
         <div className="flex items-center justify-end gap-2">
-          <span className="text-xs text-slate-500">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
+          <span className="text-xs text-slate-400">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
           {deleteBtn}
         </div>
       )
@@ -281,7 +281,7 @@ export default function ChangeRequests({ embedded = false }) {
         <button
           onClick={() => gate(() => handleApprove(r), 'Approve change request')}
           disabled={busy}
-          className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-400 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
+          className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
         >
           {busy ? '...' : 'Approve'}
         </button>
@@ -379,7 +379,7 @@ export default function ChangeRequests({ embedded = false }) {
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-100">Requests</h3>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-400">
             {filtered.length} request{filtered.length !== 1 ? 's' : ''}
           </span>
         </div>
@@ -412,7 +412,7 @@ export default function ChangeRequests({ embedded = false }) {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
+                  <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
                     No requests found.
                   </td>
                 </tr>

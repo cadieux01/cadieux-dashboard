@@ -115,7 +115,7 @@ export default function NotificationBell() {
               <h3 className="text-sm font-bold text-[#024628]">Notifications</h3>
               <button
                 onClick={handleClose}
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#024628]"
                 aria-label="Close"
               >
                 <X size={16} />
@@ -145,7 +145,7 @@ export default function NotificationBell() {
                       )}
                       <div className={`min-w-0 flex-1 ${n.is_read ? 'pl-5' : ''}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-bold text-[#024628]">
                             {n.title}
                           </p>
                           <span className="flex-shrink-0 text-[11px] font-medium text-slate-400">
@@ -153,7 +153,7 @@ export default function NotificationBell() {
                           </span>
                         </div>
                         {n.message && (
-                          <p className="mt-0.5 text-[13px] leading-snug text-slate-500">
+                          <p className="mt-0.5 text-[13px] leading-snug text-slate-400">
                             {n.message}
                           </p>
                         )}

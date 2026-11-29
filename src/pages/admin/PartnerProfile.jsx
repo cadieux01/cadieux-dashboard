@@ -354,7 +354,7 @@ function PartnerMarginCard({ partnerId, profile, canEdit, onSaved }) {
       {err && <p className="mt-2 text-xs text-rose-300">{err}</p>}
 
       <div className="mt-4">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Earnings calculator</h3>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Earnings calculator</h3>
         <EarningsCalculator partnerId={partnerId} payoutDays={profile.payout_days} scope="admin" />
       </div>
     </section>
@@ -495,7 +495,7 @@ export default function PartnerProfile() {
 
       {/* TIME RANGE — affects every section below */}
       <div className="mb-4">
-        <label className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Time range</label>
+        <label className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Time range</label>
         <select value={range} onChange={(e) => setRange(e.target.value)} className="dashboard-select inline-block !w-auto">
           {DRILLDOWN_RANGES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -543,7 +543,7 @@ export default function PartnerProfile() {
       {/* SECTION D — Customer log */}
       <section className="mb-6">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Customer log</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Customer log</h2>
           <p className="text-xs text-slate-400">
             <span className="font-semibold text-slate-100">{profile.customerStats.unique}</span> customers ·
             {' '}<span className="text-emerald-300">{profile.customerStats.withPhone} with phone</span> ·
@@ -565,7 +565,7 @@ export default function PartnerProfile() {
                   {custPaged.map((c) => (
                     <tr key={c.id}>
                       <td className="px-3 py-2 font-medium text-slate-100">{c.name}</td>
-                      <td className="px-3 py-2 text-slate-300">{c.contact || <span className="text-slate-600">—</span>}</td>
+                      <td className="px-3 py-2 text-slate-300">{c.contact || <span className="text-slate-400">—</span>}</td>
                       <td className="px-3 py-2"><VariantPill variant={c.variant} label={c.variant_label} /></td>
                       <td className="px-3 py-2 text-right font-semibold text-emerald-200">{c.units}</td>
                       <td className="px-3 py-2 text-right font-mono text-indigo-200">₹{c.revenue.toLocaleString()}</td>
@@ -580,7 +580,7 @@ export default function PartnerProfile() {
                 <div key={c.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold text-slate-100">{c.name}</p>
-                    <p className="text-xs text-slate-500">{formatDateDDMMYY(c.date)}</p>
+                    <p className="text-xs text-slate-400">{formatDateDDMMYY(c.date)}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <VariantPill variant={c.variant} label={c.variant_label} />
@@ -608,7 +608,7 @@ export default function PartnerProfile() {
 
       {/* SECTION F — Sales history */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Sales history</h2>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Sales history</h2>
         {profile.salesHistory.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No sales in this period.</div>
         ) : (
@@ -637,7 +637,7 @@ export default function PartnerProfile() {
                 <div key={s.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold text-slate-100">{s.customer}</p>
-                    <p className="text-xs text-slate-500">{formatDateDDMMYY(s.date)}</p>
+                    <p className="text-xs text-slate-400">{formatDateDDMMYY(s.date)}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <VariantPill variant={s.variant} label={s.variant_label} />
@@ -655,7 +655,7 @@ export default function PartnerProfile() {
 
       {/* SECTION G — Retraction / return history */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Retraction history</h2>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Retraction history</h2>
         {profile.attributionHistory.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No retractions in this period.</div>
         ) : (
@@ -686,7 +686,7 @@ export default function PartnerProfile() {
                 <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <VariantPill variant={r.variant} label={r.variant_label} />
-                    <p className="text-xs text-slate-500">{formatDateDDMMYY(r.date)}</p>
+                    <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${REASON_PILL[r.reason] || REASON_PILL.other}`}>{r.reason_label}</span>
@@ -704,7 +704,7 @@ export default function PartnerProfile() {
 
       {/* SECTION H — Monthly performance chart */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Monthly performance</h2>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Monthly performance</h2>
         <MonthlyLineChart data={profile.monthly} />
       </section>
     </FadeIn>
@@ -720,7 +720,7 @@ const DIVERTED_LABEL = {
 
 function Th({ children, right }) {
   return (
-    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 ${right ? 'text-right' : 'text-left'}`}>
+    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 ${right ? 'text-right' : 'text-left'}`}>
       {children}
     </th>
   )
@@ -731,26 +731,26 @@ function SellingSpeedSection({ speed }) {
   const pct = (n) => (dist.total > 0 ? Math.round((n / dist.total) * 100) : 0)
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Selling speed</h2>
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Selling speed</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {[speed.multigrain, speed.plain].map((s) => (
           <div key={s.variant} className="dashboard-subpanel rounded-[20px] p-4">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.variant === 'plain' ? '#FBF3D4' : '#024628' }} />
               <p className="font-semibold text-slate-100">{s.label}</p>
-              <span className="ml-auto text-xs text-slate-500">{s.count} sales</span>
+              <span className="ml-auto text-xs text-slate-400">{s.count} sales</span>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
               <div className="rounded-[12px] bg-[#F0EBE3] px-2 py-1.5">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Avg</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Avg</p>
                 <p className="mt-0.5 font-semibold text-slate-100">{s.avg}d</p>
               </div>
               <div className="rounded-[12px] bg-[#F0EBE3] px-2 py-1.5">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Fastest</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Fastest</p>
                 <p className="mt-0.5 font-semibold text-emerald-200">{s.fastest}d</p>
               </div>
               <div className="rounded-[12px] bg-[#F0EBE3] px-2 py-1.5">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">Slowest</p>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Slowest</p>
                 <p className="mt-0.5 font-semibold text-amber-200">{s.slowest}d</p>
               </div>
             </div>
@@ -758,7 +758,7 @@ function SellingSpeedSection({ speed }) {
         ))}
       </div>
       <div className="mt-3 dashboard-subpanel rounded-[20px] p-4">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Sold within</p>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Sold within</p>
         <div className="grid grid-cols-3 gap-2 text-center">
           <SpeedBucket label="≤ 1 day"  value={dist.within1}     pct={pct(dist.within1)} color="bg-emerald-400" />
           <SpeedBucket label="2 days"   value={dist.within2}     pct={pct(dist.within2)} color="bg-indigo-400" />
@@ -799,9 +799,9 @@ function SellSpeedBreakdown({ speed }) {
   return (
     <section className="mb-6">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Sell speed breakdown</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Sell speed breakdown</h2>
         <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Sell by</label>
+          <label className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Sell by</label>
           <select value={sellBy} onChange={(e) => setSellBy(e.target.value)} className="dashboard-select !w-auto">
             <option value="all">All days</option>
             {Array.from({ length: maxDays }, (_, i) => i + 1).map((d) => (
@@ -819,7 +819,7 @@ function SellSpeedBreakdown({ speed }) {
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: v.dot }} />
                 <p className="font-semibold text-slate-100">{v.label}</p>
-                <span className="ml-auto text-xs text-slate-500">{v.totalUnits} sold · {v.totalDays}d shelf</span>
+                <span className="ml-auto text-xs text-slate-400">{v.totalUnits} sold · {v.totalDays}d shelf</span>
               </div>
 
               <div className="mt-3 space-y-1.5">
@@ -827,14 +827,14 @@ function SellSpeedBreakdown({ speed }) {
                   const dimmed = d.day > cutoff
                   return (
                     <div key={d.day} className={`flex items-center gap-2 ${dimmed ? 'opacity-35' : ''}`}>
-                      <span className="w-12 shrink-0 text-xs font-semibold text-slate-500">Day {d.day}</span>
+                      <span className="w-12 shrink-0 text-xs font-semibold text-slate-400">Day {d.day}</span>
                       <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#F0EBE3]">
                         <div
                           className="h-full rounded-full transition-all"
                           style={{ width: `${(d.pct / maxPct) * 100}%`, backgroundColor: dayBarColor(d.day, v.totalDays) }}
                         />
                       </div>
-                      <span className="w-16 shrink-0 text-right text-xs text-slate-500">
+                      <span className="w-16 shrink-0 text-right text-xs text-slate-400">
                         <span className="font-semibold text-slate-100">{d.units}</span> · {d.pct}%
                       </span>
                     </div>
@@ -842,7 +842,7 @@ function SellSpeedBreakdown({ speed }) {
                 })}
               </div>
 
-              <p className="mt-3 rounded-[12px] bg-[#F0EBE3] px-3 py-2 text-xs text-slate-500">
+              <p className="mt-3 rounded-[12px] bg-[#F0EBE3] px-3 py-2 text-xs text-slate-400">
                 Average sell time: <span className="font-semibold text-slate-100">{v.avgSellDay} day{v.avgSellDay === 1 ? '' : 's'}</span>
                 {sellBy !== 'all' && (
                   <> · <span className="font-semibold text-emerald-300">{v.soldByCutoff}%</span> sold by Day {cutoff}</>
@@ -853,7 +853,7 @@ function SellSpeedBreakdown({ speed }) {
         })}
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-slate-400">
         Average sell time — <span className="font-semibold text-slate-100">MG {byDay.multigrain.avgSellDay} days</span>
         {' '}/ <span className="font-semibold text-slate-100">Plain {byDay.plain.avgSellDay} days</span>
       </p>
@@ -864,12 +864,12 @@ function SellSpeedBreakdown({ speed }) {
 function SpeedBucket({ label, value, pct, color }) {
   return (
     <div className="rounded-[12px] bg-[#F0EBE3] px-2 py-2">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">{label}</p>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p className="mt-0.5 text-lg font-semibold text-slate-100">{value}</p>
       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F0EBE3]">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1 text-[11px] text-slate-500">{pct}%</p>
+      <p className="mt-1 text-[11px] text-slate-400">{pct}%</p>
     </div>
   )
 }
@@ -902,7 +902,7 @@ function RemarksSection({ partnerId, remarks, canAdd, isDemo, authorName, onAdde
 
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Remarks &amp; notes</h2>
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Remarks &amp; notes</h2>
       {canAdd && (
         <div className="mb-3 dashboard-subpanel rounded-[20px] p-3">
           <textarea
@@ -933,9 +933,9 @@ function RemarksSection({ partnerId, remarks, canAdd, isDemo, authorName, onAdde
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-slate-100">
                   {r.author}
-                  {r.author_role && <span className="ml-2 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">{r.author_role}</span>}
+                  {r.author_role && <span className="ml-2 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">{r.author_role}</span>}
                 </p>
-                <p className="text-xs text-slate-500">{formatDateDDMMYY(r.date)}</p>
+                <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
               </div>
               <p className="mt-1 text-sm text-slate-300">{r.text}</p>
             </div>
@@ -958,7 +958,7 @@ function CurrentStockSection({ partnerId }) {
   if (ctaRows.length === 0) return null
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Current Stock</h2>
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Current Stock</h2>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {ctaRows.map((row) => {
           const sl = SHELF_LIFE[row.variant]
@@ -970,19 +970,19 @@ function CurrentStockSection({ partnerId }) {
                   <span className={`h-2 w-2 rounded-full ${STATUS_DOT[row.status]}`} />
                   <span className={`text-xs font-semibold ${STATUS_TEXT[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                 </div>
-                <span className="text-xs text-slate-500">{row.variant_label} · {sl.days}d life</span>
+                <span className="text-xs text-slate-400">{row.variant_label} · {sl.days}d life</span>
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
                 <div className="rounded-[8px] bg-[#F0EBE3] px-1.5 py-1">
-                  <p className="text-[10px] text-slate-500">Received</p>
+                  <p className="text-[10px] text-slate-400">Received</p>
                   <p className="font-semibold text-slate-100">{row.units_assigned}</p>
                 </div>
                 <div className="rounded-[8px] bg-[#F0EBE3] px-1.5 py-1">
-                  <p className="text-[10px] text-slate-500">Sold</p>
+                  <p className="text-[10px] text-slate-400">Sold</p>
                   <p className="font-semibold text-emerald-300">{row.units_sold}</p>
                 </div>
                 <div className="rounded-[8px] bg-[#F0EBE3] px-1.5 py-1">
-                  <p className="text-[10px] text-slate-500">Left</p>
+                  <p className="text-[10px] text-slate-400">Left</p>
                   <p className={`font-semibold ${STATUS_TEXT[row.status]}`}>{row.units_remaining}</p>
                 </div>
               </div>
@@ -1004,7 +1004,7 @@ function VariantBreakdownCard({ data, speed }) {
       <div className="flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: isPlain ? '#FBF3D4' : '#024628' }} />
         <p className="font-semibold text-slate-100">{data.label}</p>
-        <span className="ml-auto text-xs text-slate-500">₹{data.price}/unit</span>
+        <span className="ml-auto text-xs text-slate-400">₹{data.price}/unit</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <Cell label="Received"  value={data.assigned}  className="text-slate-100" />
@@ -1033,7 +1033,7 @@ function VariantBreakdownCard({ data, speed }) {
 function Cell({ label, value, className }) {
   return (
     <div className="rounded-[12px] bg-[#F0EBE3] px-2.5 py-1.5">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">{label}</p>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p className={`mt-0.5 font-semibold ${className}`}>{value.toLocaleString()}</p>
     </div>
   )

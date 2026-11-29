@@ -72,7 +72,7 @@ const STATUS_CONFIG = {
     kpiColor: 'amber',
     dot: 'bg-amber-400',
     text: 'text-amber-200',
-    badge: 'bg-amber-400/10 border border-amber-400/20 text-amber-300',
+    badge: 'bg-amber-400/10 border border-amber-400/20 text-amber-200',
     card: 'border-[#D97706]/30 bg-[#D97706]/8',
   },
   expired: {
@@ -98,7 +98,7 @@ const STATUS_STRONG = {
   emerald: 'text-[#047857]',
   amber:   'text-[#b45309]',
   rose:    'text-[#b91c1c]',
-  slate:   'text-slate-500',
+  slate:   'text-slate-400',
 }
 
 export default function CTA() {
@@ -381,7 +381,7 @@ export default function CTA() {
           every UNSOLD unit for that partner (sold units are never touched). */}
       {!isDemo && partnerLeftovers.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
             <Undo2 size={14} />
             Leftovers — retract remaining · {partnerLeftovers.length}
           </h2>
@@ -396,16 +396,16 @@ export default function CTA() {
                     onClick={() => navigate(`/admin/partner/${entry.partner_id}`)}
                     className="min-w-0 text-left"
                   >
-                    <p className="truncate font-semibold text-slate-700">{entry.partner_name}</p>
+                    <p className="truncate font-semibold text-slate-100">{entry.partner_name}</p>
                     {entry.partner_phone && (
-                      <p className="truncate text-[11px] text-slate-500">{entry.partner_phone}</p>
+                      <p className="truncate text-[11px] text-slate-400">{entry.partner_phone}</p>
                     )}
                   </button>
                   <span className="flex-shrink-0 rounded-full bg-[#DC2626]/10 px-2 py-0.5 text-[11px] font-bold text-[#b91c1c]">
                     {entry.total} left
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-slate-400">
                   {entry.mg} Multi-Grain · {entry.pl} Plain
                 </p>
                 <button
@@ -428,7 +428,7 @@ export default function CTA() {
         <div className="mb-6 overflow-auto rounded-[20px] border border-[#E8E0D4]">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead className="sticky top-0 z-10 bg-[#F0EBE3]">
-              <tr className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+              <tr className="text-[10px] uppercase tracking-[0.14em] text-slate-400">
                 <th className="px-3 py-2.5 font-semibold">Status</th>
                 <th className="px-3 py-2.5 font-semibold">Partner</th>
                 <th className="px-3 py-2.5 font-semibold">Edition</th>
@@ -445,7 +445,7 @@ export default function CTA() {
                 const cfg = STATUS_CONFIG[row.status] || STATUS_CONFIG.active
                 const { total: daysTotal, day, daysLeft, pctUsed, lastDay } = dayInfo(row.variant, row.hours_remaining)
                 const expired = row.status === 'expired'
-                const strong = STATUS_STRONG[cfg.kpiColor] || 'text-slate-500'
+                const strong = STATUS_STRONG[cfg.kpiColor] || 'text-slate-400'
                 return (
                   <tr
                     key={row.id}
@@ -465,8 +465,8 @@ export default function CTA() {
                     </td>
                     <td className="px-3 py-2.5">
                       <p className="font-semibold text-slate-100">{row.partner_name}</p>
-                      {row.partner_phone && <p className="text-[11px] text-slate-500">{row.partner_phone}</p>}
-                      <p className="text-[10px] text-slate-500">Assigned {formatDateDDMMYY(row.assigned_date)}</p>
+                      {row.partner_phone && <p className="text-[11px] text-slate-400">{row.partner_phone}</p>}
+                      <p className="text-[10px] text-slate-400">Assigned {formatDateDDMMYY(row.assigned_date)}</p>
                     </td>
                     <td className="px-3 py-2.5">
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${VARIANT_PILL[row.variant]}`}>
@@ -475,12 +475,12 @@ export default function CTA() {
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className="font-bold text-slate-100">Day {day}</span>
-                      <span className="text-slate-500"> / {daysTotal}</span>
-                      <p className="text-[10px] text-slate-500">{expired ? 'shelf over' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}</p>
+                      <span className="text-slate-400"> / {daysTotal}</span>
+                      <p className="text-[10px] text-slate-400">{expired ? 'shelf over' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}</p>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className={`font-semibold ${strong}`}>{timeLabel(row.hours_remaining)}</span>
-                      <p className="text-[10px] text-slate-500">{Math.round(pctUsed)}% used</p>
+                      <p className="text-[10px] text-slate-400">{Math.round(pctUsed)}% used</p>
                     </td>
                     <td className="px-2 py-2.5 text-right font-mono text-slate-100">{row.units_assigned}</td>
                     <td className="px-2 py-2.5 text-right font-mono text-emerald-300">{row.units_sold}</td>
@@ -507,7 +507,7 @@ export default function CTA() {
       {/* Retracted section */}
       {retractions.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
             <span className="h-2 w-2 rounded-full bg-slate-400" />
             Retracted (last 30 days) · {retractions.length}
           </h2>
@@ -523,9 +523,9 @@ export default function CTA() {
                     <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${VARIANT_PILL[r.variant]}`}>
                       {r.variant_label}
                     </span>
-                    <span className="text-xs text-slate-500">{r.reason_label}</span>
+                    <span className="text-xs text-slate-400">{r.reason_label}</span>
                   </div>
-                  <span className="text-xs text-slate-500">{formatDateDDMMYY(r.date)}</span>
+                  <span className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</span>
                 </div>
                 <p className="font-semibold text-slate-100">{r.partner_name}</p>
                 <p className="text-xs text-slate-400">{r.partner_phone}</p>

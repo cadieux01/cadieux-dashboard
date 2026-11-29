@@ -129,7 +129,7 @@ export default function PaymentVerifications() {
                     {c.partner_phone && <> · {c.partner_phone}</>}
                   </p>
                 </div>
-                <p className="font-mono text-sm font-semibold text-amber-300">{inr(c.amount_owed)}</p>
+                <p className="font-mono text-sm font-semibold text-amber-200">{inr(c.amount_owed)}</p>
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -142,7 +142,7 @@ export default function PaymentVerifications() {
                     View proof
                   </button>
                 ) : (
-                  <span className="text-xs text-slate-500">No proof attached</span>
+                  <span className="text-xs text-slate-400">No proof attached</span>
                 )}
                 <div className="ml-auto flex items-center gap-2">
                   <button

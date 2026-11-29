@@ -180,14 +180,14 @@ function renderBatchSection({
       <div className="mb-2 flex items-center gap-2">
         <span className={`h-2 w-2 rounded-full ${dotCls}`} />
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-200">{title}</p>
-        <p className="text-xs text-slate-500">· {caption}</p>
+        <p className="text-xs text-slate-400">· {caption}</p>
         <span className={`ml-auto text-xs font-semibold tabular-nums ${countCls}`}>
           {batches.length} entr{batches.length === 1 ? 'y' : 'ies'} · {unitsTotal} unit
           {unitsTotal === 1 ? '' : 's'} remaining
         </span>
       </div>
       {batches.length === 0 ? (
-        <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-500">
+        <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-400">
           {emptyText}
         </p>
       ) : (
@@ -223,7 +223,7 @@ function renderBatchSection({
                       <td className="py-2.5 pr-3 text-slate-300">{b.variant_label}</td>
                       <td className="py-2.5 pr-3 text-slate-300">
                         {b.quantity_remaining}
-                        <span className="text-slate-500">/{b.quantity}</span>
+                        <span className="text-slate-400">/{b.quantity}</span>
                       </td>
                       <td className="py-2.5 pr-3 align-top">
                         <BatchHoldersCell holders={batchHolders[b.id]} />
@@ -233,7 +233,7 @@ function renderBatchSection({
                       </td>
                       <td
                         className={`py-2.5 pr-3 font-semibold ${
-                          soldOut ? 'text-slate-500' : expired ? 'text-rose-400' : 'text-emerald-400'
+                          soldOut ? 'text-slate-400' : expired ? 'text-rose-400' : 'text-emerald-300'
                         }`}
                       >
                         {soldOut ? 'Sold out' : ms == null ? '—' : fmtBatchLeft(ms)}
@@ -500,7 +500,7 @@ export default function CentralStock({ embedded = false }) {
 
   const TAB_META = {
     at_hand:    { label: 'Available Stock at Hand', dotCls: 'bg-emerald-400', countCls: 'text-emerald-300', caption: 'Central, non-expired · ready to assign', emptyText: 'No stock at hand.' },
-    dispatched: { label: 'Dispatched',              dotCls: 'bg-amber-400',   countCls: 'text-amber-300',   caption: 'With agents / partners · non-expired, unsold', emptyText: 'Nothing dispatched right now.' },
+    dispatched: { label: 'Dispatched',              dotCls: 'bg-amber-400',   countCls: 'text-amber-200',   caption: 'With agents / partners · non-expired, unsold', emptyText: 'Nothing dispatched right now.' },
     sold_out:   { label: 'Sold Out',                dotCls: 'bg-slate-400',   countCls: 'text-slate-200',   caption: 'Sold through to end customers · all-time',       emptyText: 'No units sold yet.' },
     expired:    { label: 'Expired',                 dotCls: 'bg-rose-400',    countCls: 'text-rose-300',    caption: 'Past expiry · still-unsold units (central + held)', emptyText: 'No expired units.' },
   }
@@ -835,7 +835,7 @@ export default function CentralStock({ embedded = false }) {
                 <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
                   <p className="text-xs uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
                   <p className="mt-1 font-display text-3xl font-bold text-slate-100">
-                    {shelf[v]} <span className="text-base font-normal text-slate-500">day{shelf[v] === 1 ? '' : 's'}</span>
+                    {shelf[v]} <span className="text-base font-normal text-slate-400">day{shelf[v] === 1 ? '' : 's'}</span>
                   </p>
                   <button
                     type="button"
@@ -861,7 +861,7 @@ export default function CentralStock({ embedded = false }) {
                   className="dashboard-input"
                   placeholder="Days"
                 />
-                <p className="text-xs text-slate-500">Changing this recomputes every {VARIANTS[shelfEdit]?.short || shelfEdit} stock entry&apos;s expiry.</p>
+                <p className="text-xs text-slate-400">Changing this recomputes every {VARIANTS[shelfEdit]?.short || shelfEdit} stock entry&apos;s expiry.</p>
                 {shelfErr && <p className="text-sm font-semibold text-rose-400">{shelfErr}</p>}
                 <div className="flex gap-2">
                   <button type="submit" disabled={shelfBusy} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-[#fbf3d4] hover:bg-emerald-500 disabled:opacity-50">
@@ -885,7 +885,7 @@ export default function CentralStock({ embedded = false }) {
               <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-slate-100">Unit price</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-400">
                     Price shown on sell forms and charged when a sale is recorded. Changes take effect on the next form mount.
                   </p>
                 </div>
@@ -897,9 +897,9 @@ export default function CentralStock({ embedded = false }) {
                     <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
                       <p className="text-xs uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
                       <p className="mt-1 font-display text-3xl font-bold text-slate-100">
-                        ₹{row?.unit_price} <span className="text-base font-normal text-slate-500">/ unit</span>
+                        ₹{row?.unit_price} <span className="text-base font-normal text-slate-400">/ unit</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-500">
+                      <p className="mt-1 text-[11px] text-slate-400">
                         {row?.updated_at
                           ? `Updated ${formatDateTimeDDMMYY(row.updated_at)}${row.updated_by_name ? ` by ${row.updated_by_name}` : ''}`
                           : 'Never edited (default)'}
@@ -933,7 +933,7 @@ export default function CentralStock({ embedded = false }) {
                       placeholder="Unit price (₹)"
                     />
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     Current: ₹{priceSettings[priceEdit]?.unit_price ?? '—'}. Every open sell form keeps its already-loaded price for that session; new mounts pick up the new price.
                   </p>
                   {priceConfirm && !priceErr && (
@@ -976,7 +976,7 @@ export default function CentralStock({ embedded = false }) {
                 <h2 className="text-lg font-semibold text-slate-100">
                   {showArchived ? 'Archived stock' : 'Stock'}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-400">
                   {showArchived
                     ? 'Entries removed from circulation (created by mistake). Not counted in At Hand / Dispatched / Sold Out / Expired.'
                     : 'Four lifecycle tabs — units reconcile per-edition against lifetime quantity'}
@@ -1020,7 +1020,7 @@ export default function CentralStock({ embedded = false }) {
 
             {showArchived ? (
               archivedBatches.length === 0 ? (
-                <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-500">
+                <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm text-slate-400">
                   No archived stock entries.
                 </p>
               ) : (
@@ -1050,7 +1050,7 @@ export default function CentralStock({ embedded = false }) {
                             {b.archived_by_name || (b.archived_by ? b.archived_by.slice(0, 8) : '—')}
                           </td>
                           <td className="py-2.5 pr-3 text-slate-400">
-                            {b.archive_reason || <span className="text-slate-600">—</span>}
+                            {b.archive_reason || <span className="text-slate-400">—</span>}
                           </td>
                           <td className="py-2.5 text-right">
                             <button
@@ -1095,7 +1095,7 @@ export default function CentralStock({ embedded = false }) {
                     </div>
                     <p className={`mt-0.5 font-display text-2xl font-bold tabular-nums ${meta.countCls}`}>
                       {tabTotals[k]}
-                      <span className="ml-1 text-xs font-normal text-slate-500">unit{tabTotals[k] === 1 ? '' : 's'}</span>
+                      <span className="ml-1 text-xs font-normal text-slate-400">unit{tabTotals[k] === 1 ? '' : 's'}</span>
                     </p>
                   </button>
                 )

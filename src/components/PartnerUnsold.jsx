@@ -46,7 +46,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 // shelfDays comes from shelf_life_settings (admin-editable), so tweaking
 // MG or Plain shelf life immediately rebases these colors.
 function freshnessInfo(lot, shelfDays, nowMs) {
-  const NEUTRAL = { rowCls: 'border-slate-800 bg-slate-950/40', textCls: 'text-slate-500', label: null, isExpired: false }
+  const NEUTRAL = { rowCls: 'border-slate-800 bg-slate-950/40', textCls: 'text-slate-400', label: null, isExpired: false }
   if (!lot.batch) return NEUTRAL
   const expMs = lot.batch.expiry_at ? new Date(lot.batch.expiry_at).getTime() : null
   if (expMs == null) return NEUTRAL
@@ -62,14 +62,14 @@ function freshnessInfo(lot, shelfDays, nowMs) {
   const createdMs = lot.batch.created_at ? new Date(lot.batch.created_at).getTime() : null
   const shelfMs = (shelfDays?.[lot.variant] || 3) * DAY_MS
   if (createdMs == null || shelfMs <= 0) {
-    return { rowCls: 'border-emerald-500/25 bg-emerald-500/5', textCls: 'text-emerald-400', label: 'Fresh', isExpired: false }
+    return { rowCls: 'border-emerald-500/25 bg-emerald-500/5', textCls: 'text-emerald-300', label: 'Fresh', isExpired: false }
   }
   const fraction = Math.max(0, Math.min(1, (nowMs - createdMs) / shelfMs))
   if (fraction < 1 / 3) {
-    return { rowCls: 'border-emerald-500/25 bg-emerald-500/5', textCls: 'text-emerald-400', label: 'Fresh', isExpired: false }
+    return { rowCls: 'border-emerald-500/25 bg-emerald-500/5', textCls: 'text-emerald-300', label: 'Fresh', isExpired: false }
   }
   if (fraction < 2 / 3) {
-    return { rowCls: 'border-amber-500/30 bg-amber-500/5', textCls: 'text-amber-400', label: 'Aging', isExpired: false }
+    return { rowCls: 'border-amber-500/30 bg-amber-500/5', textCls: 'text-amber-200', label: 'Aging', isExpired: false }
   }
   return { rowCls: 'border-rose-500/30 bg-rose-500/10', textCls: 'text-rose-400', label: 'Urgent', isExpired: false }
 }
@@ -223,7 +223,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
   return (
     <div className={CARD}>
       <h2 className="mb-1 text-lg font-semibold text-slate-100">Received stock &amp; shelf life</h2>
-      <p className="mb-4 text-xs text-slate-500">
+      <p className="mb-4 text-xs text-slate-400">
         Each batch carries its own freshness clock from the day it was made — it doesn&apos;t reset when it reaches you.
         Row color = fraction of shelf life consumed (MG {shelf.multigrain}d · Plain {shelf.plain}d).
       </p>
@@ -250,7 +250,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                     <p className="text-sm font-medium text-slate-100">
                       {h.units} × {h.variant_label || VARIANTS[h.variant]?.short || h.variant}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       {h.batch ? `Batch #${h.batch.batch_number}` : 'No batch · no expiry'}
                       {info.label ? ` · ${info.label}` : ''}
                     </p>
@@ -277,7 +277,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                     ultimate guard (partner_insufficient_stock). */}
                 {isOpen && showRetract && (
                   <div className="mt-3 rounded-md border border-slate-800 bg-slate-950/40 p-3">
-                    <p className="mb-2 text-[11px] text-slate-500">
+                    <p className="mb-2 text-[11px] text-slate-400">
                       Retracts {VARIANTS[h.variant]?.short || h.variant} back to the source agent.
                       FIFO across the partner&apos;s {VARIANTS[h.variant]?.short || h.variant} holdings —
                       oldest lot first. Capped at {h.units} for this row; server enforces the aggregate.
@@ -396,7 +396,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {u.units} × {u.variant_label || VARIANTS[u.variant]?.short || u.variant}
                 </p>
-                <p className="text-xs text-slate-500">{formatDateTimeDDMMYY(u.created_at)}</p>
+                <p className="text-xs text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
                 <p className="mt-0.5 text-xs font-semibold text-rose-400">
                   {u.batch ? `Batch #${u.batch.batch_number} · ` : ''}
                   {fmtBatchLeft(u.batch ? batchMsLeft(u.batch.expiry_at, now) : null) || u.reason.toUpperCase()}

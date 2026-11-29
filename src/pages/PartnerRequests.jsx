@@ -135,7 +135,7 @@ export default function PartnerRequests() {
         </form>
       )}
 
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">My requests</h2>
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">My requests</h2>
 
       {loading ? (
         <div className="flex items-center justify-center py-12">
@@ -157,7 +157,7 @@ export default function PartnerRequests() {
                   <p className="font-semibold text-slate-100">
                     {r.units_requested} × {variantLabel(r.variant)}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-400">
                     Requested {formatDateDDMMYY(r.created_at)}
                     {r.displayStatus === 'delivered' && r.assignment?.confirmed_at
                       ? ` · Delivered ${formatDateDDMMYY(r.assignment.confirmed_at)}`

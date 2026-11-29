@@ -90,7 +90,7 @@ function rangeForPreset(preset, customFrom, customTo) {
 function actionBadgeClass(value) {
   switch (value) {
     case 'CREATE':
-      return 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+      return 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
     case 'UPDATE':
       return 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30'
     case 'DELETE':
@@ -98,7 +98,7 @@ function actionBadgeClass(value) {
     case 'LOGIN':
       return 'bg-cyan-500/20 text-cyan-700 border border-cyan-500/30'
     case 'FEEDBACK_REPLY':
-      return 'bg-violet-500/20 text-violet-400 border border-violet-500/30'
+      return 'bg-violet-500/20 text-violet-700 border border-violet-500/30'
     default:
       return 'bg-slate-500/20 text-slate-300 border border-slate-500/30'
   }
@@ -301,7 +301,7 @@ export default function AuditLogs() {
       {/* Immutability notice */}
       <div className="mb-6 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
         <svg
-          className="h-5 w-5 flex-shrink-0 text-amber-400"
+          className="h-5 w-5 flex-shrink-0 text-amber-200"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -314,7 +314,7 @@ export default function AuditLogs() {
             d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
           />
         </svg>
-        <span className="text-sm text-amber-300 font-sans">
+        <span className="text-sm text-amber-200 font-sans">
           Audit logs are permanent and cannot be edited or deleted.
         </span>
       </div>
@@ -324,7 +324,7 @@ export default function AuditLogs() {
         <div className="flex flex-wrap items-end gap-4">
           {/* Date range */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
               Date range
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -348,7 +348,7 @@ export default function AuditLogs() {
           {preset === 'custom' && (
             <div className="flex items-end gap-2">
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
                   From
                 </span>
                 <input
@@ -359,7 +359,7 @@ export default function AuditLogs() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
                   To
                 </span>
                 <input
@@ -374,7 +374,7 @@ export default function AuditLogs() {
 
           {/* Action */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
               Action
             </span>
             <select
@@ -393,7 +393,7 @@ export default function AuditLogs() {
 
           {/* Category */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
               Category
             </span>
             <select
@@ -412,7 +412,7 @@ export default function AuditLogs() {
 
           {/* Search */}
           <div className="flex flex-1 flex-col gap-1 min-w-[200px]">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-500 font-sans">
+            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
               Search
             </span>
             <input
@@ -445,7 +445,7 @@ export default function AuditLogs() {
       <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
           <h3 className="text-lg font-semibold text-slate-100 font-sans">Activity Log</h3>
-          <span className="text-sm text-slate-500 font-sans">
+          <span className="text-sm text-slate-400 font-sans">
             {filtered.length === 0
               ? 'No entries'
               : `Showing ${(page - 1) * PER_PAGE + 1}–${Math.min(
@@ -463,7 +463,7 @@ export default function AuditLogs() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-950/60">
-                <tr className="text-left text-[11px] uppercase tracking-[0.2em] text-slate-500">
+                <tr className="text-left text-[11px] uppercase tracking-[0.2em] text-slate-400">
                   <th className="px-4 py-3 font-semibold font-sans">Timestamp</th>
                   <th className="px-4 py-3 font-semibold font-sans">User</th>
                   <th className="px-4 py-3 font-semibold font-sans">Action</th>
@@ -475,7 +475,7 @@ export default function AuditLogs() {
               <tbody>
                 {pageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-slate-500 font-sans">
+                    <td colSpan={6} className="px-4 py-12 text-center text-slate-400 font-sans">
                       No matching entries.
                     </td>
                   </tr>
@@ -541,7 +541,7 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
       <tr className={`border-b border-[#E8E0D4] ${zebra}`}>
         <td className="px-4 py-3 align-top text-slate-300">
           <div className="text-slate-200">{formatDateDDMMYY(row.created_at)}</div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-400">
             {row.created_at ? new Date(row.created_at).toLocaleTimeString() : ''}
           </div>
         </td>
@@ -550,7 +550,7 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
             {auditDisplayName(row, prof)}
           </div>
           {prof?.email && (
-            <div className="text-xs text-slate-500">{displayLogin(prof.email)}</div>
+            <div className="text-xs text-slate-400">{displayLogin(prof.email)}</div>
           )}
         </td>
         <td className="px-4 py-3 align-top">
@@ -578,7 +578,7 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
               {isOpen ? 'Hide' : 'View'}
             </button>
           ) : (
-            <span className="text-xs text-slate-600">—</span>
+            <span className="text-xs text-slate-400">—</span>
           )}
         </td>
       </tr>
@@ -597,7 +597,7 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
 }
 
 function renderDescription(value) {
-  if (!value) return <span className="text-slate-600">—</span>
+  if (!value) return <span className="text-slate-400">—</span>
   const parts = String(value).split(' | ')
   if (parts.length === 2) {
     return (

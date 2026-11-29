@@ -254,13 +254,13 @@ export default function OverviewAttributed() {
             <table className="dashboard-table min-w-full">
               <thead className="sticky top-0 bg-[#F0EBE3]">
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Date</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Edition</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Units</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Reason</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Notes</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">By</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Reason</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Notes</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">By</th>
                 </tr>
               </thead>
               <tbody>
@@ -289,7 +289,7 @@ export default function OverviewAttributed() {
                           >
                             {r.notes}
                           </button>
-                        ) : <span className="text-slate-600">—</span>}
+                        ) : <span className="text-slate-400">—</span>}
                       </td>
                       <td className="px-3 py-2 text-slate-300">{r.attributed_by}</td>
                     </tr>
@@ -304,7 +304,7 @@ export default function OverviewAttributed() {
               <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <Link to={`/admin/partner/${r.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{r.partner_name}</Link>
-                  <p className="text-xs text-slate-500">{formatDateDDMMYY(r.date)}</p>
+                  <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <VariantPill variant={r.variant} label={r.variant_label} />
@@ -314,7 +314,7 @@ export default function OverviewAttributed() {
                   <span className="text-xs font-semibold text-amber-200">{r.units} units</span>
                 </div>
                 {r.notes && <p className="mt-2 text-xs text-slate-400">{r.notes}</p>}
-                <p className="mt-1 text-[11px] text-slate-500">by {r.attributed_by}</p>
+                <p className="mt-1 text-[11px] text-slate-400">by {r.attributed_by}</p>
               </div>
             ))}
           </div>

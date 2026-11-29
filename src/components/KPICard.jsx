@@ -77,7 +77,7 @@ export default function KPICard({ title, value, subtitle, icon, trend, trendUp, 
         )}
       </div>
       {interactive && (
-        <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+        <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           <span>{active ? 'Hide details' : 'Tap to view'}</span>
           <svg
             className={`h-3 w-3 transition-transform ${active ? 'rotate-180' : ''}`}

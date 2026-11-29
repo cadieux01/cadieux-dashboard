@@ -99,7 +99,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
     <section className="dashboard-panel flex flex-col overflow-hidden rounded-[32px] p-5 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Performance</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">Performance</p>
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em] text-slate-100">
             Partner Performance
           </h2>
@@ -236,7 +236,7 @@ function TopPartnersSection({ rankings }) {
   return (
     <section className="dashboard-panel flex flex-col overflow-hidden rounded-[32px] p-5 sm:p-6">
       <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Rank</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">Rank</p>
         <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em] text-slate-100">Top partners</h2>
       </div>
 
@@ -263,13 +263,13 @@ function TopPartnersSection({ rankings }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-slate-100">{trainer.trainer_name}</p>
-                  <p className="truncate text-xs text-slate-500">{trainer.trainer_contact || 'No contact added'}</p>
+                  <p className="truncate text-xs text-slate-400">{trainer.trainer_contact || 'No contact added'}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-semibold text-emerald-100">
                     {trainer.total_units_sold.toLocaleString()} sold
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     {trainer.total_units_assigned.toLocaleString()} assigned
                   </p>
                 </div>
@@ -355,7 +355,7 @@ function AgentInsightsSection({ agentId }) {
       <div className="mb-5 flex items-center gap-2">
         <span className="text-lg" aria-hidden>🎯</span>
         <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Your sales analytics</h2>
-        <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Only you</span>
+        <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Only you</span>
       </div>
 
       {loading ? (
@@ -381,7 +381,7 @@ function AgentInsightsSection({ agentId }) {
                     <p className="text-sm font-bold text-emerald-300">{variant.sold} sold</p>
                   </div>
                   {variant.partners.length === 0 ? (
-                    <p className="text-xs text-slate-500">No sales for this edition yet.</p>
+                    <p className="text-xs text-slate-400">No sales for this edition yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {variant.partners.map((p, i) => {
@@ -395,7 +395,7 @@ function AgentInsightsSection({ agentId }) {
                             <div className="h-2.5 w-full overflow-hidden rounded bg-[#F0EBE3]">
                               <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: '#10b981' }} />
                             </div>
-                            {fmtRange(p) && <p className="mt-0.5 text-[11px] text-slate-500">{fmtRange(p)}</p>}
+                            {fmtRange(p) && <p className="mt-0.5 text-[11px] text-slate-400">{fmtRange(p)}</p>}
                           </div>
                         )
                       })}
@@ -699,13 +699,13 @@ export default function Sales() {
 
         <div className="dashboard-panel flex items-center justify-between gap-4 rounded-2xl px-4 py-3 xl:max-w-md">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Top contributor</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Top contributor</p>
             <p className="mt-0.5 truncate font-display text-lg font-semibold tracking-[-0.03em] text-slate-100">
               {summary.topPartner?.trainer_name || 'No activity yet'}
             </p>
           </div>
           <div className="flex-shrink-0 rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-right">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Sell-through</p>
+            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Sell-through</p>
             <p className="text-base font-semibold text-[#024628]">
               {summary.sellThrough.toFixed(1)}%
             </p>
@@ -789,7 +789,7 @@ export default function Sales() {
             <div className="mb-5 flex items-center gap-2">
               <span className="text-lg" aria-hidden>📊</span>
               <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Edition Performance</h2>
-              <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Tap an edition</span>
+              <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Tap an edition</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[
@@ -804,7 +804,7 @@ export default function Sales() {
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: v.color }} />
                     <p className="text-sm font-semibold text-slate-100">{v.label}</p>
-                    <span className="ml-auto text-[11px] font-semibold text-slate-500">View →</span>
+                    <span className="ml-auto text-[11px] font-semibold text-slate-400">View →</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-sm">
                     <div className="flex items-center justify-between">

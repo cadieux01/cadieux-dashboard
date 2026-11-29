@@ -36,8 +36,8 @@ function VariantRows({ split, scope }) {
               <span className="font-mono font-semibold text-emerald-300">{inr(v.earned)}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-amber-300">{scope === 'partner' ? 'Send to company' : 'Owed to company'}</span>
-              <span className="font-mono font-semibold text-amber-300">{inr(v.owed)}</span>
+              <span className="text-amber-200">{scope === 'partner' ? 'Send to company' : 'Owed to company'}</span>
+              <span className="font-mono font-semibold text-amber-200">{inr(v.owed)}</span>
             </div>
           </div>
         )
@@ -58,8 +58,8 @@ function TotalsBlock({ totals, scope }) {
         <div className="mt-1 font-mono text-base font-semibold text-emerald-300">{inr(totals.earned)}</div>
       </div>
       <div className="rounded-lg border border-amber-700/40 bg-amber-500/10 px-3 py-2.5 text-center">
-        <div className="text-[10px] uppercase tracking-wider text-amber-300/80">{scope === 'partner' ? 'Send to company' : 'Company total'}</div>
-        <div className="mt-1 font-mono text-base font-semibold text-amber-300">{inr(totals.owed)}</div>
+        <div className="text-[10px] uppercase tracking-wider text-amber-200/80">{scope === 'partner' ? 'Send to company' : 'Company total'}</div>
+        <div className="mt-1 font-mono text-base font-semibold text-amber-200">{inr(totals.owed)}</div>
       </div>
     </div>
   )
@@ -144,7 +144,7 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
             <VariantRows split={result.totals.byVariant} scope={scope} />
           ) : (
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Per partner ({result.partners.length})
               </h4>
               <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
@@ -159,10 +159,10 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
                       <span className="font-mono font-semibold text-emerald-300">{inr(p.earned)}</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-amber-300">Owes company</span>
-                      <span className="font-mono font-semibold text-amber-300">{inr(p.owed)}</span>
+                      <span className="text-amber-200">Owes company</span>
+                      <span className="font-mono font-semibold text-amber-200">{inr(p.owed)}</span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500">
+                    <div className="mt-1 text-[11px] text-slate-400">
                       {['multigrain', 'plain'].map((k) => {
                         const v = p.byVariant[k]
                         if (!v || v.units <= 0) return null

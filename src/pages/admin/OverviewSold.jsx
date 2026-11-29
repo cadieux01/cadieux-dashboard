@@ -131,13 +131,13 @@ export default function OverviewSold() {
             <table className="dashboard-table min-w-full">
               <thead className="sticky top-0 bg-[#F0EBE3]">
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Date</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Customer</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Edition</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Units</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Revenue</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Days</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Customer</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Days</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,7 +163,7 @@ export default function OverviewSold() {
               <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <Link to={`/admin/partner/${r.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{r.partner_name}</Link>
-                  <p className="text-xs text-slate-500">{formatDateDDMMYY(r.date)}</p>
+                  <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-400">to {r.customer}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -203,7 +203,7 @@ function VariantBreakdownCard({ variant, units, total, revenue }) {
       <div className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">
           <span className="text-slate-400">Units sold</span>
-          <span className="font-semibold text-emerald-200">{units.toLocaleString()} <span className="text-slate-500">({pct.toFixed(0)}%)</span></span>
+          <span className="font-semibold text-emerald-200">{units.toLocaleString()} <span className="text-slate-400">({pct.toFixed(0)}%)</span></span>
         </div>
         <div className="flex justify-between">
           <span className="text-slate-400">Revenue</span>

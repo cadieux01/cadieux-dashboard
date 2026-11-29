@@ -33,21 +33,21 @@ const VKEYS = ['multigrain', 'plain']
 function StatPill({ label, value, tone = 'slate', hint }) {
   const tones = {
     slate: 'text-slate-100',
-    emerald: 'text-emerald-400',
+    emerald: 'text-emerald-300',
     rose: 'text-rose-400',
-    amber: 'text-amber-400',
+    amber: 'text-amber-200',
   }
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
       <p className={`text-lg font-bold ${tones[tone] || tones.slate}`}>{value}</p>
-      {hint && <p className="mt-0.5 text-[10px] text-slate-500">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[10px] text-slate-400">{hint}</p>}
     </div>
   )
 }
 
 function VariantSplit({ byVariant, tone = 'rose' }) {
-  const toneCls = tone === 'emerald' ? 'text-emerald-400' : tone === 'amber' ? 'text-amber-400' : 'text-rose-400'
+  const toneCls = tone === 'emerald' ? 'text-emerald-300' : tone === 'amber' ? 'text-amber-200' : 'text-rose-400'
   return (
     <div className="flex flex-wrap gap-3 text-xs">
       {VKEYS.map((v) => (
@@ -68,16 +68,16 @@ function AgentLedgerCard({ a }) {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-100">{a.name}</p>
-          {a.contact && <p className="text-xs text-slate-500">{a.contact} · {a.role}</p>}
+          {a.contact && <p className="text-xs text-slate-400">{a.contact} · {a.role}</p>}
         </div>
-        <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+        <span className="flex-shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
           in hand: {a.in_hand}
         </span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[36rem] border-collapse text-xs">
           <thead>
-            <tr className="text-slate-500">
+            <tr className="text-slate-400">
               <th className="pb-1 pr-3 text-left font-medium">Edition</th>
               <th className="pb-1 pr-3 text-right font-medium">Received</th>
               <th className="pb-1 pr-3 text-right font-medium">Delivered</th>
@@ -117,24 +117,24 @@ function DriftRow({ r }) {
     : 'bg-slate-950/40 border-slate-800'
   const driftCls =
     r.drift > 0 ? 'text-rose-400'
-    : r.drift < 0 ? 'text-amber-400'
-    : 'text-emerald-400'
+    : r.drift < 0 ? 'text-amber-200'
+    : 'text-emerald-300'
   const label =
     r.drift > 0 ? 'PHANTOM'
     : r.drift < 0 ? 'ORPHAN'
     : 'RECONCILED'
   const labelCls =
     r.drift > 0 ? 'bg-rose-500/15 text-rose-400'
-    : r.drift < 0 ? 'bg-amber-500/15 text-amber-400'
-    : 'bg-emerald-500/15 text-emerald-400'
+    : r.drift < 0 ? 'bg-amber-500/15 text-amber-200'
+    : 'bg-emerald-500/15 text-emerald-300'
   return (
     <div className={`rounded-lg border p-3 ${bg}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-100">
-            {r.agent_name} <span className="text-slate-500">→</span> {r.partner_name}
+            {r.agent_name} <span className="text-slate-400">→</span> {r.partner_name}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             {r.variant_label}
             {r.agent_role && <span> · agent {r.agent_role}</span>}
             {r.partner_contact && <span> · {r.partner_contact}</span>}
@@ -146,15 +146,15 @@ function DriftRow({ r }) {
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
         <div className="rounded border border-slate-800/70 bg-slate-950/60 px-2 py-1.5">
-          <p className="text-[10px] uppercase tracking-wide text-slate-500">Ledger delivered</p>
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Ledger delivered</p>
           <p className="text-sm font-bold tabular-nums text-slate-200">{r.ledger_delivered}</p>
         </div>
         <div className="rounded border border-slate-800/70 bg-slate-950/60 px-2 py-1.5">
-          <p className="text-[10px] uppercase tracking-wide text-slate-500">Partner credited</p>
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Partner credited</p>
           <p className="text-sm font-bold tabular-nums text-slate-200">{r.partner_credited}</p>
         </div>
         <div className="rounded border border-slate-800/70 bg-slate-950/60 px-2 py-1.5">
-          <p className="text-[10px] uppercase tracking-wide text-slate-500">Drift</p>
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">Drift</p>
           <p className={`text-sm font-bold tabular-nums ${driftCls}`}>
             {r.drift > 0 ? '+' : ''}{r.drift}
           </p>
@@ -251,7 +251,7 @@ export default function Reconcile() {
           {/* Totals */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">System-wide totals</h2>
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-slate-400">
               Phantom = partner over-credited vs ledger. Orphan = agent shipped but partner side has no credit.
               Nothing here writes.
             </p>
@@ -314,7 +314,7 @@ export default function Reconcile() {
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold text-slate-100">Breakdown</h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   {view === 'drift' && `${filteredDrift.length} row${filteredDrift.length === 1 ? '' : 's'} · worst drift first.`}
                   {view === 'ledger' && `${report.agents.length} agent${report.agents.length === 1 ? '' : 's'}.`}
                   {view === 'unlinked' && `${report.unlinkedAssignments.length} unlinked partner assignment${report.unlinkedAssignments.length === 1 ? '' : 's'}.`}
@@ -382,15 +382,15 @@ export default function Reconcile() {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-100">
-                            {r.salesperson_name} <span className="text-slate-500">→</span> {r.partner_name}
+                            {r.salesperson_name} <span className="text-slate-400">→</span> {r.partner_name}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-400">
                             {r.units} × {r.variant_label} · status <span className="uppercase">{r.status}</span>
                             {r.assigned_by_name && r.assigned_by_name !== '—' && (
                               <span> · assigned by {r.assigned_by_name}</span>
                             )}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-400">
                             {formatDateTimeDDMMYY(r.created_at)}
                             {r.batch_id ? ' · batch attached' : ' · no batch'}
                           </p>
@@ -415,9 +415,9 @@ export default function Reconcile() {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-slate-100">
-                            {r.agent_name} <span className="text-slate-500">→</span> {r.partner_name}
+                            {r.agent_name} <span className="text-slate-400">→</span> {r.partner_name}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-400">
                             {(r.multigrain_assigned > 0 || r.plain_assigned > 0) && (
                               <>MG assigned {r.multigrain_assigned} · PL assigned {r.plain_assigned} · </>
                             )}
@@ -426,7 +426,7 @@ export default function Reconcile() {
                             )}
                             <span className="uppercase">no batch</span>
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-400">
                             assigned {r.date_of_assignment ? formatDateDDMMYY(r.date_of_assignment) : '—'}
                             {r.purchase_date && <> · sold {formatDateDDMMYY(r.purchase_date)}</>}
                             <> · created {formatDateTimeDDMMYY(r.created_at)}</>
@@ -451,7 +451,7 @@ export default function Reconcile() {
                           <p className="truncate text-sm font-semibold text-slate-100">
                             {r.partner_name} · self-sold {r.units_sold} × {r.variant_label}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-400">
                             sold {r.purchase_date ? formatDateDDMMYY(r.purchase_date) : '—'} · created {formatDateTimeDDMMYY(r.created_at)}
                           </p>
                         </div>
@@ -475,7 +475,7 @@ export default function Reconcile() {
                       <p className="truncate text-sm font-semibold text-slate-100">
                         Partner {r.partner_name} · {r.units} × {r.variant_label}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         status <span className="uppercase">{r.status}</span>
                         {r.assigned_by_name && r.assigned_by_name !== '—' && <> · assigned by {r.assigned_by_name}</>}
                         {' · '}
@@ -497,7 +497,7 @@ export default function Reconcile() {
                       <p className="truncate text-sm font-semibold text-slate-100">
                         Partner {r.partner_name} · MG {r.multigrain_assigned} · PL {r.plain_assigned}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         assigned {r.date_of_assignment ? formatDateDDMMYY(r.date_of_assignment) : '—'}
                         {' · '}
                         {r.batch_id ? 'batch attached' : 'no batch'}

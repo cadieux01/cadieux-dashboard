@@ -19,8 +19,8 @@ import { getBatchFreshnessMap, batchMsLeft, fmtBatchLeft } from '../lib/batches'
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 
 const STATUS_META = {
-  pending: { label: 'Pending', cls: 'text-amber-400' },
-  accepted: { label: 'Accepted', cls: 'text-emerald-400' },
+  pending: { label: 'Pending', cls: 'text-amber-200' },
+  accepted: { label: 'Accepted', cls: 'text-emerald-300' },
   rejected: { label: 'Rejected', cls: 'text-rose-400' },
   withdrawn: { label: 'Withdrawn', cls: 'text-orange-400' },
 }
@@ -28,7 +28,7 @@ const STATUS_META = {
 function freshnessCls(ms) {
   if (ms == null) return 'text-slate-400'
   if (ms <= 0) return 'text-rose-400'
-  if (ms <= 24 * 60 * 60 * 1000) return 'text-amber-400'
+  if (ms <= 24 * 60 * 60 * 1000) return 'text-amber-200'
   return 'text-emerald-300'
 }
 
@@ -127,8 +127,8 @@ export default function AllotmentInbox({ agentId }) {
           <p className="mt-1 font-display text-3xl font-bold text-emerald-300">{totalAccepted}</p>
         </div>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-4 text-center">
-          <p className="text-xs uppercase tracking-wide text-amber-300">Pending Incoming</p>
-          <p className="mt-1 font-display text-3xl font-bold text-amber-300">{totalPending}</p>
+          <p className="text-xs uppercase tracking-wide text-amber-200">Pending Incoming</p>
+          <p className="mt-1 font-display text-3xl font-bold text-amber-200">{totalPending}</p>
         </div>
       </div>
 
@@ -155,7 +155,7 @@ export default function AllotmentInbox({ agentId }) {
                     </span>
                   )}
                 </div>
-                <p className="mb-2 text-xs text-slate-500">
+                <p className="mb-2 text-xs text-slate-400">
                   {formatDateTimeDDMMYY(a.allotted_at)} · by {a.allotted_by_name}
                 </p>
                 <div className="flex gap-2">
@@ -198,7 +198,7 @@ export default function AllotmentInbox({ agentId }) {
                     <p className="text-sm font-medium text-slate-100">
                       {a.units} × {a.variant_label}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       {formatDateTimeDDMMYY(a.responded_at || a.allotted_at)} · by {a.allotted_by_name}
                     </p>
                   </div>

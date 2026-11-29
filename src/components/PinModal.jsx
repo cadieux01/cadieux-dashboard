@@ -310,7 +310,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
               <p className="mb-3 text-center text-sm font-semibold text-rose-400">{error}</p>
             )}
 
-            <p className="mb-2 text-center text-[11px] text-slate-500">
+            <p className="mb-2 text-center text-[11px] text-slate-400">
               {MAX_ATTEMPTS} wrong attempts = 5 min lockout
               {lockMs === 0 && attemptsLeft < MAX_ATTEMPTS ? ` · ${attemptsLeft} left` : ''}
             </p>

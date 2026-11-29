@@ -24,8 +24,8 @@ import { getBatchFreshnessMap, batchMsLeft, fmtBatchLeft } from '../lib/batches'
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 
 const ENTRY_META = {
-  received: { label: 'Received', cls: 'text-emerald-400', sign: '+' },
-  delivered: { label: 'Delivered', cls: 'text-amber-400', sign: '−' },
+  received: { label: 'Received', cls: 'text-emerald-300', sign: '+' },
+  delivered: { label: 'Delivered', cls: 'text-amber-200', sign: '−' },
   returned: { label: 'Returned', cls: 'text-sky-400', sign: '+' },
   expired: { label: 'Expired (unsold)', cls: 'text-rose-400', sign: '−' },
   withdrawn: { label: 'Withdrawn', cls: 'text-orange-400', sign: '−' },
@@ -163,8 +163,8 @@ export default function AgentUnits({ agentId, canManage = false }) {
             <div key={key} className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
               <p className="mb-2 text-sm font-semibold text-slate-200">{VARIANTS[key].short}</p>
               <div className="grid grid-cols-3 gap-2">
-                <Stat label="Available" value={v.available} accent="text-emerald-400" />
-                <Stat label="Active Sales" value={v.delivered} accent="text-amber-400" />
+                <Stat label="Available" value={v.available} accent="text-emerald-300" />
+                <Stat label="Active Sales" value={v.delivered} accent="text-amber-200" />
                 <Stat label="Retracted" value={v.returned} accent="text-sky-400" />
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function AgentUnits({ agentId, canManage = false }) {
                 Record return
               </button>
               {available <= 0 && (
-                <p className="w-full text-xs text-amber-400">
+                <p className="w-full text-xs text-amber-200">
                   No available units. An admin must assign you stock before you can deliver to a partner.
                 </p>
               )}
@@ -298,17 +298,17 @@ export default function AgentUnits({ agentId, canManage = false }) {
                     {h.units} × {variantLabel(h.variant)}
                     {h.partner_name ? ` · ${h.partner_name}` : ''}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     {formatDateTimeDDMMYY(h.created_at)} · by {h.actor_name}
                   </p>
                   {h.batch_id ? (
                     batch ? (
-                      <p className={`mt-0.5 text-xs font-semibold ${expired ? 'text-rose-400' : ms != null && ms <= 86400000 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      <p className={`mt-0.5 text-xs font-semibold ${expired ? 'text-rose-400' : ms != null && ms <= 86400000 ? 'text-amber-200' : 'text-emerald-300'}`}>
                         Batch #{batch.batch_number} · {fmtBatchLeft(ms)}
                       </p>
                     ) : null
                   ) : (
-                    <p className="mt-0.5 text-xs text-slate-500">No batch · no expiry</p>
+                    <p className="mt-0.5 text-xs text-slate-400">No batch · no expiry</p>
                   )}
                 </div>
                 <span className={`flex-shrink-0 font-mono text-sm font-semibold ${meta.cls}`}>
