@@ -22,6 +22,31 @@
    tells you nothing about whether it is light or dark. Reading the names the
    stock way produces pale text on white, every time.
 
+   The whole scale, measured on a white card (#FFFFFF):
+
+       text-slate-100   #1A2B1F   14.90:1   primary text
+       text-slate-200   #25342A   13.10:1   near-primary
+       text-slate-300   #3C4A40    9.35:1   strong secondary
+       text-slate-400   #5C6D62    5.50:1   secondary - the lightest that PASSES
+       text-slate-500   #8A9890    3.01:1   FAILS - decoration only
+       text-slate-600   #A8B4AC    2.15:1   FAILS - disabled/icons only
+       text-slate-700   #E8E0D4    1.31:1   FAILS - this is a SURFACE
+       text-slate-800   #F0EBE3    1.19:1   FAILS - this is a SURFACE
+       text-slate-900   #FFFFFF    1.00:1   FAILS - this is WHITE
+
+   WHITE IS NOT THE ONLY BACKGROUND. A token that passes on a white card can
+   still fail on a tinted one, because the tint composites toward the text.
+   Measured over a white card:
+
+       text-emerald-300 on bg-emerald-500/20   4.11:1   FAILS
+       text-emerald-300 on bg-emerald-500/15   4.43:1   FAILS
+       text-emerald-300 on bg-emerald-500/10   4.78:1   passes
+       text-emerald-400 on bg-emerald-500/20   2.82:1   FAILS badly
+       text-slate-100   on bg-emerald-500/20  11.17:1   passes
+
+   So a success pill needs its own measurement, not the token's rating on
+   white. When in doubt on a tint, use slate-100 for the text.
+
    Worked example, the mistake this file keeps causing:
 
        text-slate-500  is NOT light text.
