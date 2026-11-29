@@ -18,6 +18,7 @@ import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
 import { useAuth } from '../context/AuthContext'
 import DEMO_DATA, { demoBlock, PARTNER_TYPES, PARTNER_TYPE_LABELS, PARTNER_TYPE_PILL } from '../lib/demoData'
+import { useIsSmUp } from '../lib/useBreakpoint'
 import { Eye, Pencil, Phone, Send, Package } from 'lucide-react'
 import {
   WORKFLOW_VARIANT_OPTIONS,
@@ -37,6 +38,9 @@ function partnerPhone(p) {
 
 export default function Partners() {
   const { isDemo, isAdmin, profile } = useAuth()
+  // One list, not two: see src/lib/useBreakpoint.js for why this is a JS
+  // branch and not a `sm:hidden` class.
+  const isSmUp = useIsSmUp()
   const navigate = useNavigate()
   const [partners, setPartners] = useState([])
   const [stats, setStats] = useState({})
@@ -639,70 +643,74 @@ export default function Partners() {
           </span>
         </div>
 
-        <div className="sm:hidden p-4 space-y-3">
-          {filteredPartners.length === 0 ? (
-            <p className="text-sm text-slate-400">No partner accounts found.</p>
-          ) : (
-            filteredPartners.map(renderPartnerCard)
-          )}
-        </div>
+        {!isSmUp && (
+          <div className="p-4 space-y-3">
+            {filteredPartners.length === 0 ? (
+              <p className="text-sm text-slate-400">No partner accounts found.</p>
+            ) : (
+              filteredPartners.map(renderPartnerCard)
+            )}
+          </div>
+        )}
 
-        <div className="hidden sm:block overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-800/50">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Phone</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Assigned</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Sold</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Retracted</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800">
-              {filteredPartners.map((partner) => {
-                const s = partnerStat(partner)
-                return (
-                  <tr
-                    key={partner.id}
-                    ref={(el) => { rowRefs.current[partner.id] = el }}
-                    onClick={() => navigate(`/admin/partner/${partner.id}`)}
-                    className={`cursor-pointer transition-colors duration-500 ${
-                      highlightId === partner.id ? 'bg-emerald-500/10' : 'hover:bg-slate-800/30'
-                    }`}
-                  >
-                    <td className="px-4 py-3">
-                      <div>
-                        <p className="font-medium text-slate-100">{partner.full_name || 'N/A'}</p>
-                        <p className="text-xs text-slate-500">
-                          {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-slate-300">{partnerPhone(partner) || 'N/A'}</p>
-                    </td>
-                    <td className="px-4 py-3">{typeBadge(partner.partner_type)}</td>
-                    <td className="px-4 py-3">{statusBadge(partner.status)}</td>
-                    <td className="px-4 py-3 text-right font-mono text-slate-100">{s.assigned}</td>
-                    <td className="px-4 py-3 text-right font-mono text-emerald-300">{s.sold}</td>
-                    <td className="px-4 py-3 text-right font-mono text-amber-300">{s.retracted}</td>
-                    <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>{rowActions(partner)}</td>
-                  </tr>
-                )
-              })}
-              {filteredPartners.length === 0 && (
+        {isSmUp && (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-slate-800/50">
                 <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
-                    No partner accounts found.
-                  </td>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Phone</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Assigned</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Sold</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Retracted</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {filteredPartners.map((partner) => {
+                  const s = partnerStat(partner)
+                  return (
+                    <tr
+                      key={partner.id}
+                      ref={(el) => { rowRefs.current[partner.id] = el }}
+                      onClick={() => navigate(`/admin/partner/${partner.id}`)}
+                      className={`cursor-pointer transition-colors duration-500 ${
+                        highlightId === partner.id ? 'bg-emerald-500/10' : 'hover:bg-slate-800/30'
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <div>
+                          <p className="font-medium text-slate-100">{partner.full_name || 'N/A'}</p>
+                          <p className="text-xs text-slate-500">
+                            {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-slate-300">{partnerPhone(partner) || 'N/A'}</p>
+                      </td>
+                      <td className="px-4 py-3">{typeBadge(partner.partner_type)}</td>
+                      <td className="px-4 py-3">{statusBadge(partner.status)}</td>
+                      <td className="px-4 py-3 text-right font-mono text-slate-100">{s.assigned}</td>
+                      <td className="px-4 py-3 text-right font-mono text-emerald-300">{s.sold}</td>
+                      <td className="px-4 py-3 text-right font-mono text-amber-300">{s.retracted}</td>
+                      <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>{rowActions(partner)}</td>
+                    </tr>
+                  )
+                })}
+                {filteredPartners.length === 0 && (
+                  <tr>
+                    <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
+                      No partner accounts found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <Modal

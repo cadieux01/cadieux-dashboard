@@ -17,10 +17,14 @@ import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
 import { useAuth } from '../context/AuthContext'
 import DEMO_DATA, { demoBlock } from '../lib/demoData'
+import { useIsSmUp } from '../lib/useBreakpoint'
 import { Eye, Pencil, Phone, Send } from 'lucide-react'
 
 export default function SalesExec() {
   const { isDemo } = useAuth()
+  // One list, not two: see src/lib/useBreakpoint.js for why this is a JS
+  // branch and not a `sm:hidden` class.
+  const isSmUp = useIsSmUp()
   const navigate = useNavigate()
   const [execs, setExecs] = useState([])
   const [stats, setStats] = useState({})
@@ -550,72 +554,76 @@ export default function SalesExec() {
           </span>
         </div>
 
-        <div className="space-y-3 p-4 sm:hidden">
-          {filteredExecs.length === 0 ? (
-            <p className="text-sm text-slate-400">No agents found.</p>
-          ) : (
-            filteredExecs.map(renderExecCard)
-          )}
-        </div>
+        {!isSmUp && (
+          <div className="space-y-3 p-4">
+            {filteredExecs.length === 0 ? (
+              <p className="text-sm text-slate-400">No agents found.</p>
+            ) : (
+              filteredExecs.map(renderExecCard)
+            )}
+          </div>
+        )}
 
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full">
-            <thead className="bg-slate-800/50">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Name</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Phone</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Status</th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Partners</th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Assigned</th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Closed</th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Notes</th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800">
-              {filteredExecs.map((exec) => {
-                const s = execStat(exec)
-                return (
-                  <tr
-                    key={exec.id}
-                    ref={(el) => { rowRefs.current[exec.id] = el }}
-                    onClick={() => navigate(`/admin/agent/${exec.id}`)}
-                    className={`cursor-pointer transition-colors duration-500 ${
-                      highlightId === exec.id ? 'bg-emerald-500/10' : 'hover:bg-slate-800/30'
-                    }`}
-                  >
-                    <td className="px-4 py-3">
-                      <div>
-                        <p className="font-medium text-slate-100">{exec.full_name || 'N/A'}</p>
-                        <p className="text-xs text-slate-500">
-                          {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="text-slate-300">{execPhone(exec)}</p>
-                    </td>
-                    <td className="px-4 py-3">{statusBadge(exec.status)}</td>
-                    <td className="px-4 py-3 text-right font-mono text-slate-100">{s.partners}</td>
-                    <td className="px-4 py-3 text-right font-mono text-slate-100">{s.assigned}</td>
-                    <td className="px-4 py-3 text-right font-mono text-emerald-300">{s.closed}</td>
-                    <td className="px-4 py-3">
-                      <p className="max-w-xs truncate text-slate-300">{exec.notes || '—'}</p>
-                    </td>
-                    <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>{rowActions(exec)}</td>
-                  </tr>
-                )
-              })}
-              {filteredExecs.length === 0 && (
+        {isSmUp && (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-slate-800/50">
                 <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
-                    No agent accounts found.
-                  </td>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Phone</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Status</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Partners</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Assigned</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Closed</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Notes</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Actions</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {filteredExecs.map((exec) => {
+                  const s = execStat(exec)
+                  return (
+                    <tr
+                      key={exec.id}
+                      ref={(el) => { rowRefs.current[exec.id] = el }}
+                      onClick={() => navigate(`/admin/agent/${exec.id}`)}
+                      className={`cursor-pointer transition-colors duration-500 ${
+                        highlightId === exec.id ? 'bg-emerald-500/10' : 'hover:bg-slate-800/30'
+                      }`}
+                    >
+                      <td className="px-4 py-3">
+                        <div>
+                          <p className="font-medium text-slate-100">{exec.full_name || 'N/A'}</p>
+                          <p className="text-xs text-slate-500">
+                            {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-slate-300">{execPhone(exec)}</p>
+                      </td>
+                      <td className="px-4 py-3">{statusBadge(exec.status)}</td>
+                      <td className="px-4 py-3 text-right font-mono text-slate-100">{s.partners}</td>
+                      <td className="px-4 py-3 text-right font-mono text-slate-100">{s.assigned}</td>
+                      <td className="px-4 py-3 text-right font-mono text-emerald-300">{s.closed}</td>
+                      <td className="px-4 py-3">
+                        <p className="max-w-xs truncate text-slate-300">{exec.notes || '—'}</p>
+                      </td>
+                      <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>{rowActions(exec)}</td>
+                    </tr>
+                  )
+                })}
+                {filteredExecs.length === 0 && (
+                  <tr>
+                    <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
+                      No agent accounts found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <Modal
