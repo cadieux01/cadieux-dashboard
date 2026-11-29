@@ -8,6 +8,7 @@ import {
 } from '../lib/changeRequests'
 import { demoBlock } from '../lib/demoData'
 import { isPinSet, setPin, changePin, removePin, PIN_LENGTH } from '../lib/pinSecurity'
+import PageHeader from '../components/PageHeader'
 
 // Self-service profile page for ALL roles. Name / phone / password can't
 // be edited directly — each change is filed as a request for an admin (or,
@@ -163,14 +164,7 @@ export default function Profile() {
         </div>
       )}
 
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">My Profile</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Request changes to your name, phone, or password. Changes take effect after approval.
-          </p>
-        </div>
-      </div>
+      <PageHeader />
 
       {error && (
         <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">

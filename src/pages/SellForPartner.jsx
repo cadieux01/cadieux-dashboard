@@ -11,6 +11,7 @@ import {
   recordAgentSaleForPartner,
 } from '../lib/partnerInventory'
 import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
+import { PageDescription } from '../components/PageHeader'
 
 // 10-digit Indian mobile — server RPC accepts anything; UI enforces this
 // tighter format so buyer_contact is a usable phone number for follow-up.
@@ -374,10 +375,7 @@ export default function SellForPartner() {
           <h1 className="dashboard-title flex items-center gap-2">
             <ShoppingCart className="h-6 w-6" /> Sell for Partner
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Record a sale from the partner&apos;s in-hand units. Draws down real assigned stock
-            (bounded by the partner&apos;s aggregate) — no phantom rows can be created.
-          </p>
+          <PageDescription />
         </div>
         <RefreshButton onClick={() => loadAllHoldings(partners)} />
       </div>

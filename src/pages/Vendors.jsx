@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import Modal from '../components/Modal'
 import FormField from '../components/FormField'
 import { getDemoVendors, demoBlock } from '../lib/demoData'
+import { PageDescription } from '../components/PageHeader'
 import {
   DEACTIVATE_NOTE,
   FIELD_LIMITS,
@@ -205,9 +206,7 @@ export default function Vendors() {
           <h1 className="font-display text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">
             Vendors
           </h1>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-            Who supplies the kitchen. Reference data for Materials.
-          </p>
+          <PageDescription />
         </div>
         <button
           onClick={openCreate}

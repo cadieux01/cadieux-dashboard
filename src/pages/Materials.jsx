@@ -3,6 +3,7 @@ import { Plus, ArrowDownUp } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Modal from '../components/Modal'
 import FormField from '../components/FormField'
+import { PageDescription } from '../components/PageHeader'
 import {
   getDemoRawMaterials,
   getDemoVendors,
@@ -404,10 +405,7 @@ export default function Materials() {
           <h1 className="font-display text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">
             Materials
           </h1>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-            What the kitchen buys and consumes. Quantity on hand is calculated from
-            the movement ledger and is read-only here.
-          </p>
+          <PageDescription />
         </div>
         <button
           onClick={openCreate}

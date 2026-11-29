@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { formatDateDDMMYY } from '../lib/date'
 import UnitWheel from '../components/UnitWheel'
+import { PageDescription } from '../components/PageHeader'
 import {
   WORKFLOW_VARIANT_OPTIONS,
   variantLabel,
@@ -86,6 +87,7 @@ export default function PartnerRequests() {
         <div>
           <span className="dashboard-kicker">Partner</span>
           <h1 className="dashboard-title mt-2">Request Stock</h1>
+          <PageDescription className="mt-1" />
         </div>
         <button
           type="button"

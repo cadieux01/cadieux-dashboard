@@ -6,6 +6,7 @@ import { formatDateDDMMYY, formatDateTimeDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Unsold (admin) — operation-wide view of wasted / expired stock.
@@ -174,15 +175,9 @@ export default function Unsold() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Unsold</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Wasted &amp; expired stock across the whole operation — who let how much expire, by variant and over time.
-          </p>
-        </div>
+      <PageHeader>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">

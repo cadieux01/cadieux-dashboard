@@ -10,6 +10,7 @@ import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
 import { getAssignmentStatus, timeRemaining, timeLabel, SHELF_LIFE } from '../lib/shelfLife'
+import { PageDescription } from '../components/PageHeader'
 
 // Derive day-of-N / days-left / % shelf used straight from the row's
 // hours_remaining so it stays consistent with the time badge in both demo
@@ -314,7 +315,7 @@ export default function CTA() {
       <div className="dashboard-page-header">
         <div>
           <h1 className="dashboard-title">CTA</h1>
-          <p className="dashboard-subtitle hidden sm:block">Shelf life tracking — call to action on unsold stock</p>
+          <PageDescription />
         </div>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
       </div>

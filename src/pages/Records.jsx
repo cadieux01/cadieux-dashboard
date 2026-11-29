@@ -6,6 +6,7 @@ import { formatDateDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Records (exec) — the agent's PAST performance + their partners' history.
@@ -257,15 +258,9 @@ export default function Records() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Records</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Your past performance and your partners&rsquo; history — units sold by variant, retracted, and how long sales took.
-          </p>
-        </div>
+      <PageHeader>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">

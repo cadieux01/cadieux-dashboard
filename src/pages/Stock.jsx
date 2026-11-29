@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import CentralStock from './CentralStock'
 import Allot from './Allot'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Stock (admin) — single home for the two halves of central inventory:
@@ -23,14 +24,7 @@ export default function Stock() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Stock</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Manage production stock and assign central units to your agents.
-          </p>
-        </div>
-      </div>
+      <PageHeader />
 
       <div className="mb-6 flex gap-2">
         {TABS.map((t) => (

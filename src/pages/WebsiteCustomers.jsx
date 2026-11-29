@@ -9,6 +9,7 @@ import {
   formatPaise,
 } from '../lib/customerAccess'
 import { formatDateDDMMYY } from '../lib/date'
+import { PageDescription } from '../components/PageHeader'
 
 // ============================================================================
 // WEBSITE CUSTOMERS — admin only.
@@ -275,6 +276,7 @@ export default function WebsiteCustomers() {
           </button>
         </div>
       </header>
+      <PageDescription />
 
       {error && (
         <div

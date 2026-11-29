@@ -21,6 +21,7 @@ import { verifyPayment, getProofSignedUrl } from '../lib/payments'
 import { formatDateDDMMYY, formatDateTimeDDMMYY } from '../lib/date'
 import { useAuth } from '../context/AuthContext'
 import { demoBlock, demoLeads, demoLeadSales, demoLeadTrainers, VARIANTS } from '../lib/demoData'
+import { PageDescription } from '../components/PageHeader'
 
 function currentTimeHHMM() {
   const d = new Date()
@@ -1943,7 +1944,7 @@ export default function Leads() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="dashboard-title">Assignment</h1>
-              <p className="dashboard-subtitle hidden sm:block">Assign stock to partners and track active assignments</p>
+              <PageDescription />
             </div>
             <RefreshButton onRefresh={refresh} loading={refreshing} />
           </div>

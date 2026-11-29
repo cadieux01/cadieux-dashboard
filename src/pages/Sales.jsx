@@ -22,6 +22,7 @@ import {
   VARIANTS,
 } from '../lib/demoData'
 import { Pagination } from '../components/drilldown/Shared'
+import { PageDescription } from '../components/PageHeader'
 
 const UNIT_PRICE = 100
 const ACCENT_GREEN = '#024628'
@@ -696,6 +697,7 @@ export default function Sales() {
           <h1 className="dashboard-title">Overview</h1>
           <RefreshButton onRefresh={refresh} loading={refreshing} />
         </div>
+        <PageDescription className="mt-1" />
 
         <div className="dashboard-panel flex items-center justify-between gap-4 rounded-2xl px-4 py-3 xl:max-w-md">
           <div className="min-w-0">

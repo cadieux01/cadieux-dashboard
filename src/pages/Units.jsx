@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext'
 import AgentAllotmentArea from '../components/AgentAllotmentArea'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Stock (exec) — the agent's allotment inbox: stock the admin has allotted to
@@ -13,14 +14,7 @@ export default function Units() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Stock</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Stock allotted to you by the admin — accept or reject incoming allotments.
-          </p>
-        </div>
-      </div>
+      <PageHeader />
 
       {profile && !isDemo ? (
         <AgentAllotmentArea agentId={profile.id} allotmentOnly />

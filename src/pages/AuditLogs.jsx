@@ -15,6 +15,7 @@ import DEMO_DATA from '../lib/demoData'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
+import PageHeader from '../components/PageHeader'
 
 // Read-only audit trail. Audit logs are IMMUTABLE: this page can only
 // read and export them — never edit or delete. Mutations to the
@@ -288,15 +289,9 @@ export default function AuditLogs() {
 
   return (
     <div className="dashboard-page font-mono">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title font-sans">Audit Logs</h1>
-          <p className="dashboard-subtitle hidden truncate font-sans sm:block">
-            Every recorded action across the system, oldest hidden beneath the newest.
-          </p>
-        </div>
+      <PageHeader>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
-      </div>
+      </PageHeader>
 
       {/* Immutability notice */}
       <div className="mb-6 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">

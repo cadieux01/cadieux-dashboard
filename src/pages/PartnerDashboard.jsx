@@ -16,6 +16,7 @@ import { recordPartnerSale } from '../lib/partnerInventory'
 import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
 import PartnerUnsold from '../components/PartnerUnsold'
 import PartnerPayments from '../components/PartnerPayments'
+import { PageDescription } from '../components/PageHeader'
 import {
   SHELF_LIFE,
   shelfDay,
@@ -826,6 +827,7 @@ export default function PartnerDashboard() {
             <div>
               <span className="dashboard-kicker">Partner</span>
               <h1 className="dashboard-title mt-2">Sales</h1>
+              <PageDescription className="mt-1" />
             </div>
             <RefreshButton onRefresh={refresh} loading={refreshing} />
           </div>

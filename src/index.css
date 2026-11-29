@@ -139,8 +139,9 @@
   --app-border: #E8E0D4;
   --app-border-strong: #D1C9BC;
   --app-text: #1A2B1F;
-  --app-text-muted: #5C6D62;
-  --app-text-soft: #8A9890;
+  --app-text-muted: #5C6D62;  /*  5.50:1 on white — lightest that passes AA */
+  --app-text-strong: #3C4A40; /*  9.35:1 — secondary copy that must be read   */
+  --app-text-soft: #8A9890;   /*  3.01:1 — FAILS AA. Decoration only.         */
   --app-accent: #024628;
   --app-accent-hover: #035c36;
   --app-accent-text: #FBF3D4;
@@ -245,27 +246,28 @@ button {
 
 .dashboard-title {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--app-text);
 }
 
 @media (min-width: 768px) {
   .dashboard-title {
-    font-size: 20px;
+    font-size: 26px;
   }
 }
 
 .dashboard-subtitle {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--app-text-muted);
+  max-width: 68ch; /* two comfortable lines, then it wraps rather than clips */
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--app-text-strong);
 }
 
 .dashboard-section-title {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--app-text);
@@ -303,7 +305,7 @@ button {
   border-radius: 999px;
   background: var(--app-surface-soft);
   color: var(--app-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -311,9 +313,9 @@ button {
 
 .dashboard-copy {
   max-width: 46rem;
-  color: var(--app-text-muted);
-  font-size: 0.92rem;
-  line-height: 1.65;
+  color: var(--app-text-strong);
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 /* ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import AdminPartnerRequests from './AdminPartnerRequests'
 import ChangeRequests from './ChangeRequests'
 import CustomerRequests from './CustomerRequests'
+import { PageDescription } from '../components/PageHeader'
 
 // ============================================================================
 // Requests — one place for the request queues that used to be separate nav
@@ -61,10 +62,7 @@ export default function Requests() {
       <div className="relative z-10 mb-4">
         <span className="dashboard-kicker">Operations</span>
         <h1 className="dashboard-title mt-2">Requests</h1>
-        <p className="dashboard-subtitle hidden truncate sm:block">
-          Partner stock supply, profile change approvals, and end-customer
-          order changes in one place.
-        </p>
+        <PageDescription />
       </div>
 
       <div className="mb-5 flex flex-wrap gap-2">

@@ -6,6 +6,7 @@ import { formatDateDDMMYY, formatDateTimeDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Reconcile (admin) — PHASE 1 drift visibility. READ-ONLY.
@@ -216,15 +217,9 @@ export default function Reconcile() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Reconcile</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Read-only drift view — where the agent ledger and partner-side credits disagree.
-          </p>
-        </div>
+      <PageHeader>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">

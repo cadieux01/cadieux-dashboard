@@ -7,6 +7,7 @@ import EarningsCalculator from '../components/EarningsCalculator'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
+import PageHeader from '../components/PageHeader'
 
 // ============================================================================
 // Payments (admin / sales) — partner credit overview + verification queue.
@@ -101,15 +102,9 @@ export default function Payments() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-page-header">
-        <div className="min-w-0">
-          <h1 className="dashboard-title">Payments</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">
-            Partner credit &amp; payment verification — what each partner owes the company, and proof to confirm.
-          </p>
-        </div>
+      <PageHeader>
         <RefreshButton onRefresh={refresh} loading={refreshing} />
-      </div>
+      </PageHeader>
 
       {error && (
         <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">

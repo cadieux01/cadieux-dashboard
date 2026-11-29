@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import RefreshButton from '../RefreshButton'
+import { matchPageMeta } from '../../lib/pageMeta'
 
 // ============================================================================
 // Shared building blocks for the overview drill-down pages.
@@ -8,8 +9,17 @@ import RefreshButton from '../RefreshButton'
 // declaration rather than a wall of markup.
 // ============================================================================
 
-// PageHeader — title, optional back link, refresh button, action slot.
-export function PageHeader({ backTo, backLabel, title, subtitle, onRefresh, refreshing, actions }) {
+// PageHeader — title, route description, optional back link, refresh, actions.
+//
+// `subtitle` is a DATA line on these pages ("12 assignment records", a phone
+// number and join date). That is useful but it does not tell a newcomer what
+// the page is FOR, which is why these screens read as unlabelled tables. The
+// description — what the page is for — now comes from lib/pageMeta.js keyed by
+// route, and sits between the title and that data line. Pass `description`
+// explicitly to override it.
+export function PageHeader({ backTo, backLabel, title, description, subtitle, onRefresh, refreshing, actions }) {
+  const { pathname } = useLocation()
+  const copy = description ?? matchPageMeta(pathname)?.description
   return (
     <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
@@ -23,6 +33,7 @@ export function PageHeader({ backTo, backLabel, title, subtitle, onRefresh, refr
           </Link>
         )}
         <h1 className="dashboard-title">{title}</h1>
+        {copy ? <p className="dashboard-subtitle">{copy}</p> : null}
         {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
       </div>
       <div className="flex items-center gap-2">

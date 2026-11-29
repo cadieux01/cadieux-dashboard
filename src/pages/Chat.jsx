@@ -21,6 +21,7 @@ import {
 import RefreshButton from '../components/RefreshButton'
 import AlertBanner from '../components/AlertBanner'
 import useRefreshable from '../lib/useRefreshable'
+import { PageDescription } from '../components/PageHeader'
 
 // Chat — super-admin queue for WhatsApp conversations.
 // This is the ONLY place we can read + reply to customers, because 919989153747
@@ -352,9 +353,7 @@ export default function Chat() {
             <MessageCircle size={20} style={{ color: CX.brandGreen }} />
             WhatsApp chat
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
-            Read and reply to customers here. Conversations waiting for you appear first.
-          </p>
+          <PageDescription />
         </div>
         <RefreshButton onRefresh={refreshList} loading={refreshing} />
       </div>
