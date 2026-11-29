@@ -366,7 +366,7 @@ export default function AgentProfilePage() {
     return (
       <FadeIn className="dashboard-page">
         <PageHeader backTo="/admin/team?view=agents" backLabel="Team" title="Agent profile" />
-        <div className="dashboard-subpanel rounded-[24px] px-5 py-8 text-center text-sm text-rose-300">{liveError}</div>
+        <div className="dashboard-subpanel rounded-[24px] px-5 py-8 text-center text-sm text-rose-200">{liveError}</div>
       </FadeIn>
     )
   }

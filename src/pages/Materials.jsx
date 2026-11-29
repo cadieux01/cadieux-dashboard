@@ -71,9 +71,9 @@ const TABS = [
 //               as a third severity. It is not green, not a tick, and it never
 //               says "ok".
 const REORDER_CLASS = {
-  below: 'border border-rose-500/60 bg-rose-500/15 text-rose-300',
+  below: 'border border-rose-500/60 bg-rose-500/15 text-rose-200',
   ok: 'border border-slate-700 text-slate-300',
-  undecided: 'border border-dashed border-amber-400/80 text-amber-300',
+  undecided: 'border border-dashed border-amber-400/80 text-amber-200',
 }
 
 const EMPTY_FORM = {
@@ -106,7 +106,7 @@ function ReorderBadge({ state }) {
 
 function StatusPill({ active }) {
   return active ? (
-    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
       Active
     </span>
   ) : (
@@ -435,7 +435,7 @@ export default function Materials() {
       </div>
 
       {error && (
-        <div className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
+        <div className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
           {error}
         </div>
       )}
@@ -482,7 +482,7 @@ export default function Materials() {
                     (h) => (
                       <th
                         key={h}
-                        className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                        className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
                       >
                         {h}
                       </th>
@@ -501,7 +501,7 @@ export default function Materials() {
                       <td className="px-3 py-2.5">
                         <span className="text-slate-100">{m.name}</span>
                         {m.category && (
-                          <div className="mt-0.5 text-[11px] text-slate-500">{m.category}</div>
+                          <div className="mt-0.5 text-[11px] text-slate-400">{m.category}</div>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-slate-300">{m.unit}</td>
@@ -509,14 +509,14 @@ export default function Materials() {
                         <span className="font-semibold text-slate-100">
                           {formatQty(m.current_qty)}
                         </span>{' '}
-                        <span className="text-[11px] text-slate-500">{m.unit}</span>
+                        <span className="text-[11px] text-slate-400">{m.unit}</span>
                         <span className="ml-2.5">
                           <ReorderBadge state={state} />
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-slate-300">
                         {state === 'undecided' ? (
-                          <span className="text-xs text-amber-300">Not set</span>
+                          <span className="text-xs text-amber-200">Not set</span>
                         ) : (
                           formatQty(m.reorder_level)
                         )}
@@ -533,7 +533,7 @@ export default function Materials() {
                       <td className="whitespace-nowrap px-3 py-2.5 text-right">
                         <button
                           onClick={() => openMovement(m)}
-                          className="text-xs font-semibold text-amber-300 hover:text-amber-200"
+                          className="text-xs font-semibold text-amber-200 hover:text-amber-200"
                         >
                           Record movement
                         </button>
@@ -570,7 +570,7 @@ export default function Materials() {
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-100">{m.name}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 text-[11px] text-slate-400">
                         {m.code}
                         {m.category ? ` · ${m.category}` : ''}
                       </p>
@@ -582,7 +582,7 @@ export default function Materials() {
                     <span className="text-base font-bold text-slate-100">
                       {formatQty(m.current_qty)}
                     </span>
-                    <span className="text-xs text-slate-500">{m.unit} on hand</span>
+                    <span className="text-xs text-slate-400">{m.unit} on hand</span>
                     <ReorderBadge state={state} />
                   </div>
 
@@ -590,7 +590,7 @@ export default function Materials() {
                     <span>
                       Reorder level:{' '}
                       {state === 'undecided' ? (
-                        <span className="text-amber-300">not set</span>
+                        <span className="text-amber-200">not set</span>
                       ) : (
                         <span className="text-slate-200">{formatQty(m.reorder_level)}</span>
                       )}
@@ -611,7 +611,7 @@ export default function Materials() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => openMovement(m)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/60 px-2.5 py-1.5 text-xs font-semibold text-amber-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/60 px-2.5 py-1.5 text-xs font-semibold text-amber-200"
                     >
                       <ArrowDownUp className="h-3.5 w-3.5" />
                       Record movement
@@ -649,7 +649,7 @@ export default function Materials() {
           onChange={(v) => setForm({ ...form, code: v })}
           placeholder="FLR-01"
         />
-        <p className="-mt-2 mb-3 text-[11px] text-slate-500">
+        <p className="-mt-2 mb-3 text-[11px] text-slate-400">
           Stored exactly as you type it — codes are read off supplier paperwork.
         </p>
 
@@ -669,7 +669,7 @@ export default function Materials() {
           onChange={(v) => setForm({ ...form, unit: v })}
         />
         {unitLocked && (
-          <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-amber-300">
+          <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-amber-200">
             {UNIT_LOCKED_REASON}
           </p>
         )}
@@ -687,7 +687,7 @@ export default function Materials() {
           placeholder="Leave blank if undecided"
           onChange={(v) => setForm({ ...form, reorder_level: v })}
         />
-        <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-500">
+        <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-400">
           Blank means no level set. The list shows that as its own badge, not as OK.
         </p>
 
@@ -714,13 +714,13 @@ export default function Materials() {
         />
 
         {formError && (
-          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-200">
             {formError}
           </div>
         )}
 
         {editing?.is_active && (
-          <p className="mb-3 text-[11px] leading-relaxed text-slate-500">{DEACTIVATE_NOTE}</p>
+          <p className="mb-3 text-[11px] leading-relaxed text-slate-400">{DEACTIVATE_NOTE}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-1">
@@ -777,7 +777,7 @@ export default function Materials() {
               placeholder={movement.direction === 'adjust' ? 'e.g. -2.5' : 'e.g. 25'}
               onChange={(v) => setMovement({ ...movement, qty: v })}
             />
-            <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-400">
               {movement.direction === 'adjust'
                 ? 'A signed, non-zero delta: negative removes, positive adds.'
                 : 'A positive amount. Use Adjust for a signed correction.'}
@@ -789,7 +789,7 @@ export default function Materials() {
               value={movement.entered_at}
               onChange={(v) => setMovement({ ...movement, entered_at: v })}
             />
-            <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="-mt-2 mb-3 text-[11px] leading-relaxed text-slate-400">
               Defaults to now and may be backdated if you are catching up on an
               earlier day. The time the entry was saved is recorded separately and is
               never backdated.
@@ -803,14 +803,14 @@ export default function Materials() {
             />
 
             {movementError && (
-              <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+              <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-200">
                 {movementError}
               </div>
             )}
 
             {movements.length > 0 && (
               <div className="mb-3 rounded-lg border border-slate-800 bg-slate-950/40 p-2.5">
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   Last {movements.length} movement{movements.length === 1 ? '' : 's'}
                 </p>
                 <ul className="space-y-1 text-[11px] text-slate-400">

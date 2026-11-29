@@ -3005,7 +3005,7 @@ export default function Leads() {
           )}
 
           {saleEntryFormData.trainer_id && saleEntryPartnerAvailable === 0 && (
-            <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
               Partner has 0 × {saleEntryFormData.variant === 'plain' ? 'Plain' : 'Multi-Grain'} in hand — nothing to sell.
             </div>
           )}
@@ -3294,7 +3294,7 @@ export default function Leads() {
           />
 
           {retractFormData.target === 'partner' && retractFormData.destination === 'agent' && retractFormData.trainer_id && partnerAvailable === 0 && (
-            <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="mb-3 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
               Partner has 0 × {retractFormData.variant === 'plain' ? 'Plain' : 'Multi-Grain'} in hand — nothing to retract.
             </div>
           )}

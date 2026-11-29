@@ -1165,7 +1165,7 @@ export default function PartnerDashboard() {
                         )}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-rose-700 bg-rose-500/10 px-2.5 py-0.5 text-xs font-medium text-rose-300">
+                    <span className="shrink-0 rounded-full border border-rose-700 bg-rose-500/10 px-2.5 py-0.5 text-xs font-medium text-rose-200">
                       Retracted
                     </span>
                   </div>
@@ -1287,7 +1287,7 @@ export default function PartnerDashboard() {
 
           <div className="mb-4">
             <label className="block text-sm font-semibold text-slate-300 mb-2">
-              Product Variant <span className="text-rose-300">*</span>
+              Product Variant <span className="text-rose-200">*</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
               {[

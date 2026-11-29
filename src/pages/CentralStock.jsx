@@ -244,7 +244,7 @@ function renderBatchSection({
                             <button
                               type="button"
                               onClick={() => onArchiveClick(b)}
-                              className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                              className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
                               title="Archive (only for stock created by mistake)"
                             >
                               Archive
@@ -502,7 +502,7 @@ export default function CentralStock({ embedded = false }) {
     at_hand:    { label: 'Available Stock at Hand', dotCls: 'bg-emerald-400', countCls: 'text-emerald-300', caption: 'Central, non-expired · ready to assign', emptyText: 'No stock at hand.' },
     dispatched: { label: 'Dispatched',              dotCls: 'bg-amber-400',   countCls: 'text-amber-200',   caption: 'With agents / partners · non-expired, unsold', emptyText: 'Nothing dispatched right now.' },
     sold_out:   { label: 'Sold Out',                dotCls: 'bg-slate-400',   countCls: 'text-slate-200',   caption: 'Sold through to end customers · all-time',       emptyText: 'No units sold yet.' },
-    expired:    { label: 'Expired',                 dotCls: 'bg-rose-400',    countCls: 'text-rose-300',    caption: 'Past expiry · still-unsold units (central + held)', emptyText: 'No expired units.' },
+    expired:    { label: 'Expired',                 dotCls: 'bg-rose-400',    countCls: 'text-rose-200',    caption: 'Past expiry · still-unsold units (central + held)', emptyText: 'No expired units.' },
   }
 
   // --- handlers ---

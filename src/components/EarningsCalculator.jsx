@@ -132,7 +132,7 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
         </button>
       </div>
 
-      {err && <p className="mt-2 text-xs text-rose-300">{err}</p>}
+      {err && <p className="mt-2 text-xs text-rose-200">{err}</p>}
 
       {result && (
         <div className="mt-4 space-y-4">

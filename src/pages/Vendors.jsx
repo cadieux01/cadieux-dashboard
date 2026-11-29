@@ -47,7 +47,7 @@ const EMPTY_FORM = {
 
 function StatusPill({ active }) {
   return active ? (
-    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
+    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
       Active
     </span>
   ) : (
@@ -235,7 +235,7 @@ export default function Vendors() {
       </div>
 
       {error && (
-        <div className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
+        <div className="mb-5 rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
           {error}
         </div>
       )}
@@ -276,7 +276,7 @@ export default function Vendors() {
                   {['Name', 'Contact', 'Phone', 'WhatsApp', 'Status', ''].map((h) => (
                     <th
                       key={h}
-                      className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+                      className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
                     >
                       {h}
                     </th>
@@ -289,7 +289,7 @@ export default function Vendors() {
                     <td className="px-3 py-2.5">
                       <span className="font-semibold text-slate-100">{v.name}</span>
                       {v.address && (
-                        <div className="mt-0.5 text-[11px] text-slate-500">{v.address}</div>
+                        <div className="mt-0.5 text-[11px] text-slate-400">{v.address}</div>
                       )}
                     </td>
                     <td className="px-3 py-2.5 text-slate-300">{v.contact_person ?? '—'}</td>
@@ -330,7 +330,7 @@ export default function Vendors() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-100">{v.name}</p>
                     {v.contact_person && (
-                      <p className="mt-0.5 text-[11px] text-slate-500">{v.contact_person}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">{v.contact_person}</p>
                     )}
                   </div>
                   <StatusPill active={v.is_active} />
@@ -343,7 +343,7 @@ export default function Vendors() {
                   <p>
                     WhatsApp: <span className="text-slate-200">{v.whatsapp ?? '—'}</span>
                   </p>
-                  {v.address && <p className="text-slate-500">{v.address}</p>}
+                  {v.address && <p className="text-slate-400">{v.address}</p>}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -406,13 +406,13 @@ export default function Vendors() {
         />
 
         {formError && (
-          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-200">
             {formError}
           </div>
         )}
 
         {editing?.is_active && (
-          <p className="mb-3 text-[11px] leading-relaxed text-slate-500">{DEACTIVATE_NOTE}</p>
+          <p className="mb-3 text-[11px] leading-relaxed text-slate-400">{DEACTIVATE_NOTE}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-1">

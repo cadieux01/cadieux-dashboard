@@ -283,7 +283,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
         </div>
       ) : error ? (
-        <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-rose-300">{error}</div>
+        <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-rose-200">{error}</div>
       ) : tab === 'tracking' ? (
         tracking.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-8 text-center text-sm text-slate-400">
@@ -338,7 +338,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
                     </p>
                     <p className="mt-0.5 text-xs text-slate-400">{timeAgo(r.created_at)}</p>
                     {!isAdmin && selfAvail !== null && (
-                      <p className={`mt-1 text-[11px] font-semibold ${short ? 'text-rose-300' : 'text-slate-400'}`}>
+                      <p className={`mt-1 text-[11px] font-semibold ${short ? 'text-rose-200' : 'text-slate-400'}`}>
                         You have {selfAvail} × {variantLabel(r.variant)} available
                         {short ? ' — not enough' : ''}
                       </p>
@@ -361,7 +361,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
                       type="button"
                       onClick={() => doReject(r)}
                       disabled={busyId === r.id || isDemo}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-50"
                     >
                       <X size={15} />
                       {busyId === r.id ? 'Rejecting…' : 'Reject'}
@@ -462,7 +462,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
             {pickedSalesperson && pickerAvailable !== null && (() => {
               const short = pickerAvailable < pickerReq.units_requested
               return (
-                <p className={`mb-4 text-xs font-semibold ${short ? 'text-rose-300' : 'text-slate-400'}`}>
+                <p className={`mb-4 text-xs font-semibold ${short ? 'text-rose-200' : 'text-slate-400'}`}>
                   Available with this salesperson: {pickerAvailable} × {variantLabel(pickerReq.variant)}
                   {short ? ` — not enough for ${pickerReq.units_requested}` : ''}
                 </p>

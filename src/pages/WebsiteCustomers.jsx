@@ -132,7 +132,7 @@ export default function WebsiteCustomers() {
         sortable: true,
         render: (_v, row) => (
           <div className="flex items-center">
-            <span className="font-medium text-slate-700">{row.name || '—'}</span>
+            <span className="font-medium text-[#1D1D1F]">{row.name || '—'}</span>
             <RepeatBadge orders={row.orders} />
           </div>
         ),
@@ -190,7 +190,7 @@ export default function WebsiteCustomers() {
         label: 'Revenue',
         sortable: true,
         render: (_v, row) => (
-          <span className="font-semibold text-slate-700">{formatPaise(row.revenuePaise)}</span>
+          <span className="font-semibold text-[#1D1D1F]">{formatPaise(row.revenuePaise)}</span>
         ),
       },
       {
@@ -220,9 +220,9 @@ export default function WebsiteCustomers() {
     return (
       <div className="dashboard-page">
         <div className="mx-auto mt-10 max-w-md rounded-xl border border-amber-500/30 bg-white p-8 text-center">
-          <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-500" />
-          <h2 className="mb-2 text-lg font-semibold text-slate-800">Admin only</h2>
-          <p className="text-sm text-slate-500">
+          <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-200" />
+          <h2 className="mb-2 text-lg font-semibold text-[#024628]">Admin only</h2>
+          <p className="text-sm text-slate-400">
             The website customer list is restricted to admins. You can still look a
             customer up by phone number while registering an order.
           </p>
@@ -240,8 +240,8 @@ export default function WebsiteCustomers() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-indigo-500" />
-          <h1 className="text-lg font-semibold text-slate-800">Website customers</h1>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+          <h1 className="text-lg font-semibold text-[#024628]">Website customers</h1>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-400">
             {total.toLocaleString('en-IN')} {repeatOnly ? 'repeat (2+ orders)' : 'total'}
           </span>
         </div>
@@ -253,7 +253,7 @@ export default function WebsiteCustomers() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search name or phone"
-              className="h-8 w-56 rounded-lg border border-[#E8E0D4] bg-white pl-8 pr-2 text-xs text-slate-700 outline-none focus:border-indigo-400"
+              className="h-8 w-56 rounded-lg border border-[#E8E0D4] bg-white pl-8 pr-2 text-xs text-[#1D1D1F] outline-none focus:border-indigo-400"
             />
           </label>
 
@@ -267,7 +267,7 @@ export default function WebsiteCustomers() {
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
               repeatOnly
                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700'
-                : 'border-[#E8E0D4] bg-white text-slate-500 hover:text-slate-700'
+                : 'border-[#E8E0D4] bg-white text-slate-400 hover:text-[#024628]'
             }`}
           >
             <Repeat className="h-3.5 w-3.5" />
@@ -314,7 +314,7 @@ export default function WebsiteCustomers() {
             rowClassName={(row) => (row.orders >= 2 ? 'bg-emerald-500/[0.04]' : '')}
           />
 
-          <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <footer className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>
               {total === 0 ? 'No customers match' : `Showing ${from}–${to} of ${total.toLocaleString('en-IN')}`}
             </span>

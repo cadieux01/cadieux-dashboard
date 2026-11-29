@@ -109,7 +109,7 @@ export default function PaymentVerifications() {
       </div>
 
       {error && (
-        <div className="mb-3 rounded-lg border border-rose-700 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+        <div className="mb-3 rounded-lg border border-rose-700 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
           {error}
         </div>
       )}
@@ -149,7 +149,7 @@ export default function PaymentVerifications() {
                     type="button"
                     onClick={() => { setRejecting(rejecting === c.sale_id ? null : c.sale_id); setReason('') }}
                     disabled={busyId === c.sale_id}
-                    className="rounded-lg border border-rose-700 px-3 py-1.5 text-xs font-medium text-rose-300 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg border border-rose-700 px-3 py-1.5 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Reject
                   </button>

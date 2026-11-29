@@ -301,7 +301,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
             </div>
 
             {lockMs > 0 && (
-              <p className="mb-3 rounded-lg border border-rose-700/40 bg-rose-500/10 px-3 py-2 text-center text-sm font-semibold text-rose-300">
+              <p className="mb-3 rounded-lg border border-rose-700/40 bg-rose-500/10 px-3 py-2 text-center text-sm font-semibold text-rose-200">
                 Locked. Try again in {lockMm}:{lockSs}
               </p>
             )}

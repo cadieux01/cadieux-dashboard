@@ -180,7 +180,7 @@ export default function RegisterOrder() {
     <div className="dashboard-page space-y-4">
       <header className="flex items-center gap-2">
         <ShoppingCart className="h-5 w-5 text-indigo-500" />
-        <h1 className="text-lg font-semibold text-slate-800">Register an order</h1>
+        <h1 className="text-lg font-semibold text-[#024628]">Register an order</h1>
       </header>
 
       {done && (
@@ -213,16 +213,16 @@ export default function RegisterOrder() {
 
       {/* ---------------------------------------------------------- buyer */}
       <section className="space-y-3 rounded-xl border border-[#E8E0D4] bg-white p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
           Buyer
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-500">Partner</span>
+            <span className="mb-1 block text-[11px] font-medium text-slate-400">Partner</span>
             <select
               value={partnerId}
               onChange={(e) => setPartnerId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-slate-700"
+              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-[#1D1D1F]"
             >
               <option value="">Select a partner…</option>
               {partners.map((p) => (
@@ -234,7 +234,7 @@ export default function RegisterOrder() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-500">
+            <span className="mb-1 block text-[11px] font-medium text-slate-400">
               Phone {mayLookup && <span className="text-slate-400">— look up to attach</span>}
             </span>
             <div className="flex gap-2">
@@ -243,14 +243,14 @@ export default function RegisterOrder() {
                 onChange={(e) => setBuyerPhone(e.target.value)}
                 inputMode="numeric"
                 placeholder="10 digits"
-                className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-slate-700"
+                className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-[#1D1D1F]"
               />
               {mayLookup && (
                 <button
                   type="button"
                   onClick={runLookup}
                   disabled={lookingUp}
-                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#E8E0D4] bg-white px-3 text-xs font-semibold text-slate-600 disabled:opacity-50"
+                  className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#E8E0D4] bg-white px-3 text-xs font-semibold text-slate-400 disabled:opacity-50"
                 >
                   {lookingUp ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -264,25 +264,25 @@ export default function RegisterOrder() {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-500">Name</span>
+            <span className="mb-1 block text-[11px] font-medium text-slate-400">Name</span>
             <input
               value={buyerName}
               onChange={(e) => setBuyerName(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-slate-700"
+              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-[#1D1D1F]"
             />
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-[11px] font-medium text-slate-500">Notes</span>
+            <span className="mb-1 block text-[11px] font-medium text-slate-400">Notes</span>
             <input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-slate-700"
+              className="h-9 w-full rounded-lg border border-[#E8E0D4] bg-white px-2 text-xs text-[#1D1D1F]"
             />
           </label>
         </div>
 
-        {lookupMsg && <p className="text-[11px] text-slate-500">{lookupMsg}</p>}
+        {lookupMsg && <p className="text-[11px] text-slate-400">{lookupMsg}</p>}
         {matches && matches.length > 0 && (
           <ul className="space-y-1">
             {matches.map((m) => (
@@ -302,7 +302,7 @@ export default function RegisterOrder() {
 
       {/* -------------------------------------------------------- products */}
       <section className="rounded-xl border border-[#E8E0D4] bg-white p-4">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
           Products — MRP from the live catalogue
         </h2>
         <div className="space-y-2">
@@ -312,7 +312,7 @@ export default function RegisterOrder() {
               className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E8E0D4] px-3 py-2"
             >
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-slate-700">
+                <p className="truncate text-xs font-medium text-[#1D1D1F]">
                   {l.name}
                   {!STOCK_TRACKED.has(l.slug) && (
                     <span
@@ -334,9 +334,9 @@ export default function RegisterOrder() {
                   step="1"
                   value={l.qty}
                   onChange={(e) => setQty(l.slug, e.target.value)}
-                  className="h-8 w-16 rounded-lg border border-[#E8E0D4] bg-white px-2 text-center text-xs text-slate-700"
+                  className="h-8 w-16 rounded-lg border border-[#E8E0D4] bg-white px-2 text-center text-xs text-[#1D1D1F]"
                 />
-                <span className="w-20 text-right text-xs font-semibold text-slate-600">
+                <span className="w-20 text-right text-xs font-semibold text-slate-400">
                   {l.qty > 0 ? formatPaise(l.qty * l.unitPricePaise) : '—'}
                 </span>
               </div>
@@ -345,7 +345,7 @@ export default function RegisterOrder() {
         </div>
 
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E0D4] pt-3">
-          <span className="text-sm font-semibold text-slate-700">
+          <span className="text-sm font-semibold text-[#1D1D1F]">
             Total {formatPaise(totalPaise)}
             <span className="ml-2 text-[11px] font-normal text-slate-400">
               {activeLines.length} line{activeLines.length === 1 ? '' : 's'}

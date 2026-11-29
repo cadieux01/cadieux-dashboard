@@ -173,7 +173,7 @@ export default function Profile() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="mb-6 rounded-xl border border-rose-700 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
           {error}
         </div>
       )}
@@ -542,7 +542,7 @@ function DashboardPinSection({ onToast }) {
               <button
                 type="button"
                 onClick={() => { reset(); setMode('removing') }}
-                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/20"
+                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-sm font-semibold text-rose-200 hover:bg-rose-500/20"
               >
                 Remove PIN
               </button>

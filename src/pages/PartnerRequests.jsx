@@ -14,7 +14,7 @@ const STATUS_PILL = {
   pending:   { label: 'Pending',   cls: 'bg-amber-400/15 text-amber-700 border border-amber-400/30' },
   accepted:  { label: 'Accepted',  cls: 'bg-indigo-100 text-indigo-200 border border-indigo-300/30' },
   delivered: { label: 'Delivered', cls: 'bg-emerald-400/15 text-emerald-200 border border-emerald-400/30' },
-  rejected:  { label: 'Rejected',  cls: 'bg-rose-400/15 text-rose-300 border border-rose-400/30' },
+  rejected:  { label: 'Rejected',  cls: 'bg-rose-400/15 text-rose-200 border border-rose-400/30' },
 }
 
 export default function PartnerRequests() {
@@ -142,7 +142,7 @@ export default function PartnerRequests() {
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
         </div>
       ) : error ? (
-        <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-rose-300">{error}</div>
+        <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-rose-200">{error}</div>
       ) : requests.length === 0 ? (
         <div className="dashboard-subpanel rounded-[20px] px-5 py-8 text-center text-sm text-slate-400">
           No requests yet. Tap “New Request” to ask for stock.

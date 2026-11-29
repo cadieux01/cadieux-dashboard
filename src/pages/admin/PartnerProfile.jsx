@@ -351,7 +351,7 @@ function PartnerMarginCard({ partnerId, profile, canEdit, onSaved }) {
         </div>
       )}
 
-      {err && <p className="mt-2 text-xs text-rose-300">{err}</p>}
+      {err && <p className="mt-2 text-xs text-rose-200">{err}</p>}
 
       <div className="mt-4">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Earnings calculator</h3>
@@ -444,7 +444,7 @@ export default function PartnerProfile() {
     return (
       <FadeIn className="dashboard-page">
         <PageHeader backTo="/admin/team" backLabel="Team" title="Partner profile" />
-        <div className="dashboard-subpanel rounded-[24px] px-5 py-8 text-center text-sm text-rose-300">{liveError}</div>
+        <div className="dashboard-subpanel rounded-[24px] px-5 py-8 text-center text-sm text-rose-200">{liveError}</div>
       </FadeIn>
     )
   }
@@ -912,7 +912,7 @@ function RemarksSection({ partnerId, remarks, canAdd, isDemo, authorName, onAdde
             placeholder="Add a remark about this partner…"
             className="dashboard-textarea w-full"
           />
-          {err && <p className="mt-1 text-xs text-rose-300">{err}</p>}
+          {err && <p className="mt-1 text-xs text-rose-200">{err}</p>}
           <div className="mt-2 flex justify-end">
             <button
               onClick={submit}

@@ -437,7 +437,7 @@ export default function AuditLogs() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 font-sans">
+        <div className="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 font-sans">
           {error}
         </div>
       )}
@@ -613,7 +613,7 @@ function renderDescription(value) {
 
 function JsonBlock({ label, value, tone }) {
   const border = tone === 'rose' ? 'border-rose-500/30' : 'border-emerald-500/30'
-  const text = tone === 'rose' ? 'text-rose-300' : 'text-emerald-300'
+  const text = tone === 'rose' ? 'text-rose-200' : 'text-emerald-300'
   let pretty
   try {
     pretty =

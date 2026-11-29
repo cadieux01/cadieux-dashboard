@@ -76,7 +76,7 @@ const SECTIONS = [
     dotCls: 'bg-rose-400',
     borderCls: 'border-rose-500/25',
     bgCls: 'bg-rose-500/5',
-    numberCls: 'text-rose-300',
+    numberCls: 'text-rose-200',
   },
 ]
 

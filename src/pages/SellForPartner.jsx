@@ -596,7 +596,7 @@ export default function SellForPartner() {
               required
             />
             {form.buyer_contact.length > 0 && !buyerContactOk && (
-              <p className="mt-1 text-[11px] text-rose-300">
+              <p className="mt-1 text-[11px] text-rose-200">
                 Enter a 10-digit phone number.
               </p>
             )}
@@ -640,7 +640,7 @@ export default function SellForPartner() {
         </div>
 
         {errMsg && (
-          <div className="mt-4 rounded-lg border border-rose-800 bg-rose-950/30 px-3 py-2 text-sm text-rose-300">
+          <div className="mt-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
             {errMsg}
           </div>
         )}

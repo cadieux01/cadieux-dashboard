@@ -178,7 +178,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
       </div>
 
       {error && (
-        <div className="mb-3 rounded-lg border border-rose-700 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+        <div className="mb-3 rounded-lg border border-rose-700 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
           {error}
         </div>
       )}

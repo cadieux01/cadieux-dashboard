@@ -80,7 +80,7 @@ const STATUS_CONFIG = {
     kpiColor: 'rose',
     dot: 'bg-rose-400',
     text: 'text-rose-200',
-    badge: 'bg-rose-400/10 border border-rose-400/20 text-rose-300',
+    badge: 'bg-rose-400/10 border border-rose-400/20 text-rose-200',
     card: 'border-[#DC2626]/30 bg-[#DC2626]/8',
   },
 }
