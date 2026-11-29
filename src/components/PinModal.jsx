@@ -221,7 +221,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
             <h2 id="pin-modal-title" className="font-display text-lg font-semibold text-slate-100">
               {mode === 'forgot' ? 'Reset dashboard PIN' : 'Security Verification'}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-sm text-slate-400">
               {mode === 'forgot'
                 ? 'Answer the security question to set a new PIN.'
                 : actionLabel ? `Confirm: ${actionLabel}` : 'Enter your dashboard PIN to confirm.'}
@@ -310,7 +310,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
               <p className="mb-3 text-center text-sm font-semibold text-rose-400">{error}</p>
             )}
 
-            <p className="mb-2 text-center text-[11px] text-slate-400">
+            <p className="mb-2 text-center text-sm text-slate-400">
               {MAX_ATTEMPTS} wrong attempts = 5 min lockout
               {lockMs === 0 && attemptsLeft < MAX_ATTEMPTS ? ` · ${attemptsLeft} left` : ''}
             </p>
@@ -319,7 +319,7 @@ export default function PinModal({ isOpen, onConfirm, onCancel, actionLabel }) {
               <button
                 type="button"
                 onClick={() => { setMode('forgot'); setError(null) }}
-                className="text-xs font-semibold text-[#024628] underline-offset-2 hover:underline"
+                className="text-sm font-semibold text-[#024628] underline-offset-2 hover:underline"
               >
                 Forgot PIN?
               </button>

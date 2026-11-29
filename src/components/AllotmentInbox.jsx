@@ -123,11 +123,11 @@ export default function AllotmentInbox({ agentId }) {
       {/* Totals header */}
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-emerald-600/40 bg-emerald-500/10 px-4 py-4 text-center">
-          <p className="text-xs uppercase tracking-wide text-emerald-300">Total Assigned (accepted)</p>
+          <p className="text-sm uppercase tracking-wide text-emerald-300">Total Assigned (accepted)</p>
           <p className="mt-1 font-display text-3xl font-bold text-emerald-300">{totalAccepted}</p>
         </div>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-4 text-center">
-          <p className="text-xs uppercase tracking-wide text-amber-200">Pending Incoming</p>
+          <p className="text-sm uppercase tracking-wide text-amber-200">Pending Incoming</p>
           <p className="mt-1 font-display text-3xl font-bold text-amber-200">{totalPending}</p>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function AllotmentInbox({ agentId }) {
                     </span>
                   )}
                 </div>
-                <p className="mb-2 text-xs text-slate-400">
+                <p className="mb-2 text-sm text-slate-400">
                   {formatDateTimeDDMMYY(a.allotted_at)} · by {a.allotted_by_name}
                 </p>
                 <div className="flex gap-2">
@@ -198,14 +198,14 @@ export default function AllotmentInbox({ agentId }) {
                     <p className="text-sm font-medium text-slate-100">
                       {a.units} × {a.variant_label}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm text-slate-400">
                       {formatDateTimeDDMMYY(a.responded_at || a.allotted_at)} · by {a.allotted_by_name}
                     </p>
                   </div>
                   <div className="flex flex-shrink-0 flex-col items-end gap-0.5">
                     <span className={`text-sm font-semibold ${meta.cls}`}>{meta.label}</span>
                     {cd && (
-                      <span className={`text-xs font-medium ${freshnessCls(cd.ms)}`}>{cd.label}</span>
+                      <span className={`text-sm font-medium ${freshnessCls(cd.ms)}`}>{cd.label}</span>
                     )}
                   </div>
                 </div>

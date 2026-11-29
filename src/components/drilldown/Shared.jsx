@@ -26,7 +26,7 @@ export function PageHeader({ backTo, backLabel, title, description, subtitle, on
         {backTo && (
           <Link
             to={backTo}
-            className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 transition-colors hover:text-emerald-200"
+            className="mb-2 inline-flex items-center gap-1 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400 transition-colors hover:text-emerald-200"
           >
             <span aria-hidden>←</span>
             <span>{backLabel || 'Back'}</span>
@@ -53,11 +53,11 @@ export function StatTile({ label, value, color }) {
     rose: 'text-rose-200',
     slate: 'text-slate-200',
     green: 'text-emerald-200',
-    cream: 'text-[#8A6D1F]',
+    cream: 'text-[#6F5617]',
   }
   return (
     <div className="dashboard-subpanel rounded-[16px] px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">{label}</p>
+      <p className="text-sm uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p className={`mt-0.5 text-base font-semibold ${colors[color] || 'text-slate-100'}`}>{value}</p>
     </div>
   )
@@ -68,7 +68,7 @@ export function VariantPill({ variant, label }) {
   const isPlain = variant === 'plain'
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${isPlain ? 'border-[#8A6D1F]/30 bg-[#FBF3D4]/40 text-[#8A6D1F]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-600'}`}
+      className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold ${isPlain ? 'border-[#8A6D1F]/30 bg-[#FBF3D4]/40 text-[#6F5617]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-600'}`}
     >
       {label}
     </span>
@@ -96,7 +96,7 @@ export const REASON_FILL = {
 export function Pagination({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null
   return (
-    <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+    <div className="mt-3 flex items-center justify-between text-sm text-slate-400">
       <span>Page {page} of {totalPages}</span>
       <div className="flex gap-1">
         <button
@@ -241,7 +241,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
           ))}
         </svg>
       </div>
-      <div className="mt-2 flex justify-center gap-4 text-[11px] text-slate-400">
+      <div className="mt-2 flex justify-center gap-4 text-sm text-slate-400">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: '#024628' }} /> Multi-Grain
         </span>
@@ -258,14 +258,14 @@ export function MonthlyLineChart({ data, height = 180 }) {
 export function ReasonBars({ counts, reasons, total }) {
   return (
     <div className="dashboard-subpanel rounded-[20px] p-4">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Breakdown by reason</p>
+      <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">Breakdown by reason</p>
       <div className="space-y-2">
         {reasons.map((r) => {
           const units = counts[r.value] || 0
           const pct = total > 0 ? (units / total) * 100 : 0
           return (
             <div key={r.value} className="flex items-center gap-3">
-              <span className={`inline-flex w-32 items-center justify-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${REASON_PILL[r.value]}`}>
+              <span className={`inline-flex w-32 items-center justify-center rounded-full border px-2 py-0.5 text-sm font-semibold ${REASON_PILL[r.value]}`}>
                 {r.label}
               </span>
               <div className="relative h-3 flex-1 overflow-hidden rounded-full bg-[#F0EBE3]">
@@ -274,7 +274,7 @@ export function ReasonBars({ counts, reasons, total }) {
                   style={{ width: `${pct}%`, backgroundColor: REASON_FILL[r.value] }}
                 />
               </div>
-              <span className="w-16 text-right text-xs text-slate-300">{units} ({pct.toFixed(0)}%)</span>
+              <span className="w-16 text-right text-sm text-slate-300">{units} ({pct.toFixed(0)}%)</span>
             </div>
           )
         })}

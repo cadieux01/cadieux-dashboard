@@ -95,7 +95,7 @@ export default function NotificationBell() {
       >
         <Bell size={18} />
         {unread > 0 && (
-          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-sm font-bold text-white">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -148,12 +148,12 @@ export default function NotificationBell() {
                           <p className="text-sm font-bold text-[#024628]">
                             {n.title}
                           </p>
-                          <span className="flex-shrink-0 text-[11px] font-medium text-slate-400">
+                          <span className="flex-shrink-0 text-sm font-medium text-slate-400">
                             {relativeTime(n.created_at)}
                           </span>
                         </div>
                         {n.message && (
-                          <p className="mt-0.5 text-[13px] leading-snug text-slate-400">
+                          <p className="mt-0.5 text-sm leading-snug text-slate-400">
                             {n.message}
                           </p>
                         )}

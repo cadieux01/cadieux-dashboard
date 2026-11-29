@@ -183,7 +183,7 @@ export default function ProtectedRoute({ children, requiredRole = null, allowedR
           </p>
           <div className="text-left bg-slate-800/50 rounded-lg p-4 mb-6">
             <p className="text-sm text-slate-300 font-medium mb-2">Details for whoever looks into it</p>
-            <ul className="text-xs text-slate-400 space-y-1">
+            <ul className="text-sm text-slate-400 space-y-1">
               <li>
                 Table: <span className="font-mono text-amber-200">logistics.profiles</span>
               </li>
@@ -194,7 +194,7 @@ export default function ProtectedRoute({ children, requiredRole = null, allowedR
                 User id: <span className="font-mono text-amber-200">{user?.id || 'unknown'}</span>
               </li>
             </ul>
-            <p className="text-xs text-slate-400 mt-3">
+            <p className="text-sm text-slate-400 mt-3">
               The row is read by the signed-in user themselves, so it must exist with
               this id and be active.
             </p>

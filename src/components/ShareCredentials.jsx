@@ -99,34 +99,34 @@ export default function ShareCredentials({ name, phone, password, role, onClose 
           <div className="space-y-3 rounded-xl border border-slate-700 bg-slate-800/60 p-4">
             {name && (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs uppercase tracking-wider text-slate-400">Name</span>
+                <span className="text-sm uppercase tracking-wider text-slate-400">Name</span>
                 <span className="text-sm font-medium text-slate-100">{name}</span>
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs uppercase tracking-wider text-slate-400">Phone</span>
+              <span className="text-sm uppercase tracking-wider text-slate-400">Phone</span>
               <span className="text-sm font-medium text-slate-100">{phone || 'N/A'}</span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs uppercase tracking-wider text-slate-400">Password</span>
+              <span className="text-sm uppercase tracking-wider text-slate-400">Password</span>
               {hasPassword ? (
                 <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-sm font-medium text-amber-200">
                   {password}
                 </span>
               ) : (
-                <span className="text-right text-xs text-slate-400">
+                <span className="text-right text-sm text-slate-400">
                   Set at creation — contact admin to reset
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs uppercase tracking-wider text-slate-400">Role</span>
+              <span className="text-sm uppercase tracking-wider text-slate-400">Role</span>
               <span className="text-sm font-medium text-slate-100">{roleLabel(role)}</span>
             </div>
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-slate-700/70 bg-slate-800/40 px-4 py-2">
-            <span className="text-xs uppercase tracking-wider text-slate-400">Login at</span>
+            <span className="text-sm uppercase tracking-wider text-slate-400">Login at</span>
             <span className="text-sm font-medium text-indigo-300">{LOGIN_URL}</span>
           </div>
 
@@ -135,7 +135,7 @@ export default function ShareCredentials({ name, phone, password, role, onClose 
               <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
-              <p className="text-xs text-amber-200">
+              <p className="text-sm text-amber-200">
                 Save or share now — the password cannot be retrieved later.
               </p>
             </div>

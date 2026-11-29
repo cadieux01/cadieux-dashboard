@@ -445,7 +445,7 @@ button {
   background: #FFFFFF;
   color: var(--app-text);
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
@@ -486,7 +486,7 @@ button {
   border-radius: 8px;
   min-height: 36px;
   padding: 7px 14px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   transition: all 150ms ease;
@@ -501,7 +501,7 @@ button {
   border-radius: 8px;
   height: 32px;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -602,7 +602,7 @@ button {
 .dashboard-table thead th {
   height: 28px;
   padding: 4px 8px;
-  font-size: 10px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 700;
@@ -612,7 +612,7 @@ button {
 .dashboard-table tbody td {
   height: 36px;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .dashboard-table tbody tr {
@@ -641,7 +641,7 @@ button {
   gap: 0.4rem;
   padding: 0.22rem 0.65rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: capitalize;
@@ -703,13 +703,13 @@ button {
 
 .recharts-text {
   fill: #5C6D62;
-  font-size: 10px;
+  font-size: 12px;
   font-family: var(--font-body);
 }
 
 .recharts-default-legend {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

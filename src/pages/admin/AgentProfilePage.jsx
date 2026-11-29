@@ -414,7 +414,7 @@ export default function AgentProfilePage() {
 
       {/* TIME RANGE — affects every section below */}
       <div className="mb-4">
-        <label className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Time range</label>
+        <label className="mr-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Time range</label>
         <select value={range} onChange={(e) => setRange(e.target.value)} className="dashboard-select inline-block !w-auto">
           {DRILLDOWN_RANGES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -432,8 +432,8 @@ export default function AgentProfilePage() {
       {!isDemo && (
         <section className="mb-6">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Assignments</h2>
-            <span className="rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold text-amber-700">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Assignments</h2>
+            <span className="rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-sm font-semibold text-amber-700">
               {pendingUnits} units pending delivery
             </span>
           </div>
@@ -463,13 +463,13 @@ export default function AgentProfilePage() {
                         <td className="px-3 py-2 text-slate-400" title={a.confirmed_by_name ? `by ${a.confirmed_by_name}` : ''}>{a.confirmed_at ? formatDateDDMMYY(a.confirmed_at) : '—'}</td>
                         <td className="px-3 py-2 text-right">
                           {a.status === 'confirmed' ? (
-                            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-600">Delivered</span>
+                            <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-sm font-semibold text-emerald-600">Delivered</span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => confirmDelivery(a)}
                               disabled={busyAssignId === a.id}
-                              className="rounded-lg bg-[#024628] px-3 py-1.5 text-[11px] font-semibold text-[#fbf3d4] transition hover:bg-[#035c36] disabled:opacity-50"
+                              className="rounded-lg bg-[#024628] px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] transition hover:bg-[#035c36] disabled:opacity-50"
                             >
                               {busyAssignId === a.id ? 'Confirming…' : 'Confirm delivery'}
                             </button>
@@ -487,20 +487,20 @@ export default function AgentProfilePage() {
                     <div className="flex items-center justify-between">
                       <Link to={`/admin/partner/${a.partner_id}`} className="font-semibold text-slate-100">{a.partner_name}</Link>
                       {a.status === 'confirmed' ? (
-                        <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-600">Delivered</span>
+                        <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-1 text-sm font-semibold text-emerald-600">Delivered</span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => confirmDelivery(a)}
                           disabled={busyAssignId === a.id}
-                          className="rounded-lg bg-[#024628] px-3 py-1.5 text-[10px] font-semibold text-[#fbf3d4] disabled:opacity-50"
+                          className="rounded-lg bg-[#024628] px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] disabled:opacity-50"
                         >
                           {busyAssignId === a.id ? '…' : 'Confirm'}
                         </button>
                       )}
                     </div>
                     <p className="mt-1 text-sm text-slate-300">{a.units} × {variantLabel(a.variant)} · {a.source === 'request' ? 'Request' : 'Proactive'}</p>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-sm text-slate-400">
                       Req {a.requested_at ? formatDateDDMMYY(a.requested_at) : '—'} ·
                       Acc {a.accepted_at ? formatDateDDMMYY(a.accepted_at) : '—'} ·
                       Asg {a.assigned_at ? formatDateDDMMYY(a.assigned_at) : '—'} ·
@@ -520,12 +520,12 @@ export default function AgentProfilePage() {
       {/* FIX 6 — partner breakdown by type */}
       {profile.partnerTypeBreakdown.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Partners by type</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partners by type</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {profile.partnerTypeBreakdown.map((t) => (
               <div key={t.type} className="dashboard-subpanel flex items-center justify-between rounded-[18px] px-4 py-3">
-                <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${PARTNER_TYPE_PILL[t.type] || PARTNER_TYPE_PILL.other}`}>{t.label}</span>
-                <span className="text-xs text-slate-300">
+                <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-sm font-semibold ${PARTNER_TYPE_PILL[t.type] || PARTNER_TYPE_PILL.other}`}>{t.label}</span>
+                <span className="text-sm text-slate-300">
                   <span className="font-semibold text-slate-100">{t.partners}</span> partner{t.partners !== 1 ? 's' : ''} ·
                   {' '}<span className="font-semibold text-indigo-200">{t.delivered}</span> delivered
                 </span>
@@ -544,7 +544,7 @@ export default function AgentProfilePage() {
       {/* SECTION C — Today's activity */}
       {profile.todayActivity.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Today's Activity</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Today's Activity</h2>
           <div className="dashboard-subpanel rounded-[22px] divide-y divide-[#E8E0D4]">
             {profile.todayActivity.map((ev, i) => {
               // Two shapes: demo events ({action, partner_name, units, variant})
@@ -555,9 +555,9 @@ export default function AgentProfilePage() {
                     <span className="text-base">📝</span>
                     <div className="flex-1 min-w-0">
                       <span className="text-sm font-semibold text-slate-100">{ev.description}</span>
-                      {ev.entity && <span className="ml-2 text-xs text-slate-400">{ev.entity}</span>}
+                      {ev.entity && <span className="ml-2 text-sm text-slate-400">{ev.entity}</span>}
                     </div>
-                    <span className="text-[11px] text-slate-400 flex-shrink-0">{ev.time}</span>
+                    <span className="text-sm text-slate-400 flex-shrink-0">{ev.time}</span>
                   </div>
                 )
               }
@@ -567,13 +567,13 @@ export default function AgentProfilePage() {
                   <span className="text-base">{ai.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <span className="text-sm font-semibold text-slate-100">{ev.partner_name}</span>
-                    <span className="ml-2 text-xs text-slate-400">
+                    <span className="ml-2 text-sm text-slate-400">
                       {ev.action === 'sold' ? 'sold' : ev.action === 'assigned' ? 'received' : 'returned'}
                       {' '}<span className={`font-semibold ${ai.color}`}>{ev.units}</span>
                       {' '}{ev.variant === 'multigrain' ? 'MG' : 'Plain'}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 flex-shrink-0">{ev.time}</span>
+                  <span className="text-sm text-slate-400 flex-shrink-0">{ev.time}</span>
                 </div>
               )
             })}
@@ -583,7 +583,7 @@ export default function AgentProfilePage() {
 
       {/* SECTION D — Delivery log */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Delivery log</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Delivery log</h2>
         {profile.deliveries.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No deliveries in this period.</div>
         ) : (
@@ -613,9 +613,9 @@ export default function AgentProfilePage() {
                 <div key={d.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <Link to={`/admin/partner/${d.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{d.partner_name}</Link>
-                    <p className="text-xs text-slate-400">{formatDateDDMMYY(d.date)}</p>
+                    <p className="text-sm text-slate-400">{formatDateDDMMYY(d.date)}</p>
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
                     <span>Delivered: <span className="font-semibold text-indigo-200">{d.delivered}</span></span>
                     <span>Sold: <span className="font-semibold text-emerald-300">{d.sold}</span></span>
                     <span>Left: <span className="font-semibold text-amber-200">{d.left}</span></span>
@@ -630,7 +630,7 @@ export default function AgentProfilePage() {
 
       {/* SECTION E — Retraction / collected-back log */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Retraction log</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Retraction log</h2>
         {profile.retractions.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No retractions in this period.</div>
         ) : (
@@ -659,14 +659,14 @@ export default function AgentProfilePage() {
                 <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <p className="font-semibold text-slate-100">{r.partner_name}</p>
-                    <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
+                    <p className="text-sm text-slate-400">{formatDateDDMMYY(r.date)}</p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <VariantPill variant={r.variant} label={r.variant_label} />
-                    <span className="text-xs font-semibold text-amber-200">{r.units} units</span>
-                    <span className="text-xs text-slate-400">{r.reason_label}</span>
+                    <span className="text-sm font-semibold text-amber-200">{r.units} units</span>
+                    <span className="text-sm text-slate-400">{r.reason_label}</span>
                   </div>
-                  {r.notes && <p className="mt-1 text-xs text-slate-400">{r.notes}</p>}
+                  {r.notes && <p className="mt-1 text-sm text-slate-400">{r.notes}</p>}
                 </div>
               ))}
             </div>
@@ -678,7 +678,7 @@ export default function AgentProfilePage() {
       {/* SECTION F — Stall / retail supply log */}
       {profile.stallSupplies.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Stall / retail supply</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Stall / retail supply</h2>
           <div className="hidden md:block overflow-x-auto">
             <table className="dashboard-table min-w-full">
               <thead>
@@ -703,14 +703,14 @@ export default function AgentProfilePage() {
               <div key={ss.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <p className="font-semibold text-slate-100">{ss.stall}</p>
-                  <p className="text-xs text-slate-400">{formatDateDDMMYY(ss.date)}</p>
+                  <p className="text-sm text-slate-400">{formatDateDDMMYY(ss.date)}</p>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <VariantPill variant={ss.variant} label={ss.variant_label} />
-                  <span className="text-xs font-semibold text-emerald-200">{ss.units} units</span>
-                  <span className="text-xs text-slate-400">from {ss.source}</span>
+                  <span className="text-sm font-semibold text-emerald-200">{ss.units} units</span>
+                  <span className="text-sm text-slate-400">from {ss.source}</span>
                 </div>
-                {ss.notes && <p className="mt-1 text-xs text-slate-400">{ss.notes}</p>}
+                {ss.notes && <p className="mt-1 text-sm text-slate-400">{ss.notes}</p>}
               </div>
             ))}
           </div>
@@ -719,11 +719,11 @@ export default function AgentProfilePage() {
 
       {/* SECTION G — Partners under this agent */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
           Partners · {profile.partnerPerformance.length}
         </h2>
         {profile.partnerAssignmentConfigured === false && (
-          <div className="mb-2 rounded-[16px] border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-700">
+          <div className="mb-2 rounded-[16px] border border-amber-300/30 bg-amber-400/10 px-4 py-2.5 text-sm text-amber-700">
             ℹ️ Partner assignment not configured yet — showing all partners.
           </div>
         )}
@@ -741,10 +741,10 @@ export default function AgentProfilePage() {
                     <tr key={p.id}>
                       <td className="px-3 py-2">
                         <Link to={`/admin/partner/${p.id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{p.name}</Link>
-                        <p className="text-[11px] text-slate-400">📞 {p.phone}</p>
+                        <p className="text-sm text-slate-400">📞 {p.phone}</p>
                       </td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${PARTNER_TYPE_PILL[p.partner_type] || PARTNER_TYPE_PILL.other}`}>{PARTNER_TYPE_LABELS[p.partner_type] || 'Other'}</span>
+                        <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-sm font-semibold ${PARTNER_TYPE_PILL[p.partner_type] || PARTNER_TYPE_PILL.other}`}>{PARTNER_TYPE_LABELS[p.partner_type] || 'Other'}</span>
                       </td>
                       <td className="px-3 py-2 text-right text-slate-100">{p.assigned}</td>
                       <td className="px-3 py-2 text-right font-semibold text-emerald-200">{p.sold}</td>
@@ -760,9 +760,9 @@ export default function AgentProfilePage() {
                 <Link key={p.id} to={`/admin/partner/${p.id}`} className="block dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-100">{p.name}</span>
-                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${PARTNER_TYPE_PILL[p.partner_type] || PARTNER_TYPE_PILL.other}`}>{PARTNER_TYPE_LABELS[p.partner_type] || 'Other'}</span>
+                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-sm font-semibold ${PARTNER_TYPE_PILL[p.partner_type] || PARTNER_TYPE_PILL.other}`}>{PARTNER_TYPE_LABELS[p.partner_type] || 'Other'}</span>
                   </div>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                     <span className="text-slate-400">Delivered: <span className="font-semibold text-slate-100">{p.assigned}</span></span>
                     <span className="text-slate-400">Sold: <span className="font-semibold text-emerald-300">{p.sold}</span></span>
                     <span className="text-slate-400">Ret: <span className="font-semibold text-amber-200">{p.retracted}</span></span>
@@ -777,7 +777,7 @@ export default function AgentProfilePage() {
 
       {/* SECTION H — Monthly performance chart */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Monthly performance</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Monthly performance</h2>
         <MonthlyLineChart data={profile.monthly} />
       </section>
     </FadeIn>
@@ -786,7 +786,7 @@ export default function AgentProfilePage() {
 
 function Th({ children, right }) {
   return (
-    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 ${right ? 'text-right' : 'text-left'}`}>
+    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400 ${right ? 'text-right' : 'text-left'}`}>
       {children}
     </th>
   )
@@ -799,7 +799,7 @@ function VariantBreakdownCard({ data }) {
       <div className="flex items-center gap-2">
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: isPlain ? '#FBF3D4' : '#024628' }} />
         <p className="font-semibold text-slate-100">{data.label}</p>
-        <span className="ml-auto text-xs text-slate-400">₹{data.price}/unit</span>
+        <span className="ml-auto text-sm text-slate-400">₹{data.price}/unit</span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <Cell label="Delivered" value={data.assigned}  className="text-slate-100" />
@@ -822,7 +822,7 @@ function VariantBreakdownCard({ data }) {
 function Cell({ label, value, className }) {
   return (
     <div className="rounded-[12px] bg-[#F0EBE3] px-2.5 py-1.5">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">{label}</p>
+      <p className="text-sm uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p className={`mt-0.5 font-semibold ${className}`}>{value.toLocaleString()}</p>
     </div>
   )

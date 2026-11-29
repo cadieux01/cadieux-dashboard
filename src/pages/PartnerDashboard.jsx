@@ -832,7 +832,7 @@ export default function PartnerDashboard() {
             <RefreshButton onRefresh={refresh} loading={refreshing} />
           </div>
           <div className="dashboard-panel flex items-center justify-between gap-4 rounded-2xl px-4 py-3 xl:max-w-md">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Done</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Done</p>
             <p className="text-sm font-semibold text-slate-300">
               {summary.completedSales > 0
                 ? `${summary.completedSales} done`
@@ -845,20 +845,20 @@ export default function PartnerDashboard() {
             everything assigned to them, and what's still left to sell. */}
         <div className="mb-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-700">
               Total Units
             </p>
             <p className="mt-1 font-display text-5xl font-extrabold leading-none text-slate-100 sm:text-6xl">
               {totalUnits.toLocaleString()}
             </p>
-            <p className="mt-2 text-xs text-slate-400">assigned to you</p>
+            <p className="mt-2 text-sm text-slate-400">assigned to you</p>
           </div>
           <div
             className="rounded-2xl border p-5 shadow-sm"
             style={{ backgroundColor: '#024628', borderColor: '#024628' }}
           >
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.18em]"
+              className="text-sm font-semibold uppercase tracking-[0.18em]"
               style={{ color: '#FBF3D4' }}
             >
               Available Units
@@ -869,7 +869,7 @@ export default function PartnerDashboard() {
             >
               {availableUnits.toLocaleString()}
             </p>
-            <p className="mt-2 text-xs" style={{ color: 'rgba(251,243,212,0.75)' }}>
+            <p className="mt-2 text-sm" style={{ color: 'rgba(251,243,212,0.75)' }}>
               left to sell
             </p>
           </div>
@@ -880,7 +880,7 @@ export default function PartnerDashboard() {
           <div className="dashboard-panel rounded-xl p-3">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#024628' }} />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">Multi-Grain</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-300">Multi-Grain</p>
             </div>
             <div className="mt-2 space-y-1 text-sm">
               <div className="flex items-center justify-between">
@@ -901,7 +901,7 @@ export default function PartnerDashboard() {
           <div className="dashboard-panel rounded-xl p-3">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#FBF3D4' }} />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Plain</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber-200">Plain</p>
             </div>
             <div className="mt-2 space-y-1 text-sm">
               <div className="flex items-center justify-between">
@@ -924,12 +924,12 @@ export default function PartnerDashboard() {
           <div className="dashboard-panel rounded-xl p-3">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#024628' }} />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">MG Revenue</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-300">MG Revenue</p>
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold leading-none text-slate-100">
               {inrShort(revenueByVariant.multigrain.amount)}
             </p>
-            <p className="mt-1.5 text-[11px] text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-400">
               {revenueByVariant.multigrain.pct}% × ₹{revenueByVariant.multigrain.price} ·{' '}
               {summary.variants.multigrain.sold.toLocaleString()} sold
             </p>
@@ -938,12 +938,12 @@ export default function PartnerDashboard() {
           <div className="dashboard-panel rounded-xl p-3">
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#FBF3D4' }} />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Plain Revenue</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber-200">Plain Revenue</p>
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold leading-none text-slate-100">
               {inrShort(revenueByVariant.plain.amount)}
             </p>
-            <p className="mt-1.5 text-[11px] text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-400">
               {revenueByVariant.plain.pct}% × ₹{revenueByVariant.plain.price} ·{' '}
               {summary.variants.plain.sold.toLocaleString()} sold
             </p>
@@ -971,9 +971,9 @@ export default function PartnerDashboard() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: v.dot }} />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{v.label} stock</p>
+                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-400">{v.label} stock</p>
                     </div>
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-sm font-semibold text-slate-400">
                       {info.status === 'expired' ? 'Shelf life over' : `${info.daysLeft} day${info.daysLeft !== 1 ? 's' : ''} left`}
                     </span>
                   </div>
@@ -987,7 +987,7 @@ export default function PartnerDashboard() {
                   </div>
 
                   <div className="mt-2">
-                    <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                    <div className="mb-1 flex items-center justify-between text-sm uppercase tracking-[0.14em] text-slate-400">
                       <span>Shelf used</span>
                       <span>{Math.round(info.pctUsed)}%</span>
                     </div>
@@ -997,7 +997,7 @@ export default function PartnerDashboard() {
                   </div>
 
                   {info.expiringUnits > 0 && (
-                    <div className="mt-2 rounded-[10px] border border-[#DC2626]/40 bg-[#DC2626]/10 px-2.5 py-1.5 text-xs font-semibold text-[#b91c1c]">
+                    <div className="mt-2 rounded-[10px] border border-[#DC2626]/40 bg-[#DC2626]/10 px-2.5 py-1.5 text-sm font-semibold text-[#b91c1c]">
                       ⚠️ {info.expiringUnits} {v.label} unit{info.expiringUnits !== 1 ? 's' : ''} expiring today — sell or return
                     </div>
                   )}
@@ -1010,32 +1010,32 @@ export default function PartnerDashboard() {
         {/* Sales History Table */}
         <div className="dashboard-panel overflow-hidden rounded-[32px]">
           <div className="border-b border-[#E8E0D4] px-4 py-5 sm:px-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">List</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">List</p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em] text-slate-100">Sales</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="dashboard-table w-full">
               <thead>
                 <tr className="border-b border-[#E8E0D4]">
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Customer
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Contact
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Product
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Units
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Revenue
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Date
                   </th>
-                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+                  <th className="px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.22em] text-slate-400">
                     Actions
                   </th>
                 </tr>
@@ -1043,7 +1043,7 @@ export default function PartnerDashboard() {
               <tbody className="divide-y divide-[#E8E0D4]">
                 {sales.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="px-4 sm:px-6 py-8 text-center text-slate-400">
+                    <td colSpan="7" className="px-4 sm:px-6 py-8 text-left sm:text-center text-slate-400">
                       No sales records found. Tap the + button to add a customer or record a quick sale.
                     </td>
                   </tr>
@@ -1063,12 +1063,12 @@ export default function PartnerDashboard() {
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
-                          <div className="text-xs sm:text-sm text-slate-300 break-all">
+                          <div className="text-sm sm:text-sm text-slate-300 break-all">
                             {sale.buyer_contact || 'N/A'}
                           </div>
                         </td>
                         <td className="px-3 py-2">
-                          <div className="text-xs sm:text-sm text-slate-200">
+                          <div className="text-sm sm:text-sm text-slate-200">
                             {variant?.name || '—'}
                           </div>
                         </td>
@@ -1083,7 +1083,7 @@ export default function PartnerDashboard() {
                           </div>
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
-                          <div className="text-xs sm:text-sm text-slate-300">
+                          <div className="text-sm sm:text-sm text-slate-300">
                             {sale.purchase_date
                               ? formatDateDDMMYY(sale.purchase_date)
                               : sale.created_at
@@ -1096,14 +1096,14 @@ export default function PartnerDashboard() {
                             {sale.qr_code_url && (
                               <button
                                 onClick={() => handleShowQR(sale)}
-                                className="inline-flex items-center justify-center rounded-full border border-indigo-300/18 bg-indigo-400/12 px-3 py-1.5 text-xs font-semibold text-indigo-500 transition hover:bg-indigo-400/18 sm:text-sm"
+                                className="inline-flex items-center justify-center rounded-full border border-indigo-300/18 bg-indigo-400/12 px-3 py-1.5 text-sm font-semibold text-indigo-500 transition hover:bg-indigo-400/18 sm:text-sm"
                               >
                                 QR
                               </button>
                             )}
                             <button
                               onClick={() => handleEditSale(sale)}
-                              className="inline-flex items-center justify-center rounded-full border border-[#E8E0D4] bg-[#ECE5DA] px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-[#ECE5DA] sm:text-sm"
+                              className="inline-flex items-center justify-center rounded-full border border-[#E8E0D4] bg-[#ECE5DA] px-3 py-1.5 text-sm font-semibold text-slate-100 transition hover:bg-[#ECE5DA] sm:text-sm"
                             >
                               Edit
                             </button>
@@ -1156,7 +1156,7 @@ export default function PartnerDashboard() {
                       <p className="truncate text-sm font-semibold text-slate-100">
                         {units} × {label}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <p className="mt-0.5 text-sm text-slate-400">
                         {sale.retract_date
                           ? formatDateDDMMYY(sale.retract_date)
                           : sale.date_of_assignment
@@ -1167,7 +1167,7 @@ export default function PartnerDashboard() {
                         )}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-rose-700 bg-rose-500/10 px-2.5 py-0.5 text-xs font-medium text-rose-200">
+                    <span className="shrink-0 rounded-full border border-rose-700 bg-rose-500/10 px-2.5 py-0.5 text-sm font-medium text-rose-200">
                       Retracted
                     </span>
                   </div>
@@ -1322,7 +1322,7 @@ export default function PartnerDashboard() {
                     }`}
                   >
                     <div className="text-sm font-semibold">{variant.short}</div>
-                    <div className={`text-xs ${active ? 'text-[#fbf3d4]/80' : 'text-slate-400'}`}>
+                    <div className={`text-sm ${active ? 'text-[#fbf3d4]/80' : 'text-slate-400'}`}>
                       {chipPrice != null ? `₹${chipPrice}/unit` : 'Loading price…'}
                     </div>
                   </button>
@@ -1330,7 +1330,7 @@ export default function PartnerDashboard() {
               })}
             </div>
             {formErrors.variants && (
-              <p className="mt-1.5 text-xs text-rose-400">{formErrors.variants}</p>
+              <p className="mt-1.5 text-sm text-rose-400">{formErrors.variants}</p>
             )}
           </div>
 
@@ -1344,7 +1344,7 @@ export default function PartnerDashboard() {
                 hint={`Avail: ${mgLeft}`}
               />
               {formErrors.mg_units && (
-                <p className="mt-1.5 text-xs text-rose-400">{formErrors.mg_units}</p>
+                <p className="mt-1.5 text-sm text-rose-400">{formErrors.mg_units}</p>
               )}
             </div>
           )}
@@ -1359,7 +1359,7 @@ export default function PartnerDashboard() {
                 hint={`Avail: ${plLeft}`}
               />
               {formErrors.pl_units && (
-                <p className="mt-1.5 text-xs text-rose-400">{formErrors.pl_units}</p>
+                <p className="mt-1.5 text-sm text-rose-400">{formErrors.pl_units}</p>
               )}
             </div>
           )}
@@ -1371,7 +1371,7 @@ export default function PartnerDashboard() {
             <div className="dashboard-input flex items-center text-lg font-semibold text-slate-400 cursor-not-allowed opacity-70">
               ₹{previewRevenue.toLocaleString()}
             </div>
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-400">
               {customerFormData.mg_selected || customerFormData.pl_selected
                 ? [
                     customerFormData.mg_selected
@@ -1420,7 +1420,7 @@ export default function PartnerDashboard() {
               className="dashboard-input w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-indigo-400/14 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-200"
             />
             {customerFormData.picture_file && (
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-sm text-slate-400">
                 Selected: {customerFormData.picture_file.name}
               </p>
             )}
@@ -1502,18 +1502,18 @@ export default function PartnerDashboard() {
               className="space-y-4"
             >
               <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
                   Your Stock
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="dashboard-panel rounded-xl p-3">
                     <div className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#024628' }} />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-300">
                         Multi-Grain
                       </p>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-sm text-slate-400">
                       {mgPrice ? `₹${mgPrice}` : '—'} · Avail:{' '}
                       <span className="font-semibold text-slate-100">{mgLeft}</span>
                     </p>
@@ -1528,9 +1528,9 @@ export default function PartnerDashboard() {
                   <div className="dashboard-panel rounded-xl p-3">
                     <div className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: '#FBF3D4' }} />
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Plain</p>
+                      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-amber-200">Plain</p>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-400">
+                    <p className="mt-1 text-sm text-slate-400">
                       {plPrice ? `₹${plPrice}` : '—'} · Avail:{' '}
                       <span className="font-semibold text-slate-100">{plLeft}</span>
                     </p>
@@ -1588,7 +1588,7 @@ export default function PartnerDashboard() {
                     ₹{quickTotal.toLocaleString()}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-sm text-slate-400">
                   ({quickMgUnits || 0} × ₹{mgPrice}) + ({quickPlUnits || 0} × ₹{plPrice}) — live price
                   from Central Stock settings
                 </p>

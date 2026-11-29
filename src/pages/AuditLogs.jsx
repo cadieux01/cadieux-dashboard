@@ -319,7 +319,7 @@ export default function AuditLogs() {
         <div className="flex flex-wrap items-end gap-4">
           {/* Date range */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+            <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
               Date range
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -343,7 +343,7 @@ export default function AuditLogs() {
           {preset === 'custom' && (
             <div className="flex items-end gap-2">
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+                <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
                   From
                 </span>
                 <input
@@ -354,7 +354,7 @@ export default function AuditLogs() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+                <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
                   To
                 </span>
                 <input
@@ -369,7 +369,7 @@ export default function AuditLogs() {
 
           {/* Action */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+            <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
               Action
             </span>
             <select
@@ -388,7 +388,7 @@ export default function AuditLogs() {
 
           {/* Category */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+            <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
               Category
             </span>
             <select
@@ -407,7 +407,7 @@ export default function AuditLogs() {
 
           {/* Search */}
           <div className="flex flex-1 flex-col gap-1 min-w-[200px]">
-            <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400 font-sans">
+            <span className="text-sm uppercase tracking-[0.18em] text-slate-400 font-sans">
               Search
             </span>
             <input
@@ -458,7 +458,7 @@ export default function AuditLogs() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-950/60">
-                <tr className="text-left text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                <tr className="text-left text-sm uppercase tracking-[0.2em] text-slate-400">
                   <th className="px-4 py-3 font-semibold font-sans">Timestamp</th>
                   <th className="px-4 py-3 font-semibold font-sans">User</th>
                   <th className="px-4 py-3 font-semibold font-sans">Action</th>
@@ -470,7 +470,7 @@ export default function AuditLogs() {
               <tbody>
                 {pageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-slate-400 font-sans">
+                    <td colSpan={6} className="px-4 py-12 text-left sm:text-center text-slate-400 font-sans">
                       No matching entries.
                     </td>
                   </tr>
@@ -536,7 +536,7 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
       <tr className={`border-b border-[#E8E0D4] ${zebra}`}>
         <td className="px-4 py-3 align-top text-slate-300">
           <div className="text-slate-200">{formatDateDDMMYY(row.created_at)}</div>
-          <div className="text-xs text-slate-400">
+          <div className="text-sm text-slate-400">
             {row.created_at ? new Date(row.created_at).toLocaleTimeString() : ''}
           </div>
         </td>
@@ -545,12 +545,12 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
             {auditDisplayName(row, prof)}
           </div>
           {prof?.email && (
-            <div className="text-xs text-slate-400">{displayLogin(prof.email)}</div>
+            <div className="text-sm text-slate-400">{displayLogin(prof.email)}</div>
           )}
         </td>
         <td className="px-4 py-3 align-top">
           <span
-            className={`inline-block rounded px-2 py-1 text-xs font-semibold font-sans ${actionBadgeClass(
+            className={`inline-block rounded px-2 py-1 text-sm font-semibold font-sans ${actionBadgeClass(
               row.action_type,
             )}`}
           >
@@ -568,12 +568,12 @@ function RowGroup({ row, prof, idx, hasDiff, isOpen, onToggle }) {
             <button
               type="button"
               onClick={onToggle}
-              className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-300 font-sans transition-colors hover:text-slate-100"
+              className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-300 font-sans transition-colors hover:text-slate-100"
             >
               {isOpen ? 'Hide' : 'View'}
             </button>
           ) : (
-            <span className="text-xs text-slate-400">—</span>
+            <span className="text-sm text-slate-400">—</span>
           )}
         </td>
       </tr>
@@ -620,10 +620,10 @@ function JsonBlock({ label, value, tone }) {
   }
   return (
     <div className={`rounded-lg border ${border} bg-slate-900/80 p-3`}>
-      <div className={`mb-2 text-[11px] uppercase tracking-[0.2em] font-sans ${text}`}>
+      <div className={`mb-2 text-sm uppercase tracking-[0.2em] font-sans ${text}`}>
         {label}
       </div>
-      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs text-slate-300">
+      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm text-slate-300">
         {pretty}
       </pre>
     </div>

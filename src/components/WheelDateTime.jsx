@@ -177,12 +177,12 @@ export default function WheelDateTime({ value, onChange, label, hint, max }) {
 
   return (
     <div>
-      {label && <p className="mb-1 block text-xs text-slate-400">{label}</p>}
+      {label && <p className="mb-1 block text-sm text-slate-400">{label}</p>}
       <div className="rounded-xl border border-[#E8E0D4] bg-[#F0EBE3] px-2 pb-2 pt-1.5">
         {/* per-column labels */}
         <div className="mb-1 flex gap-1.5">
           {COLS.map((c) => (
-            <span key={c.key} className="flex-1 text-center text-[10px] font-semibold uppercase tracking-wide text-[#5C6D62]">
+            <span key={c.key} className="flex-1 text-center text-sm font-semibold uppercase tracking-wide text-[#5C6D62]">
               {c.heading}
             </span>
           ))}
@@ -212,8 +212,8 @@ export default function WheelDateTime({ value, onChange, label, hint, max }) {
           </div>
         </div>
       </div>
-      <p className="mt-1 text-center text-[11px] text-[#5C6D62]">scroll the wheels · defaults to now</p>
-      {hint && <p className="mt-0.5 text-center text-xs text-[#5C6D62]">{hint}</p>}
+      <p className="mt-1 text-center text-sm text-[#5C6D62]">scroll the wheels · defaults to now</p>
+      {hint && <p className="mt-0.5 text-center text-sm text-[#5C6D62]">{hint}</p>}
     </div>
   )
 }

@@ -9,7 +9,7 @@ export default function BatchHoldersCell({ holders }) {
       {holders.map((h, i) => (
         <span
           key={`${h.role}-${h.id}-${h.variant || ''}-${i}`}
-          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm font-medium ${
             h.role === 'agent'
               ? 'border-emerald-700 bg-emerald-500/10 text-emerald-300'
               : 'border-sky-700 bg-sky-500/10 text-sky-300'

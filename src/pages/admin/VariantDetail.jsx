@@ -59,7 +59,7 @@ export default function VariantDetail() {
       />
 
       <div className="mb-4">
-        <label className="mr-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Period</label>
+        <label className="mr-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Period</label>
         <select value={range} onChange={(e) => setRange(e.target.value)} className="dashboard-select inline-block !w-auto">
           {DRILLDOWN_RANGES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -77,7 +77,7 @@ export default function VariantDetail() {
 
       {/* Top partners */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Top partners</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Top partners</h2>
         {detail.topPartners.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No partner data yet.</div>
         ) : (
@@ -85,12 +85,12 @@ export default function VariantDetail() {
             <table className="dashboard-table min-w-full">
               <thead>
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Assigned</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Sold</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Retracted</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Sell-through</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Assigned</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Sold</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Retracted</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Sell-through</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,13 +114,13 @@ export default function VariantDetail() {
 
       {/* Monthly sales timeline */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Sales timeline</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Sales timeline</h2>
         <MonthlyLineChart data={detail.monthly} />
       </section>
 
       {/* Attribution breakdown */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Attribution breakdown</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Attribution breakdown</h2>
         {Object.keys(detail.reasonCounts).length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No returns recorded for this edition.</div>
         ) : (
@@ -134,7 +134,7 @@ export default function VariantDetail() {
 
       {/* Recent sales */}
       <section className="mb-6">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Recent sales</h2>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Recent sales</h2>
         {detail.recentSales.length === 0 ? (
           <div className="dashboard-subpanel rounded-[20px] px-5 py-6 text-center text-sm text-slate-400">No sales yet.</div>
         ) : (
@@ -143,11 +143,11 @@ export default function VariantDetail() {
               <table className="dashboard-table min-w-full">
                 <thead>
                   <tr>
-                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
-                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
-                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Customer</th>
-                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
-                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
+                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Customer</th>
+                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
+                    <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -171,12 +171,12 @@ export default function VariantDetail() {
                 <div key={s.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                   <div className="flex items-center justify-between">
                     <Link to={`/admin/partner/${s.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{s.partner_name}</Link>
-                    <p className="text-xs text-slate-400">{formatDateDDMMYY(s.date)}</p>
+                    <p className="text-sm text-slate-400">{formatDateDDMMYY(s.date)}</p>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-400">to {s.customer}</p>
+                  <p className="mt-0.5 text-sm text-slate-400">to {s.customer}</p>
                   <div className="mt-2 flex items-center gap-3">
-                    <span className="text-xs font-semibold text-emerald-200">{s.units} units</span>
-                    <span className="text-xs font-mono text-indigo-200">₹{s.revenue.toLocaleString()}</span>
+                    <span className="text-sm font-semibold text-emerald-200">{s.units} units</span>
+                    <span className="text-sm font-mono text-indigo-200">₹{s.revenue.toLocaleString()}</span>
                   </div>
                 </div>
               ))}

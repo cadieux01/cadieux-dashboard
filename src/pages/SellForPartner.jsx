@@ -389,12 +389,12 @@ export default function SellForPartner() {
         <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+              <p className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
                 Step 1
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select partner</h2>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-sm text-slate-400">
               {holdingsLoading ? 'Loading holdings…' : 'Numbers show real in-hand units'}
             </p>
           </header>
@@ -404,7 +404,7 @@ export default function SellForPartner() {
           <div className="mb-1">
             <label
               htmlFor="sfp-partner"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-sm font-semibold text-slate-300"
             >
               Partner<span className="ml-1 text-rose-400">*</span>
             </label>
@@ -443,12 +443,12 @@ export default function SellForPartner() {
         <section className="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+              <p className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
                 Step 2
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select edition</h2>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-sm text-slate-400">
               {selectedPartner
                 ? availLoading
                   ? 'Refreshing…'
@@ -469,7 +469,7 @@ export default function SellForPartner() {
             <div className="mb-1">
               <label
                 htmlFor="sfp-variant"
-                className="mb-1 block text-xs font-semibold text-slate-300"
+                className="mb-1 block text-sm font-semibold text-slate-300"
               >
                 Edition<span className="ml-1 text-rose-400">*</span>
               </label>
@@ -501,12 +501,12 @@ export default function SellForPartner() {
         <section className="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+              <p className="text-sm font-semibold uppercase tracking-wide text-emerald-300">
                 Step 3
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select units</h2>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-sm text-slate-400">
               {form.partner_id && form.variant
                 ? `${maxUnits} available`
                 : 'Complete Steps 1 & 2'}
@@ -527,7 +527,7 @@ export default function SellForPartner() {
             </div>
           ) : (
             <div className="mb-1">
-              <label className="mb-1 block text-xs font-semibold text-slate-300">
+              <label className="mb-1 block text-sm font-semibold text-slate-300">
                 Units to record as sold (max {maxUnits})
                 <span className="ml-1 text-rose-400">*</span>
               </label>
@@ -539,7 +539,7 @@ export default function SellForPartner() {
                 hint="Server enforces the cap"
               />
               {prices && form.units > 0 && (
-                <p className="mt-2 text-xs text-slate-400">
+                <p className="mt-2 text-sm text-slate-400">
                   {form.units} × ₹{prices[form.variant]} ={' '}
                   <span className="font-semibold text-slate-200">
                     ₹{form.units * prices[form.variant]}
@@ -559,7 +559,7 @@ export default function SellForPartner() {
           <div className="mb-1">
             <label
               htmlFor="sfp-buyer-name"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-sm font-semibold text-slate-300"
             >
               Buyer name<span className="ml-1 text-rose-400">*</span>
             </label>
@@ -577,7 +577,7 @@ export default function SellForPartner() {
           <div className="mb-1">
             <label
               htmlFor="sfp-buyer-contact"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-sm font-semibold text-slate-300"
             >
               Buyer phone<span className="ml-1 text-rose-400">*</span>
             </label>
@@ -594,7 +594,7 @@ export default function SellForPartner() {
               required
             />
             {form.buyer_contact.length > 0 && !buyerContactOk && (
-              <p className="mt-1 text-[11px] text-rose-200">
+              <p className="mt-1 text-sm text-rose-200">
                 Enter a 10-digit phone number.
               </p>
             )}
@@ -605,7 +605,7 @@ export default function SellForPartner() {
           <div className="mb-1">
             <label
               htmlFor="sfp-buyer-location"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-sm font-semibold text-slate-300"
             >
               Buyer location <span className="text-slate-400">(optional)</span>
             </label>
@@ -622,7 +622,7 @@ export default function SellForPartner() {
           <div className="mb-1">
             <label
               htmlFor="sfp-notes"
-              className="mb-1 block text-xs font-semibold text-slate-300"
+              className="mb-1 block text-sm font-semibold text-slate-300"
             >
               Notes <span className="text-slate-400">(optional)</span>
             </label>
@@ -644,7 +644,7 @@ export default function SellForPartner() {
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-400">
+          <div className="text-sm text-slate-400">
             Attributed to{' '}
             <span className="font-semibold text-slate-300">
               {profile?.full_name || 'you'}

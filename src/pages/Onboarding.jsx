@@ -87,7 +87,7 @@ export default function Onboarding() {
           </p>
         </div>
 
-        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700">
+        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700">
           🎬 Onboarding Preview — This is how new partners and agents are onboarded
         </div>
 
@@ -354,7 +354,7 @@ export default function Onboarding() {
                 <option value="partner">Partner</option>
                 <option value="sales">Agent</option>
               </select>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-sm text-slate-400">
                 {formData.role === 'sales'
                   ? 'Agents can onboard partners and manage sales'
                   : 'Partners can manage their assigned units and customers'}

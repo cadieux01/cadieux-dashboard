@@ -55,8 +55,10 @@ function saleRemaining(sale) {
 }
 
 const VARIANT_PILL = {
-  multigrain: 'bg-[#024628]/40 text-[#7fe0b7] border border-[#024628]/60',
-  plain:      'bg-[#FBF3D4]/40 text-[#8A6D1F] border border-[#8A6D1F]/20',
+  // Was pale mint on a 40% dark-green fill — styling for the dark theme this
+  // app no longer has. On the light surface it rendered 1.34:1, invisible.
+  multigrain: 'bg-[#024628]/10 text-[#024628] border border-[#024628]/30',
+  plain:      'bg-[#FBF3D4]/40 text-[#6F5617] border border-[#6F5617]/30',
 }
 
 const STATUS_CONFIG = {
@@ -329,10 +331,10 @@ export default function CTA() {
           >
             <div className="mb-1 flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] opacity-80">{cfg.label}</span>
+              <span className="text-sm font-semibold uppercase tracking-[0.16em] opacity-80">{cfg.label}</span>
             </div>
             <p className="text-2xl font-bold">{count}</p>
-            <p className="text-xs opacity-60">{units} units remaining</p>
+            <p className="text-sm opacity-60">{units} units remaining</p>
           </div>
         ))}
       </div>
@@ -371,7 +373,7 @@ export default function CTA() {
         {(partnerFilter !== 'all' || variantFilter !== 'all' || dayFilter !== 'all') && (
           <button
             onClick={() => { setPartnerFilter('all'); setVariantFilter('all'); setDayFilter('all') }}
-            className="text-xs text-slate-400 hover:text-slate-100 transition-colors"
+            className="text-sm text-slate-400 hover:text-slate-100 transition-colors"
           >
             Clear
           </button>
@@ -382,7 +384,7 @@ export default function CTA() {
           every UNSOLD unit for that partner (sold units are never touched). */}
       {!isDemo && partnerLeftovers.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
             <Undo2 size={14} />
             Leftovers — retract remaining · {partnerLeftovers.length}
           </h2>
@@ -399,20 +401,20 @@ export default function CTA() {
                   >
                     <p className="truncate font-semibold text-slate-100">{entry.partner_name}</p>
                     {entry.partner_phone && (
-                      <p className="truncate text-[11px] text-slate-400">{entry.partner_phone}</p>
+                      <p className="truncate text-sm text-slate-400">{entry.partner_phone}</p>
                     )}
                   </button>
-                  <span className="flex-shrink-0 rounded-full bg-[#DC2626]/10 px-2 py-0.5 text-[11px] font-bold text-[#b91c1c]">
+                  <span className="flex-shrink-0 rounded-full bg-[#DC2626]/10 px-2 py-0.5 text-sm font-bold text-[#b91c1c]">
                     {entry.total} left
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-sm text-slate-400">
                   {entry.mg} Multi-Grain · {entry.pl} Plain
                 </p>
                 <button
                   onClick={() => retractAllForPartner(entry)}
                   disabled={retractingId === entry.partner_id}
-                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-1.5 text-xs font-semibold text-[#b91c1c] transition-colors hover:bg-[#DC2626]/15 disabled:opacity-50"
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-1.5 text-sm font-semibold text-[#b91c1c] transition-colors hover:bg-[#DC2626]/15 disabled:opacity-50"
                 >
                   <Undo2 size={13} />
                   {retractingId === entry.partner_id ? 'Retracting…' : 'Retract all remaining'}
@@ -427,9 +429,9 @@ export default function CTA() {
           narrow screens). Grouped by urgency, soonest-to-expire first. */}
       {sortedFiltered.length > 0 && (
         <div className="mb-6 overflow-auto rounded-[20px] border border-[#E8E0D4]">
-          <table className="w-full min-w-[760px] text-left text-xs">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="sticky top-0 z-10 bg-[#F0EBE3]">
-              <tr className="text-[10px] uppercase tracking-[0.14em] text-slate-400">
+              <tr className="text-sm uppercase tracking-[0.14em] text-slate-400">
                 <th className="px-3 py-2.5 font-semibold">Status</th>
                 <th className="px-3 py-2.5 font-semibold">Partner</th>
                 <th className="px-3 py-2.5 font-semibold">Edition</th>
@@ -454,34 +456,34 @@ export default function CTA() {
                     className="cursor-pointer align-top transition hover:bg-[#F0EBE3]/60"
                   >
                     <td className="px-3 py-2.5">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${KPI_COLORS[cfg.kpiColor]}`}>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-sm font-semibold ${KPI_COLORS[cfg.kpiColor]}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
                         {cfg.label}
                       </span>
                       {(lastDay || expired) && (
-                        <p className={`mt-1 text-[10px] font-bold uppercase tracking-wide ${expired ? 'text-[#b91c1c]' : 'text-[#b45309]'}`}>
+                        <p className={`mt-1 text-sm font-bold uppercase tracking-wide ${expired ? 'text-[#b91c1c]' : 'text-[#b45309]'}`}>
                           {expired ? '⚠ Retract / divert' : '⚠ Sell today'}
                         </p>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
                       <p className="font-semibold text-slate-100">{row.partner_name}</p>
-                      {row.partner_phone && <p className="text-[11px] text-slate-400">{row.partner_phone}</p>}
-                      <p className="text-[10px] text-slate-400">Assigned {formatDateDDMMYY(row.assigned_date)}</p>
+                      {row.partner_phone && <p className="text-sm text-slate-400">{row.partner_phone}</p>}
+                      <p className="text-sm text-slate-400">Assigned {formatDateDDMMYY(row.assigned_date)}</p>
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${VARIANT_PILL[row.variant]}`}>
+                      <span className={`inline-flex rounded-full px-2 py-0.5 text-sm font-semibold ${VARIANT_PILL[row.variant]}`}>
                         {row.variant_label}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className="font-bold text-slate-100">Day {day}</span>
                       <span className="text-slate-400"> / {daysTotal}</span>
-                      <p className="text-[10px] text-slate-400">{expired ? 'shelf over' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}</p>
+                      <p className="text-sm text-slate-400">{expired ? 'shelf over' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}</p>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className={`font-semibold ${strong}`}>{timeLabel(row.hours_remaining)}</span>
-                      <p className="text-[10px] text-slate-400">{Math.round(pctUsed)}% used</p>
+                      <p className="text-sm text-slate-400">{Math.round(pctUsed)}% used</p>
                     </td>
                     <td className="px-2 py-2.5 text-right font-mono text-slate-100">{row.units_assigned}</td>
                     <td className="px-2 py-2.5 text-right font-mono text-emerald-300">{row.units_sold}</td>
@@ -491,7 +493,7 @@ export default function CTA() {
                         <a
                           href={`tel:${row.partner_phone}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-block rounded-full bg-[#F0EBE3] px-2.5 py-1 text-[11px] text-slate-300 transition hover:bg-[#ECE5DA]"
+                          className="inline-block rounded-full bg-[#F0EBE3] px-2.5 py-1 text-sm text-slate-300 transition hover:bg-[#ECE5DA]"
                         >
                           📞 Call
                         </a>
@@ -508,7 +510,7 @@ export default function CTA() {
       {/* Retracted section */}
       {retractions.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
             <span className="h-2 w-2 rounded-full bg-slate-400" />
             Retracted (last 30 days) · {retractions.length}
           </h2>
@@ -521,15 +523,15 @@ export default function CTA() {
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${VARIANT_PILL[r.variant]}`}>
+                    <span className={`inline-flex rounded-full px-2 py-0.5 text-sm font-semibold ${VARIANT_PILL[r.variant]}`}>
                       {r.variant_label}
                     </span>
-                    <span className="text-xs text-slate-400">{r.reason_label}</span>
+                    <span className="text-sm text-slate-400">{r.reason_label}</span>
                   </div>
-                  <span className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</span>
+                  <span className="text-sm text-slate-400">{formatDateDDMMYY(r.date)}</span>
                 </div>
                 <p className="font-semibold text-slate-100">{r.partner_name}</p>
-                <p className="text-xs text-slate-400">{r.partner_phone}</p>
+                <p className="text-sm text-slate-400">{r.partner_phone}</p>
                 <p className="mt-1 text-sm font-semibold text-slate-300">{r.units} unit{r.units !== 1 ? 's' : ''} retracted</p>
               </div>
             ))}

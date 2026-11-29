@@ -52,7 +52,7 @@ function ContactButtons({ contact }) {
       <a
         href={`tel:${digits}`}
         onClick={(e) => e.stopPropagation()}
-        className="flex items-center gap-1 rounded-lg border border-emerald-600 bg-emerald-600/15 px-2.5 py-1 text-xs font-semibold text-emerald-600 hover:bg-emerald-600/25"
+        className="flex items-center gap-1 rounded-lg border border-emerald-600 bg-emerald-600/15 px-2.5 py-1 text-sm font-semibold text-emerald-600 hover:bg-emerald-600/25"
       >
         <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -64,7 +64,7 @@ function ContactButtons({ contact }) {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#fbf3d4] hover:opacity-90"
+        className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold text-[#fbf3d4] hover:opacity-90"
         style={{ backgroundColor: '#25D366' }}
       >
         <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
@@ -108,7 +108,7 @@ function StatPill({ label, value, tone = 'slate' }) {
   }
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="text-sm uppercase tracking-wide text-slate-400">{label}</p>
       <p className={`text-lg font-bold ${tones[tone] || tones.slate}`}>{value}</p>
     </div>
   )
@@ -118,7 +118,7 @@ function VariantRow({ vkey, stats }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/30 px-3 py-2 text-sm">
       <span className="font-medium text-slate-200">{VARIANTS[vkey]?.short || vkey}</span>
-      <div className="flex gap-4 text-xs">
+      <div className="flex gap-4 text-sm">
         <span className="text-slate-400">Assigned <span className="font-semibold text-slate-100">{stats.assigned}</span></span>
         <span className="text-slate-400">Sold <span className="font-semibold text-emerald-300">{stats.sold}</span></span>
         <span className="text-slate-400">Retracted <span className="font-semibold text-rose-400">{stats.retracted}</span></span>
@@ -284,7 +284,7 @@ export default function Records() {
               <button
                 key={tf.key}
                 onClick={() => setTimeframe(tf.key)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
                   timeframe === tf.key
                     ? 'bg-[#024628] text-[#fbf3d4]'
                     : 'border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
@@ -298,7 +298,7 @@ export default function Records() {
           {/* Agent summary */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Your performance</h2>
-            <p className="mb-4 text-xs text-slate-400">
+            <p className="mb-4 text-sm text-slate-400">
               Totals for {TIMEFRAMES.find((t) => t.key === timeframe)?.label.toLowerCase()}.
             </p>
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -318,7 +318,7 @@ export default function Records() {
           {/* Per partner */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">By partner</h2>
-            <p className="mb-4 text-xs text-slate-400">{partners.length} partner{partners.length === 1 ? '' : 's'} supplied · sorted by units sold.</p>
+            <p className="mb-4 text-sm text-slate-400">{partners.length} partner{partners.length === 1 ? '' : 's'} supplied · sorted by units sold.</p>
             <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
               {partners.length === 0 && (
                 <p className="text-sm text-slate-400">No partner activity in this window.</p>
@@ -328,11 +328,11 @@ export default function Records() {
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-100">{p.name}</p>
-                      {p.contact && <p className="text-xs text-slate-400">{p.contact}</p>}
+                      {p.contact && <p className="text-sm text-slate-400">{p.contact}</p>}
                     </div>
                     <div className="flex items-center gap-2">
                       <ContactButtons contact={p.contact} />
-                      <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-xs text-slate-300">
+                      <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-sm text-slate-300">
                         {p.count} assignment{p.count === 1 ? '' : 's'}
                       </span>
                     </div>
@@ -356,7 +356,7 @@ export default function Records() {
           {/* Complete history */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Complete history</h2>
-            <p className="mb-4 text-xs text-slate-400">{filteredRows.length} record{filteredRows.length === 1 ? '' : 's'} · newest first.</p>
+            <p className="mb-4 text-sm text-slate-400">{filteredRows.length} record{filteredRows.length === 1 ? '' : 's'} · newest first.</p>
             <div className="max-h-[32rem] space-y-2 overflow-y-auto pr-1">
               {filteredRows.length === 0 && (
                 <p className="text-sm text-slate-400">No records in this window.</p>
@@ -371,13 +371,13 @@ export default function Records() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-slate-100">{r.trainers?.name || 'Unknown partner'}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-sm text-slate-400">
                         {v ? VARIANTS[v]?.short : 'Mixed'} · {formatDateDDMMYY(r.date_of_assignment)}
                         {r.purchase_date ? ` → sold ${formatDateDDMMYY(r.purchase_date)}` : ''}
                         {d != null ? ` · ${d}d` : ''}
                       </p>
                     </div>
-                    <div className="flex flex-shrink-0 gap-3 text-xs">
+                    <div className="flex flex-shrink-0 gap-3 text-sm">
                       <span className="text-slate-400">Asgn <span className="font-semibold text-slate-100">{r.units_assigned || 0}</span></span>
                       <span className="text-slate-400">Sold <span className="font-semibold text-emerald-300">{r.units_sold || 0}</span></span>
                       <span className="text-slate-400">Retr <span className="font-semibold text-rose-400">{r.retracted_units || 0}</span></span>

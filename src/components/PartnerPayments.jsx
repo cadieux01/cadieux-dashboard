@@ -21,7 +21,7 @@ const STATUS_META = {
 function StatusPill({ status }) {
   const m = STATUS_META[status] || STATUS_META.pending
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${m.cls}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-medium ${m.cls}`}>
       {m.label}
     </span>
   )
@@ -164,15 +164,15 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
       {/* Owed summary */}
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2">
-          <p className="text-xs text-slate-400">Owed to company</p>
+          <p className="text-sm text-slate-400">Owed to company</p>
           <p className="font-mono text-lg font-semibold text-amber-200">{inr(totals.owedOutstanding)}</p>
         </div>
         <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2">
-          <p className="text-xs text-slate-400">Awaiting verification</p>
+          <p className="text-sm text-slate-400">Awaiting verification</p>
           <p className="font-mono text-lg font-semibold text-sky-300">{inr(totals.owedAwaiting)}</p>
         </div>
         <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2">
-          <p className="text-xs text-slate-400">Settled (paid)</p>
+          <p className="text-sm text-slate-400">Settled (paid)</p>
           <p className="font-mono text-lg font-semibold text-emerald-300">{inr(totals.owedPaid)}</p>
         </div>
       </div>
@@ -207,7 +207,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                     <p className="truncate text-sm font-semibold text-slate-100">
                       {sale.units_assigned} × {variantLabelFromSale(sale)}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-sm text-slate-400">
                       Received {sale.date_of_assignment ? formatDateDDMMYY(sale.date_of_assignment) : '—'}
                     </p>
                   </div>
@@ -225,7 +225,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                 {/* Expanded proof-upload zone (pending + partner only) */}
                 {canAct && isOpen && (
                   <div className="border-t border-slate-800 px-3.5 pb-3.5 pt-3">
-                    <p className="mb-2 text-xs text-slate-400">
+                    <p className="mb-2 text-sm text-slate-400">
                       Upload a photo of your payment proof to mark this as paid. It will go to
                       your salesperson for verification.
                     </p>
@@ -253,14 +253,14 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                           </button>
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-400">
+                        <p className="text-sm text-slate-400">
                           Drag &amp; drop, paste a screenshot, or use a button below
                         </p>
                       )}
                     </div>
 
                     <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-600">
+                      <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm font-medium text-slate-200 hover:border-slate-600">
                         <Upload size={14} />
                         Choose file
                         <input
@@ -270,7 +270,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                           onChange={(e) => attachFile(sale.id, e.target.files?.[0])}
                         />
                       </label>
-                      <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-200 hover:border-slate-600">
+                      <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm font-medium text-slate-200 hover:border-slate-600">
                         <Camera size={14} />
                         Take photo
                         <input
@@ -295,7 +295,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                 )}
 
                 {mode === 'admin' && sale.payment_status === 'awaiting_verification' && (
-                  <p className="border-t border-slate-800 px-3.5 py-2 text-xs text-sky-300">
+                  <p className="border-t border-slate-800 px-3.5 py-2 text-sm text-sky-300">
                     Partner submitted proof — pending verification.
                   </p>
                 )}
@@ -311,8 +311,8 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
         return (
           <div className="mt-4 border-t border-slate-800 pt-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your earnings</h4>
-              <span className="text-xs text-slate-400">
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-400">Your earnings</h4>
+              <span className="text-sm text-slate-400">
                 Multi-Grain {mg == null ? '—' : `${Number(mg)}%`} · Plain {pl == null ? '—' : `${Number(pl)}%`}
                 {margins?.payout_days != null && <> · payout every {Number(margins.payout_days)} days</>}
               </span>

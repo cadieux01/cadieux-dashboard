@@ -223,7 +223,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
   return (
     <div className={CARD}>
       <h2 className="mb-1 text-lg font-semibold text-slate-100">Received stock &amp; shelf life</h2>
-      <p className="mb-4 text-xs text-slate-400">
+      <p className="mb-4 text-sm text-slate-400">
         Each batch carries its own freshness clock from the day it was made — it doesn&apos;t reset when it reaches you.
         Row color = fraction of shelf life consumed (MG {shelf.multigrain}d · Plain {shelf.plain}d).
       </p>
@@ -250,20 +250,20 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                     <p className="text-sm font-medium text-slate-100">
                       {h.units} × {h.variant_label || VARIANTS[h.variant]?.short || h.variant}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm text-slate-400">
                       {h.batch ? `Batch #${h.batch.batch_number}` : 'No batch · no expiry'}
                       {info.label ? ` · ${info.label}` : ''}
                     </p>
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-2">
-                    <span className={`text-xs font-semibold ${info.textCls}`}>
+                    <span className={`text-sm font-semibold ${info.textCls}`}>
                       {h.batch ? (fmtBatchLeft(ms) || 'Expired') : '—'}
                     </span>
                     {showRetract && (
                       <button
                         type="button"
                         onClick={() => (isOpen ? closeRetract() : openRetract(lotKey, h))}
-                        className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-700"
+                        className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm font-semibold text-slate-200 hover:border-slate-600 hover:bg-slate-700"
                       >
                         {isOpen ? 'Close' : 'Retract'}
                       </button>
@@ -277,14 +277,14 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                     ultimate guard (partner_insufficient_stock). */}
                 {isOpen && showRetract && (
                   <div className="mt-3 rounded-md border border-slate-800 bg-slate-950/40 p-3">
-                    <p className="mb-2 text-[11px] text-slate-400">
+                    <p className="mb-2 text-sm text-slate-400">
                       Retracts {VARIANTS[h.variant]?.short || h.variant} back to the source agent.
                       FIFO across the partner&apos;s {VARIANTS[h.variant]?.short || h.variant} holdings —
                       oldest lot first. Capped at {h.units} for this row; server enforces the aggregate.
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <label className="block">
-                        <span className="mb-1 block text-[11px] text-slate-400">Units</span>
+                        <span className="mb-1 block text-sm text-slate-400">Units</span>
                         <input
                           type="number"
                           min="1"
@@ -295,7 +295,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                         />
                       </label>
                       <label className="block">
-                        <span className="mb-1 block text-[11px] text-slate-400">Reason</span>
+                        <span className="mb-1 block text-sm text-slate-400">Reason</span>
                         <select
                           value={retractForm.reason}
                           onChange={(e) => setRetractForm((f) => ({ ...f, reason: e.target.value }))}
@@ -307,7 +307,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                         </select>
                       </label>
                       <label className="block sm:col-span-1">
-                        <span className="mb-1 block text-[11px] text-slate-400">Notes</span>
+                        <span className="mb-1 block text-sm text-slate-400">Notes</span>
                         <input
                           type="text"
                           value={retractForm.notes}
@@ -319,21 +319,21 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                       </label>
                     </div>
                     {retractErr && (
-                      <p className="mt-2 text-xs font-semibold text-rose-400">{retractErr}</p>
+                      <p className="mt-2 text-sm font-semibold text-rose-400">{retractErr}</p>
                     )}
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         onClick={() => submitRetract(h)}
                         disabled={retractBusy}
-                        className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-[#fbf3d4] hover:bg-amber-500 disabled:opacity-50"
+                        className="rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] hover:bg-amber-500 disabled:opacity-50"
                       >
                         {retractBusy ? '…' : 'Confirm retract'}
                       </button>
                       <button
                         type="button"
                         onClick={closeRetract}
-                        className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700"
+                        className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-300 hover:bg-slate-700"
                       >
                         Cancel
                       </button>
@@ -361,7 +361,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {h.units} × {h.variant_label || VARIANTS[h.variant]?.short || h.variant}
                 </p>
-                <p className="text-xs text-rose-400">
+                <p className="text-sm text-rose-400">
                   Batch #{h.batch.batch_number} · <span className="font-semibold">EXPIRED</span>
                 </p>
               </div>
@@ -370,7 +370,7 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                   type="button"
                   onClick={() => record(h)}
                   disabled={busyId === h.batch.id}
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-[#fbf3d4] hover:bg-rose-500 disabled:opacity-50"
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] hover:bg-rose-500 disabled:opacity-50"
                 >
                   {busyId === h.batch.id ? '…' : 'Record as unsold'}
                 </button>
@@ -396,13 +396,13 @@ export default function PartnerUnsold({ partnerId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {u.units} × {u.variant_label || VARIANTS[u.variant]?.short || u.variant}
                 </p>
-                <p className="text-xs text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
-                <p className="mt-0.5 text-xs font-semibold text-rose-400">
+                <p className="text-sm text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
+                <p className="mt-0.5 text-sm font-semibold text-rose-400">
                   {u.batch ? `Batch #${u.batch.batch_number} · ` : ''}
                   {fmtBatchLeft(u.batch ? batchMsLeft(u.batch.expiry_at, now) : null) || u.reason.toUpperCase()}
                 </p>
               </div>
-              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-600">
+              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-sm font-semibold uppercase text-rose-600">
                 {u.reason}
               </span>
             </div>

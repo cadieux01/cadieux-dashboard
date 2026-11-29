@@ -35,7 +35,7 @@ const EMPTY_FORM = {
 function StatusPill({ status }) {
   const meta = STATUS_META[status] || STATUS_META.new
   return (
-    <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.cls}`}>
+    <span className={`rounded-full border px-2.5 py-0.5 text-sm font-semibold ${meta.cls}`}>
       {meta.label}
     </span>
   )
@@ -226,12 +226,12 @@ export default function Customers() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Users size={18} className="text-[#024628]" />
         <h2 className="dashboard-title">Customers</h2>
-        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-sm font-semibold text-slate-600">
           {filtered.length}
         </span>
         <button
           onClick={openAdd}
-          className="ml-auto flex items-center gap-1.5 rounded-lg bg-[#024628] px-3 py-1.5 text-xs font-semibold text-[#fbf3d4] transition-colors hover:bg-[#035a33]"
+          className="ml-auto flex items-center gap-1.5 rounded-lg bg-[#024628] px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] transition-colors hover:bg-[#035a33]"
         >
           <Plus size={14} /> Add customer
         </button>
@@ -271,11 +271,11 @@ export default function Customers() {
                     <p className="truncate text-sm font-bold text-[#024628]">
                       {lead.buyer_name || 'N/A'}
                     </p>
-                    <p className="truncate text-xs text-slate-400">
+                    <p className="truncate text-sm text-slate-400">
                       {lead.buyer_contact || 'No contact'}
                     </p>
                     {lead.buyer_email && (
-                      <p className="truncate text-xs text-slate-400">{lead.buyer_email}</p>
+                      <p className="truncate text-sm text-slate-400">{lead.buyer_email}</p>
                     )}
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-2">
@@ -289,7 +289,7 @@ export default function Customers() {
                     </button>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div className="mt-2 flex items-center justify-between gap-2 text-sm text-slate-400">
                   <span className="truncate">
                     Partner: <span className="font-medium text-slate-400">{lead.trainers?.name || '—'}</span>
                   </span>
@@ -302,19 +302,19 @@ export default function Customers() {
                     <>
                       <button
                         onClick={() => call(lead.buyer_contact)}
-                        className="flex items-center gap-1.5 rounded-lg border border-[#024628]/30 px-2.5 py-1 text-xs font-semibold text-[#024628] transition-colors hover:bg-[#024628]/5"
+                        className="flex items-center gap-1.5 rounded-lg border border-[#024628]/30 px-2.5 py-1 text-sm font-semibold text-[#024628] transition-colors hover:bg-[#024628]/5"
                       >
                         <Phone size={13} /> Call
                       </button>
                       <button
                         onClick={() => sms(lead.buyer_contact)}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-400 transition-colors hover:bg-slate-100"
+                        className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold text-slate-400 transition-colors hover:bg-slate-100"
                       >
                         <MessageSquare size={13} /> SMS
                       </button>
                       <button
                         onClick={() => whatsapp(lead.buyer_contact)}
-                        className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 px-2.5 py-1 text-xs font-semibold text-emerald-600 transition-colors hover:bg-emerald-500/10"
+                        className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 px-2.5 py-1 text-sm font-semibold text-emerald-600 transition-colors hover:bg-emerald-500/10"
                       >
                         <MessageCircle size={13} /> WhatsApp
                       </button>
@@ -323,7 +323,7 @@ export default function Customers() {
                   {lead.buyer_email && (
                     <button
                       onClick={() => email(lead.buyer_email)}
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-400 transition-colors hover:bg-slate-100"
+                      className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-sm font-semibold text-slate-400 transition-colors hover:bg-slate-100"
                     >
                       <Mail size={13} /> Email
                     </button>

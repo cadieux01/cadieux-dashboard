@@ -229,7 +229,7 @@ export default function Allot({ embedded = false }) {
                         <p className="text-sm font-medium text-slate-100">
                           {a.units} × {a.variant_label} · {a.exec_name}
                         </p>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-sm text-slate-400">
                           {formatDateTimeDDMMYY(a.allotted_at)} · by {a.allotted_by_name}
                         </p>
                       </div>
@@ -239,7 +239,7 @@ export default function Allot({ embedded = false }) {
                           <button
                             onClick={() => handleWithdraw(a)}
                             disabled={withdrawingId === a.id}
-                            className="rounded-md border border-orange-500/40 px-2 py-0.5 text-xs font-semibold text-orange-400 transition-colors hover:bg-orange-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-md border border-orange-500/40 px-2 py-0.5 text-sm font-semibold text-orange-400 transition-colors hover:bg-orange-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {withdrawingId === a.id ? '…' : 'Withdraw'}
                           </button>

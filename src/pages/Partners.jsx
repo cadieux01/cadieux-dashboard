@@ -383,20 +383,20 @@ export default function Partners() {
   const statusBadge = (status) => {
     const s = status || 'active'
     if (s === 'active') {
-      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Active</span>
+      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-sm text-emerald-300">Active</span>
     }
     if (s === 'inactive') {
-      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-700">Deactivated</span>
+      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-sm text-amber-700">Deactivated</span>
     }
-    return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400">Deleted</span>
+    return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm text-slate-400">Deleted</span>
   }
 
   const typeBadge = (type) => {
     if (!type || !PARTNER_TYPE_LABELS[type]) {
-      return <span className="text-xs text-slate-400">—</span>
+      return <span className="text-sm text-slate-400">—</span>
     }
     return (
-      <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs ${PARTNER_TYPE_PILL[type] || PARTNER_TYPE_PILL.other}`}>
+      <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm ${PARTNER_TYPE_PILL[type] || PARTNER_TYPE_PILL.other}`}>
         {PARTNER_TYPE_LABELS[type]}
       </span>
     )
@@ -518,19 +518,19 @@ export default function Partners() {
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
             <p className="font-semibold text-slate-100">{partner.full_name || 'N/A'}</p>
-            <p className="text-xs text-slate-400">📞 {partnerPhone(partner) || 'N/A'}</p>
+            <p className="text-sm text-slate-400">📞 {partnerPhone(partner) || 'N/A'}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
             {statusBadge(partner.status)}
             {partner.partner_type && typeBadge(partner.partner_type)}
           </div>
         </div>
-        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
           <span><span className="text-slate-400">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
           <span><span className="text-slate-400">Sold:</span> <span className="font-semibold text-emerald-300">{s.sold}</span></span>
           <span><span className="text-slate-400">Ret:</span> <span className="font-semibold text-amber-200">{s.retracted}</span></span>
         </div>
-        <div className="mb-2 text-xs text-slate-400">
+        <div className="mb-2 text-sm text-slate-400">
           {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
         </div>
         <div onClick={(e) => e.stopPropagation()}>{rowActions(partner)}</div>
@@ -669,14 +669,14 @@ export default function Partners() {
             <table className="w-full">
               <thead className="bg-slate-800/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Phone</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Assigned</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Sold</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Retracted</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Name</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Phone</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Assigned</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Sold</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Retracted</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -694,7 +694,7 @@ export default function Partners() {
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-slate-100">{partner.full_name || 'N/A'}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-sm text-slate-400">
                             {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
                           </p>
                         </div>
@@ -713,7 +713,7 @@ export default function Partners() {
                 })}
                 {filteredPartners.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
+                    <td colSpan="8" className="px-6 py-8 text-left sm:text-center text-slate-400">
                       No partner accounts found.
                     </td>
                   </tr>
@@ -834,7 +834,7 @@ export default function Partners() {
               Assigning to <span className="font-semibold text-slate-100">{assignPartner.full_name || 'partner'}</span>.
             </p>
             <div className="mb-3">
-              <label className="mb-1 block text-xs font-semibold text-slate-300">Edition</label>
+              <label className="mb-1 block text-sm font-semibold text-slate-300">Edition</label>
               <select
                 value={assignForm.variant}
                 onChange={(e) => setAssignForm((f) => ({ ...f, variant: e.target.value }))}
@@ -855,7 +855,7 @@ export default function Partners() {
             </div>
             {isAdmin && (
               <div className="mb-4">
-                <label className="mb-1 block text-xs font-semibold text-slate-300">Salesperson</label>
+                <label className="mb-1 block text-sm font-semibold text-slate-300">Salesperson</label>
                 <select
                   value={assignForm.salesperson_id}
                   onChange={(e) => setAssignForm((f) => ({ ...f, salesperson_id: e.target.value }))}

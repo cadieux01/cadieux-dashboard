@@ -93,20 +93,20 @@ function PartnerCard({ partner, onClick }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-slate-100">{partner.name}</p>
-          <p className="truncate text-xs text-slate-400">📞 {partner.phone || 'No contact'}</p>
+          <p className="truncate text-sm text-slate-400">📞 {partner.phone || 'No contact'}</p>
         </div>
       </div>
-      <div className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-emerald-400/15 text-emerald-600' : 'bg-amber-400/15 text-amber-700'}`}>
+      <div className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold ${active ? 'bg-emerald-400/15 text-emerald-600' : 'bg-amber-400/15 text-amber-700'}`}>
         <span aria-hidden>{active ? '🟢' : '🟡'}</span>
         <span>{active ? 'Active' : 'Inactive'}</span>
       </div>
-      <div className="mt-1 grid grid-cols-2 gap-2 text-xs">
+      <div className="mt-1 grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-[14px] bg-[#F0EBE3] px-2.5 py-1.5">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Sold</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-slate-400">Sold</p>
           <p className="mt-0.5 font-semibold text-emerald-200">{partner.sold}</p>
         </div>
         <div className="rounded-[14px] bg-[#F0EBE3] px-2.5 py-1.5">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Attr</p>
+          <p className="text-sm uppercase tracking-[0.16em] text-slate-400">Attr</p>
           <p className="mt-0.5 font-semibold text-amber-200">{partner.attributed}</p>
         </div>
       </div>

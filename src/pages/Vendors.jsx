@@ -48,11 +48,11 @@ const EMPTY_FORM = {
 
 function StatusPill({ active }) {
   return active ? (
-    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-600">
+    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-sm font-semibold text-emerald-600">
       Active
     </span>
   ) : (
-    <span className="rounded-full bg-slate-700/40 px-2.5 py-0.5 text-xs font-semibold text-slate-400">
+    <span className="rounded-full bg-slate-700/40 px-2.5 py-0.5 text-sm font-semibold text-slate-400">
       Inactive
     </span>
   )
@@ -222,7 +222,7 @@ export default function Vendors() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
               tab === t.key
                 ? 'border-amber-400 text-slate-100'
                 : 'border-slate-800 text-slate-400 hover:text-slate-200'
@@ -254,7 +254,7 @@ export default function Vendors() {
               <p className="text-sm text-slate-300">
                 This list is empty — no vendors were returned.
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 text-sm leading-relaxed text-slate-400">
                 Signed in as <span className="font-semibold text-slate-200">{role || 'unknown role'}</span>.
                 Under row-level security a missing grant returns zero rows without an
                 error, so an empty list can mean either that no vendors have been added
@@ -275,7 +275,7 @@ export default function Vendors() {
                   {['Name', 'Contact', 'Phone', 'WhatsApp', 'Status', ''].map((h) => (
                     <th
                       key={h}
-                      className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
+                      className="px-3 py-2 text-sm font-semibold uppercase tracking-wider text-slate-400"
                     >
                       {h}
                     </th>
@@ -288,7 +288,7 @@ export default function Vendors() {
                     <td className="px-3 py-2.5">
                       <span className="font-semibold text-slate-100">{v.name}</span>
                       {v.address && (
-                        <div className="mt-0.5 text-[11px] text-slate-400">{v.address}</div>
+                        <div className="mt-0.5 text-sm text-slate-400">{v.address}</div>
                       )}
                     </td>
                     <td className="px-3 py-2.5 text-slate-300">{v.contact_person ?? '—'}</td>
@@ -304,13 +304,13 @@ export default function Vendors() {
                     <td className="whitespace-nowrap px-3 py-2.5 text-right">
                       <button
                         onClick={() => openEdit(v)}
-                        className="text-xs font-semibold text-slate-300 hover:text-slate-100"
+                        className="text-sm font-semibold text-slate-300 hover:text-slate-100"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => toggleActive(v)}
-                        className="ml-3 text-xs font-semibold text-slate-400 hover:text-slate-200"
+                        className="ml-3 text-sm font-semibold text-slate-400 hover:text-slate-200"
                       >
                         {v.is_active ? 'Deactivate' : 'Reactivate'}
                       </button>
@@ -329,13 +329,13 @@ export default function Vendors() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-100">{v.name}</p>
                     {v.contact_person && (
-                      <p className="mt-0.5 text-[11px] text-slate-400">{v.contact_person}</p>
+                      <p className="mt-0.5 text-sm text-slate-400">{v.contact_person}</p>
                     )}
                   </div>
                   <StatusPill active={v.is_active} />
                 </div>
 
-                <div className="mb-3 space-y-0.5 text-[11px] text-slate-400">
+                <div className="mb-3 space-y-0.5 text-sm text-slate-400">
                   <p>
                     Phone: <span className="text-slate-200">{v.phone ?? '—'}</span>
                   </p>
@@ -348,13 +348,13 @@ export default function Vendors() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => openEdit(v)}
-                    className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300"
+                    className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-sm font-semibold text-slate-300"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => toggleActive(v)}
-                    className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-400"
+                    className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-sm font-semibold text-slate-400"
                   >
                     {v.is_active ? 'Deactivate' : 'Reactivate'}
                   </button>
@@ -405,13 +405,13 @@ export default function Vendors() {
         />
 
         {formError && (
-          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-200">
+          <div className="mb-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-sm text-rose-200">
             {formError}
           </div>
         )}
 
         {editing?.is_active && (
-          <p className="mb-3 text-[11px] leading-relaxed text-slate-400">{DEACTIVATE_NOTE}</p>
+          <p className="mb-3 text-sm leading-relaxed text-slate-400">{DEACTIVATE_NOTE}</p>
         )}
 
         <div className="flex justify-end gap-2 pt-1">

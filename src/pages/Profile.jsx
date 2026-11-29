@@ -32,7 +32,7 @@ function StatusBadge({ status }) {
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs capitalize ${cls}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm capitalize ${cls}`}>
       {s}
     </span>
   )
@@ -178,7 +178,7 @@ export default function Profile() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Name */}
           <div>
-            <label className="text-xs sm:text-sm font-medium text-slate-400">Name</label>
+            <label className="text-sm sm:text-sm font-medium text-slate-400">Name</label>
             {editing === 'name' ? (
               <form onSubmit={handleNameSubmit} className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input
@@ -211,7 +211,7 @@ export default function Profile() {
                 <p className="text-base text-slate-100">{isAdminAccount(profile) ? 'Admin' : (displayName(profile) || '—')}</p>
                 <button
                   onClick={() => { closeEditor(); setEditing('name'); setNameValue(profile.full_name || '') }}
-                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
+                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm text-indigo-500 hover:bg-indigo-500/30"
                 >
                   Change Name
                 </button>
@@ -221,7 +221,7 @@ export default function Profile() {
 
           {/* Phone */}
           <div>
-            <label className="text-xs sm:text-sm font-medium text-slate-400">Phone Number</label>
+            <label className="text-sm sm:text-sm font-medium text-slate-400">Phone Number</label>
             {editing === 'phone' ? (
               <form onSubmit={handlePhoneSubmit} className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input
@@ -254,7 +254,7 @@ export default function Profile() {
                 <p className="text-base text-slate-100">{profilePhone(profile) || '—'}</p>
                 <button
                   onClick={() => { closeEditor(); setEditing('phone'); setPhoneValue(profilePhone(profile)) }}
-                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
+                  className="rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm text-indigo-500 hover:bg-indigo-500/30"
                 >
                   Change Phone Number
                 </button>
@@ -265,7 +265,7 @@ export default function Profile() {
           {/* Login Email — admin only (sales/partner log in by phone) */}
           {profile.role === 'admin' && (
             <div className="sm:col-span-2">
-              <label className="text-xs sm:text-sm font-medium text-slate-400">Login Email</label>
+              <label className="text-sm sm:text-sm font-medium text-slate-400">Login Email</label>
               {editing === 'email' ? (
                 <form onSubmit={handleEmailSubmit} className="mt-2 flex flex-col gap-2 sm:flex-row">
                   <input
@@ -299,13 +299,13 @@ export default function Profile() {
                   <p className="break-all text-base text-slate-100">{profile.email || '—'}</p>
                   <button
                     onClick={() => { closeEditor(); setEditing('email'); setEmailValue(profile.email || '') }}
-                    className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
+                    className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm text-indigo-500 hover:bg-indigo-500/30"
                   >
                     Change Email
                   </button>
                 </div>
               )}
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-sm text-slate-400">
                 The new email applies once an approver confirms the request.
               </p>
             </div>
@@ -313,13 +313,13 @@ export default function Profile() {
 
           {/* Role (read-only) */}
           <div>
-            <label className="text-xs sm:text-sm font-medium text-slate-400">Role</label>
+            <label className="text-sm sm:text-sm font-medium text-slate-400">Role</label>
             <p className="mt-1 text-base capitalize text-slate-100">{profile.role || '—'}</p>
           </div>
 
           {/* Status (read-only) */}
           <div>
-            <label className="text-xs sm:text-sm font-medium text-slate-400">Status</label>
+            <label className="text-sm sm:text-sm font-medium text-slate-400">Status</label>
             <div className="mt-1.5">
               <StatusBadge status={profile.status || 'active'} />
             </div>
@@ -340,7 +340,7 @@ export default function Profile() {
           {editing !== 'password' && (
             <button
               onClick={() => { closeEditor(); setEditing('password') }}
-              className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-xs text-indigo-500 hover:bg-indigo-500/30"
+              className="flex-shrink-0 rounded-lg bg-indigo-500/20 px-3 py-1.5 text-sm text-indigo-500 hover:bg-indigo-500/30"
             >
               Change Password
             </button>

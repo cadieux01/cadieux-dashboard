@@ -73,7 +73,23 @@ export default function RegisterOrder() {
         setLines(emptyOrderLines(cat))
         setPartners(ps)
       } catch (e) {
-        if (alive) setError(e.message || 'Could not load the catalogue.')
+        // The raw error used to go straight to the banner, so an unreachable
+        // Supabase rendered the literal string "TypeError: Failed to fetch" to
+        // a sales user mid-order. That is a network fault, not something they
+        // can act on, and it says nothing about what is broken or what to do.
+        //
+        // This is NOT demo-mode logic: getCatalog() reads public.products at
+        // runtime and does not check demo mode — only AuthContext does — so on
+        // the deployed site the anon key reads the catalogue normally. The
+        // fault is reachability, which is why the message talks about the
+        // connection rather than the mode.
+        if (!alive) return
+        const offline = e instanceof TypeError || /failed to fetch|networkerror/i.test(e?.message || '')
+        setError(
+          offline
+            ? 'Catalogue unavailable — could not reach the product catalogue. An order cannot be priced without it. Check the connection and refresh.'
+            : e.message || 'Could not load the catalogue.',
+        )
       } finally {
         if (alive) setLoading(false)
       }

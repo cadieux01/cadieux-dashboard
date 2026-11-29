@@ -183,7 +183,7 @@ export default function OverviewAssigned() {
             type="button"
             onClick={exportCsv}
             disabled={rows.length === 0}
-            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
+            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-sm font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
           >
             Export CSV
           </button>
@@ -223,11 +223,11 @@ export default function OverviewAssigned() {
             <table className="dashboard-table min-w-full">
               <thead className="sticky top-0 bg-[#F0EBE3]">
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Multi-Grain</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Plain</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Total</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Multi-Grain</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Plain</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -245,7 +245,7 @@ export default function OverviewAssigned() {
               </tbody>
               <tfoot>
                 <tr className="bg-[#F0EBE3]">
-                  <td colSpan={2} className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Total</td>
+                  <td colSpan={2} className="px-3 py-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Total</td>
                   <td className="px-3 py-2 text-right font-semibold text-emerald-300">{totals.mg.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right font-semibold text-amber-200">{totals.plain.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right font-semibold text-slate-100">{totals.total.toLocaleString()}</td>
@@ -260,19 +260,19 @@ export default function OverviewAssigned() {
               <div key={a.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <Link to={`/admin/partner/${a.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{a.partner_name}</Link>
-                  <p className="text-xs text-slate-400">{formatDateDDMMYY(a.date_assigned)}</p>
+                  <p className="text-sm text-slate-400">{formatDateDDMMYY(a.date_assigned)}</p>
                 </div>
-                <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                <div className="mt-2 grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">MG</p>
+                    <p className="text-sm uppercase tracking-[0.16em] text-slate-400">MG</p>
                     <p className="font-semibold text-emerald-200">{a.multigrain_assigned}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Plain</p>
+                    <p className="text-sm uppercase tracking-[0.16em] text-slate-400">Plain</p>
                     <p className="font-semibold text-amber-100">{a.plain_assigned}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">Total</p>
+                    <p className="text-sm uppercase tracking-[0.16em] text-slate-400">Total</p>
                     <p className="font-semibold text-slate-100">{a.total}</p>
                   </div>
                 </div>

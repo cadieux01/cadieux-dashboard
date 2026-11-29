@@ -100,7 +100,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
     <section className="dashboard-panel flex flex-col overflow-hidden rounded-[32px] p-5 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">Performance</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Performance</p>
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em] text-slate-100">
             Partner Performance
           </h2>
@@ -134,65 +134,69 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
 
             return (
               <div key={p.id} className="relative border-b border-[#E8E0D4] py-2">
-                <p className="mb-1 text-[12px] font-semibold text-[#1A2B1F] sm:text-[13px]">{p.name}</p>
+                <p className="mb-1 text-sm font-semibold text-[#1A2B1F] sm:text-sm">{p.name}</p>
 
-                <div
-                  className="relative mb-1 h-4 w-full overflow-hidden rounded bg-[#F0EBE3] sm:h-5"
-                  onMouseEnter={() => setHover({ id: p.id, kind: 'sold' })}
-                  onMouseLeave={() => setHover(null)}
-                >
+                {/* The value label sits BESIDE the track, never on the fill. It used to be
+                    rendered inside the bar in cream on an inline #10b981, which measured
+                    2.28:1 (sold) and 3.38:1 (retracted) at 11px on the landing screen. The
+                    fill colours are inline, so no @theme token reaches them and no static
+                    scan can see them. Outside the track the label is dark on the white card
+                    at 8.6:1 and cannot regress when someone retunes a hue. It also collapses
+                    the two code paths this had — label inside when the bar was wide, outside
+                    when it was narrow — into one. */}
+                <div className="mb-1 flex items-center gap-2">
                   <div
-                    className="flex h-full items-center rounded px-2 text-[10px] font-semibold text-[#fbf3d4] transition-[width] duration-500 ease-out sm:text-[11px]"
-                    style={{
-                      width: `${Math.max(soldPct, p.totalSold > 0 ? 6 : 0)}%`,
-                      backgroundColor: '#10b981',
-                      whiteSpace: 'nowrap',
-                    }}
+                    className="relative h-4 flex-1 overflow-hidden rounded bg-[#F0EBE3] sm:h-5"
+                    onMouseEnter={() => setHover({ id: p.id, kind: 'sold' })}
+                    onMouseLeave={() => setHover(null)}
                   >
-                    {soldPct >= 18 && <span>{p.totalSold} units</span>}
+                    <div
+                      className="h-full rounded transition-[width] duration-500 ease-out"
+                      style={{
+                        width: `${Math.max(soldPct, p.totalSold > 0 ? 6 : 0)}%`,
+                        backgroundColor: '#10b981',
+                      }}
+                    />
                   </div>
-                  {soldPct < 18 && p.totalSold > 0 && (
-                    <span
-                      className="absolute top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-300 sm:text-[11px]"
-                      style={{ left: `calc(${Math.max(soldPct, 6)}% + 6px)` }}
-                    >
-                      {p.totalSold} units
-                    </span>
-                  )}
+                  <span className="shrink-0 text-sm font-semibold text-slate-300 tabular-nums">
+                    {p.totalSold} units
+                  </span>
                 </div>
 
-                <div
-                  className="relative h-4 w-full overflow-hidden rounded bg-[#F0EBE3] sm:h-5"
-                  onMouseEnter={() => setHover({ id: p.id, kind: 'retracted' })}
-                  onMouseLeave={() => setHover(null)}
-                >
+                {/* The value label sits BESIDE the track, never on the fill. It used to be
+                    rendered inside the bar in cream on an inline #ef4444, which measured
+                    2.28:1 (sold) and 3.38:1 (retracted) at 11px on the landing screen. The
+                    fill colours are inline, so no @theme token reaches them and no static
+                    scan can see them. Outside the track the label is dark on the white card
+                    at 8.6:1 and cannot regress when someone retunes a hue. It also collapses
+                    the two code paths this had — label inside when the bar was wide, outside
+                    when it was narrow — into one. */}
+                <div className="flex items-center gap-2">
                   <div
-                    className="flex h-full items-center rounded px-2 text-[10px] font-semibold text-[#fbf3d4] transition-[width] duration-500 ease-out sm:text-[11px]"
-                    style={{
-                      width: `${Math.max(retPct, p.totalRetracted > 0 ? 6 : 0)}%`,
-                      backgroundColor: '#ef4444',
-                      whiteSpace: 'nowrap',
-                    }}
+                    className="relative h-4 flex-1 overflow-hidden rounded bg-[#F0EBE3] sm:h-5"
+                    onMouseEnter={() => setHover({ id: p.id, kind: 'retracted' })}
+                    onMouseLeave={() => setHover(null)}
                   >
-                    {retPct >= 18 && <span>{p.totalRetracted} retracted</span>}
+                    <div
+                      className="h-full rounded transition-[width] duration-500 ease-out"
+                      style={{
+                        width: `${Math.max(retPct, p.totalRetracted > 0 ? 6 : 0)}%`,
+                        backgroundColor: '#ef4444',
+                      }}
+                    />
                   </div>
-                  {retPct < 18 && p.totalRetracted > 0 && (
-                    <span
-                      className="absolute top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-300 sm:text-[11px]"
-                      style={{ left: `calc(${Math.max(retPct, 6)}% + 6px)` }}
-                    >
-                      {p.totalRetracted} retracted
-                    </span>
-                  )}
+                  <span className="shrink-0 text-sm font-semibold text-slate-300 tabular-nums">
+                    {p.totalRetracted} retracted
+                  </span>
                 </div>
 
                 {(soldHovered || retHovered) && (
-                  <div className="pointer-events-none absolute right-2 top-[-6px] z-10 -translate-y-full rounded-lg border border-[#E8E0D4] bg-white px-3 py-2 text-xs shadow-[0_8px_24px_rgba(2,70,40,0.18)]">
+                  <div className="pointer-events-none absolute right-2 top-[-6px] z-10 -translate-y-full rounded-lg border border-[#E8E0D4] bg-white px-3 py-2 text-sm shadow-[0_8px_24px_rgba(2,70,40,0.18)]">
                     <p className="font-semibold text-[#1A2B1F]">
                       {p.name}{retHovered ? ' — Retracted' : ''}
                     </p>
                     {soldHovered ? (
-                      <div className="mt-1.5 space-y-0.5 text-[11px] text-[#5C6D62]">
+                      <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
                         <div className="flex justify-between gap-6">
                           <span className="text-[#7c8a9a]">Total Sold</span>
                           <span>{p.totalSold} units</span>
@@ -203,7 +207,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-1.5 space-y-0.5 text-[11px] text-[#5C6D62]">
+                      <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
                         <div className="flex justify-between gap-6">
                           <span className="text-[#7c8a9a]">Total Retracted</span>
                           <span>{p.totalRetracted} units</span>
@@ -237,7 +241,7 @@ function TopPartnersSection({ rankings }) {
   return (
     <section className="dashboard-panel flex flex-col overflow-hidden rounded-[32px] p-5 sm:p-6">
       <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">Rank</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-400">Rank</p>
         <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.04em] text-slate-100">Top partners</h2>
       </div>
 
@@ -264,13 +268,13 @@ function TopPartnersSection({ rankings }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-slate-100">{trainer.trainer_name}</p>
-                  <p className="truncate text-xs text-slate-400">{trainer.trainer_contact || 'No contact added'}</p>
+                  <p className="truncate text-sm text-slate-400">{trainer.trainer_contact || 'No contact added'}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-semibold text-emerald-100">
                     {trainer.total_units_sold.toLocaleString()} sold
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-slate-400">
                     {trainer.total_units_assigned.toLocaleString()} assigned
                   </p>
                 </div>
@@ -356,7 +360,7 @@ function AgentInsightsSection({ agentId }) {
       <div className="mb-5 flex items-center gap-2">
         <span className="text-lg" aria-hidden>🎯</span>
         <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Your sales analytics</h2>
-        <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Only you</span>
+        <span className="ml-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">Only you</span>
       </div>
 
       {loading ? (
@@ -382,21 +386,21 @@ function AgentInsightsSection({ agentId }) {
                     <p className="text-sm font-bold text-emerald-300">{variant.sold} sold</p>
                   </div>
                   {variant.partners.length === 0 ? (
-                    <p className="text-xs text-slate-400">No sales for this edition yet.</p>
+                    <p className="text-sm text-slate-400">No sales for this edition yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {variant.partners.map((p, i) => {
                         const pct = max > 0 ? Math.max((p.sold / max) * 100, 8) : 0
                         return (
                           <div key={i}>
-                            <div className="mb-0.5 flex items-center justify-between gap-2 text-xs">
+                            <div className="mb-0.5 flex items-center justify-between gap-2 text-sm">
                               <span className="truncate font-medium text-slate-200">{p.name}</span>
                               <span className="flex-shrink-0 font-semibold text-slate-100">{p.sold} units</span>
                             </div>
                             <div className="h-2.5 w-full overflow-hidden rounded bg-[#F0EBE3]">
                               <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: '#10b981' }} />
                             </div>
-                            {fmtRange(p) && <p className="mt-0.5 text-[11px] text-slate-400">{fmtRange(p)}</p>}
+                            {fmtRange(p) && <p className="mt-0.5 text-sm text-slate-400">{fmtRange(p)}</p>}
                           </div>
                         )
                       })}
@@ -701,13 +705,13 @@ export default function Sales() {
 
         <div className="dashboard-panel flex items-center justify-between gap-4 rounded-2xl px-4 py-3 xl:max-w-md">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Top contributor</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Top contributor</p>
             <p className="mt-0.5 truncate font-display text-lg font-semibold tracking-[-0.03em] text-slate-100">
               {summary.topPartner?.trainer_name || 'No activity yet'}
             </p>
           </div>
           <div className="flex-shrink-0 rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-right">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Sell-through</p>
+            <p className="text-sm uppercase tracking-[0.18em] text-slate-400">Sell-through</p>
             <p className="text-base font-semibold text-[#024628]">
               {summary.sellThrough.toFixed(1)}%
             </p>
@@ -791,7 +795,7 @@ export default function Sales() {
             <div className="mb-5 flex items-center gap-2">
               <span className="text-lg" aria-hidden>📊</span>
               <h2 className="font-display text-xl font-semibold tracking-[-0.03em] text-slate-100 sm:text-2xl">Edition Performance</h2>
-              <span className="ml-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Tap an edition</span>
+              <span className="ml-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">Tap an edition</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[
@@ -806,7 +810,7 @@ export default function Sales() {
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: v.color }} />
                     <p className="text-sm font-semibold text-slate-100">{v.label}</p>
-                    <span className="ml-auto text-[11px] font-semibold text-slate-400">View →</span>
+                    <span className="ml-auto text-sm font-semibold text-slate-400">View →</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-sm">
                     <div className="flex items-center justify-between">

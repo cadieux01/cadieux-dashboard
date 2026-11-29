@@ -367,12 +367,12 @@ export default function SalesExec() {
   const statusBadge = (status) => {
     const s = status || 'active'
     if (s === 'active') {
-      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Active</span>
+      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-sm text-emerald-300">Active</span>
     }
     if (s === 'inactive') {
-      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-700">Deactivated</span>
+      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-sm text-amber-700">Deactivated</span>
     }
-    return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400">Deleted</span>
+    return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm text-slate-400">Deleted</span>
   }
 
   // Reshare from the list: the plaintext password is gone, so we can only
@@ -444,16 +444,16 @@ export default function SalesExec() {
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
             <p className="font-semibold text-slate-100">{exec.full_name || 'N/A'}</p>
-            <p className="text-xs text-slate-400">📞 {execPhone(exec)}</p>
+            <p className="text-sm text-slate-400">📞 {execPhone(exec)}</p>
           </div>
           {statusBadge(exec.status)}
         </div>
-        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
+        <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-300">
           <span><span className="text-slate-400">Partners:</span> <span className="font-semibold text-slate-100">{s.partners}</span></span>
           <span><span className="text-slate-400">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
           <span><span className="text-slate-400">Closed:</span> <span className="font-semibold text-emerald-300">{s.closed}</span></span>
         </div>
-        <div className="mb-2 text-xs text-slate-400">
+        <div className="mb-2 text-sm text-slate-400">
           {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
           {exec.notes ? ` · ${exec.notes}` : ''}
         </div>
@@ -584,14 +584,14 @@ export default function SalesExec() {
             <table className="w-full">
               <thead className="bg-slate-800/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Name</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Phone</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Status</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Partners</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Assigned</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Closed</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-400">Notes</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-slate-400">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium uppercase tracking-wider text-slate-400">Name</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium uppercase tracking-wider text-slate-400">Phone</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium uppercase tracking-wider text-slate-400">Status</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium uppercase tracking-wider text-slate-400">Partners</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium uppercase tracking-wider text-slate-400">Assigned</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium uppercase tracking-wider text-slate-400">Closed</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium uppercase tracking-wider text-slate-400">Notes</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium uppercase tracking-wider text-slate-400">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -609,7 +609,7 @@ export default function SalesExec() {
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-slate-100">{exec.full_name || 'N/A'}</p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-sm text-slate-400">
                             {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
                           </p>
                         </div>
@@ -630,7 +630,7 @@ export default function SalesExec() {
                 })}
                 {filteredExecs.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
+                    <td colSpan="8" className="px-6 py-8 text-left sm:text-center text-slate-400">
                       No agent accounts found.
                     </td>
                   </tr>
@@ -733,7 +733,7 @@ export default function SalesExec() {
         return (
           <Modal isOpen={true} onClose={() => setStatsForId(null)} title={exec.full_name || 'Agent'}>
             <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">
                   <p className="text-slate-400">Phone</p>
                   <p className="text-slate-200">{execPhone(exec)}</p>
@@ -760,8 +760,8 @@ export default function SalesExec() {
 
               {isDemo && demoPartners.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partners under this agent</p>
-                  <div className="space-y-1 text-xs">
+                  <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partners under this agent</p>
+                  <div className="space-y-1 text-sm">
                     {demoPartners.map((p) => (
                       <div key={p.id} className="flex justify-between rounded border border-slate-800 bg-slate-900 px-2.5 py-1.5">
                         <span className="text-slate-200">{p.full_name}</span>
@@ -774,7 +774,7 @@ export default function SalesExec() {
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-400">
+              <p className="text-sm text-slate-400">
                 Tip: Full per-partner stats and monthly performance chart open in the Eye/Edit dialog.
               </p>
             </div>

@@ -100,7 +100,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
   return (
     <div className={CARD}>
       <h2 className="mb-1 text-lg font-semibold text-slate-100">Expired &amp; unsold</h2>
-      <p className="mb-4 text-xs text-slate-400">
+      <p className="mb-4 text-sm text-slate-400">
         Stock whose shelf life ran out while still in your hand. It stays your responsibility — it doesn&apos;t disappear.
       </p>
 
@@ -119,7 +119,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {h.units} × {h.variant_label || VARIANTS[h.variant]?.short || h.variant}
                 </p>
-                <p className="text-xs text-rose-400">
+                <p className="text-sm text-rose-400">
                   Batch #{h.batch.batch_number} · <span className="font-semibold">EXPIRED</span>
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
                   type="button"
                   onClick={() => record(h)}
                   disabled={busyId === h.batch.id}
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-[#fbf3d4] hover:bg-rose-500 disabled:opacity-50"
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-semibold text-[#fbf3d4] hover:bg-rose-500 disabled:opacity-50"
                 >
                   {busyId === h.batch.id ? '…' : 'Record as unsold'}
                 </button>
@@ -154,13 +154,13 @@ export default function AgentUnsold({ agentId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {u.units} × {u.variant_label || VARIANTS[u.variant]?.short || u.variant}
                 </p>
-                <p className="text-xs text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
-                <p className="mt-0.5 text-xs font-semibold text-rose-400">
+                <p className="text-sm text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
+                <p className="mt-0.5 text-sm font-semibold text-rose-400">
                   {u.batch ? `Batch #${u.batch.batch_number} · ` : ''}
                   {fmtBatchLeft(u.batch ? batchMsLeft(u.batch.expiry_at, now) : null) || u.reason.toUpperCase()}
                 </p>
               </div>
-              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-xs font-semibold uppercase text-rose-600">
+              <span className="flex-shrink-0 rounded bg-rose-500/15 px-2 py-0.5 text-sm font-semibold uppercase text-rose-600">
                 {u.reason}
               </span>
             </div>

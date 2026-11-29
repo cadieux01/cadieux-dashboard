@@ -179,9 +179,9 @@ function renderBatchSection({
     <div>
       <div className="mb-2 flex items-center gap-2">
         <span className={`h-2 w-2 rounded-full ${dotCls}`} />
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-200">{title}</p>
-        <p className="text-xs text-slate-400">· {caption}</p>
-        <span className={`ml-auto text-xs font-semibold tabular-nums ${countCls}`}>
+        <p className="text-sm font-semibold uppercase tracking-wide text-slate-200">{title}</p>
+        <p className="text-sm text-slate-400">· {caption}</p>
+        <span className={`ml-auto text-sm font-semibold tabular-nums ${countCls}`}>
           {batches.length} entr{batches.length === 1 ? 'y' : 'ies'} · {unitsTotal} unit
           {unitsTotal === 1 ? '' : 's'} remaining
         </span>
@@ -194,7 +194,7 @@ function renderBatchSection({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[48rem] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-400">
+              <tr className="border-b border-slate-800 text-left text-sm uppercase tracking-wide text-slate-400">
                 <th className="py-2 pr-3 font-medium">Stock #</th>
                 <th className="py-2 pr-3 font-medium">Edition</th>
                 <th className="py-2 pr-3 font-medium">Units</th>
@@ -244,7 +244,7 @@ function renderBatchSection({
                             <button
                               type="button"
                               onClick={() => onArchiveClick(b)}
-                              className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
+                              className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 text-sm font-semibold text-rose-200 hover:bg-rose-500/20"
                               title="Archive (only for stock created by mistake)"
                             >
                               Archive
@@ -253,7 +253,7 @@ function renderBatchSection({
                           <button
                             type="button"
                             onClick={() => (editId === b.id ? setEditId(null) : openEdit(b))}
-                            className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                            className="rounded-md bg-slate-800 px-2.5 py-1 text-sm font-semibold text-slate-200 hover:bg-slate-700"
                           >
                             {editId === b.id ? 'Close' : 'Edit'}
                           </button>
@@ -268,7 +268,7 @@ function renderBatchSection({
                             className="space-y-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3"
                           >
                             <div>
-                              <label className="mb-1 block text-xs text-slate-400">Quantity</label>
+                              <label className="mb-1 block text-sm text-slate-400">Quantity</label>
                               <input
                                 type="number"
                                 min="1"
@@ -833,14 +833,14 @@ export default function CentralStock({ embedded = false }) {
             <div className="grid grid-cols-2 gap-3">
               {VARIANT_KEYS.map((v) => (
                 <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
-                  <p className="text-xs uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
+                  <p className="text-sm uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
                   <p className="mt-1 font-display text-3xl font-bold text-slate-100">
                     {shelf[v]} <span className="text-base font-normal text-slate-400">day{shelf[v] === 1 ? '' : 's'}</span>
                   </p>
                   <button
                     type="button"
                     onClick={() => openShelf(v)}
-                    className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                    className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-700"
                   >
                     Edit
                   </button>
@@ -861,7 +861,7 @@ export default function CentralStock({ embedded = false }) {
                   className="dashboard-input"
                   placeholder="Days"
                 />
-                <p className="text-xs text-slate-400">Changing this recomputes every {VARIANTS[shelfEdit]?.short || shelfEdit} stock entry&apos;s expiry.</p>
+                <p className="text-sm text-slate-400">Changing this recomputes every {VARIANTS[shelfEdit]?.short || shelfEdit} stock entry&apos;s expiry.</p>
                 {shelfErr && <p className="text-sm font-semibold text-rose-400">{shelfErr}</p>}
                 <div className="flex gap-2">
                   <button type="submit" disabled={shelfBusy} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-[#fbf3d4] hover:bg-emerald-500 disabled:opacity-50">
@@ -885,7 +885,7 @@ export default function CentralStock({ embedded = false }) {
               <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-slate-100">Unit price</h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-sm text-slate-400">
                     Price shown on sell forms and charged when a sale is recorded. Changes take effect on the next form mount.
                   </p>
                 </div>
@@ -895,11 +895,11 @@ export default function CentralStock({ embedded = false }) {
                   const row = priceSettings[v]
                   return (
                     <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
-                      <p className="text-xs uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
+                      <p className="text-sm uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
                       <p className="mt-1 font-display text-3xl font-bold text-slate-100">
                         ₹{row?.unit_price} <span className="text-base font-normal text-slate-400">/ unit</span>
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-sm text-slate-400">
                         {row?.updated_at
                           ? `Updated ${formatDateTimeDDMMYY(row.updated_at)}${row.updated_by_name ? ` by ${row.updated_by_name}` : ''}`
                           : 'Never edited (default)'}
@@ -907,7 +907,7 @@ export default function CentralStock({ embedded = false }) {
                       <button
                         type="button"
                         onClick={() => openPrice(v)}
-                        className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                        className="mt-3 rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-700"
                       >
                         Edit
                       </button>
@@ -933,11 +933,11 @@ export default function CentralStock({ embedded = false }) {
                       placeholder="Unit price (₹)"
                     />
                   </div>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-slate-400">
                     Current: ₹{priceSettings[priceEdit]?.unit_price ?? '—'}. Every open sell form keeps its already-loaded price for that session; new mounts pick up the new price.
                   </p>
                   {priceConfirm && !priceErr && (
-                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs font-semibold text-amber-700">
+                    <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm font-semibold text-amber-700">
                       Confirm: set {VARIANTS[priceEdit]?.short || priceEdit} price to ₹{Number(priceValue) || 0}
                       {priceSettings[priceEdit]?.unit_price != null ? ` (was ₹${priceSettings[priceEdit].unit_price})` : ''}? Click Save again to apply.
                     </p>
@@ -976,7 +976,7 @@ export default function CentralStock({ embedded = false }) {
                 <h2 className="text-lg font-semibold text-slate-100">
                   {showArchived ? 'Archived stock' : 'Stock'}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-sm text-slate-400">
                   {showArchived
                     ? 'Entries removed from circulation (created by mistake). Not counted in At Hand / Dispatched / Sold Out / Expired.'
                     : 'Four lifecycle tabs — units reconcile per-edition against lifetime quantity'}
@@ -988,7 +988,7 @@ export default function CentralStock({ embedded = false }) {
                     key={f}
                     type="button"
                     onClick={() => setFilter(f)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
                       filter === f ? 'bg-emerald-600 text-[#fbf3d4]' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
@@ -998,7 +998,7 @@ export default function CentralStock({ embedded = false }) {
                 <button
                   type="button"
                   onClick={() => setPrintOpen(true)}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-800"
                 >
                   Print
                 </button>
@@ -1006,7 +1006,7 @@ export default function CentralStock({ embedded = false }) {
                   <button
                     type="button"
                     onClick={() => setShowArchived((v) => !v)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
                       showArchived
                         ? 'bg-rose-600 text-[#fbf3d4] hover:bg-rose-500'
                         : 'border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
@@ -1027,7 +1027,7 @@ export default function CentralStock({ embedded = false }) {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[48rem] border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-slate-800 text-left text-xs uppercase tracking-wide text-slate-400">
+                      <tr className="border-b border-slate-800 text-left text-sm uppercase tracking-wide text-slate-400">
                         <th className="py-2 pr-3 font-medium">Stock #</th>
                         <th className="py-2 pr-3 font-medium">Edition</th>
                         <th className="py-2 pr-3 font-medium">Quantity</th>
@@ -1056,7 +1056,7 @@ export default function CentralStock({ embedded = false }) {
                             <button
                               type="button"
                               onClick={() => openUnarchive(b)}
-                              className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 hover:bg-emerald-500/20"
+                              className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-sm font-semibold text-emerald-600 hover:bg-emerald-500/20"
                             >
                               Unarchive
                             </button>
@@ -1089,13 +1089,13 @@ export default function CentralStock({ embedded = false }) {
                   >
                     <div className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full ${meta.dotCls}`} />
-                      <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-slate-200">
+                      <p className="truncate text-sm font-semibold uppercase tracking-wide text-slate-200">
                         {meta.label}
                       </p>
                     </div>
                     <p className={`mt-0.5 font-display text-2xl font-bold tabular-nums ${meta.countCls}`}>
                       {tabTotals[k]}
-                      <span className="ml-1 text-xs font-normal text-slate-400">unit{tabTotals[k] === 1 ? '' : 's'}</span>
+                      <span className="ml-1 text-sm font-normal text-slate-400">unit{tabTotals[k] === 1 ? '' : 's'}</span>
                     </p>
                   </button>
                 )
@@ -1163,7 +1163,7 @@ export default function CentralStock({ embedded = false }) {
                 <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-rose-200">
                   This stock entry has already been assigned or sold and cannot be archived.
                 </p>
-                <ul className="ml-4 list-disc text-xs text-slate-400">
+                <ul className="ml-4 list-disc text-sm text-slate-400">
                   {archiveBlocked.tables.map((t) => (
                     <li key={t.table}>
                       <span className="text-slate-300">{t.table}</span>: {t.count} row{t.count === 1 ? '' : 's'}
@@ -1189,7 +1189,7 @@ export default function CentralStock({ embedded = false }) {
                   by mistake — nothing assigned or sold — can be archived. You can unarchive later.
                 </p>
                 <div>
-                  <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">
+                  <label className="mb-1 block text-sm uppercase tracking-wide text-slate-400">
                     Reason (optional)
                   </label>
                   <textarea
@@ -1271,7 +1271,7 @@ export default function CentralStock({ embedded = false }) {
       >
         <div className="space-y-3 text-sm">
           <div>
-            <label className="mb-1 block text-xs uppercase tracking-wide text-slate-400">Range</label>
+            <label className="mb-1 block text-sm uppercase tracking-wide text-slate-400">Range</label>
             <div className="flex flex-wrap gap-1.5">
               {[
                 { k: 'today',  l: 'Today' },
@@ -1282,7 +1282,7 @@ export default function CentralStock({ embedded = false }) {
                   key={opt.k}
                   type="button"
                   onClick={() => setPrintPreset(opt.k)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
                     printPreset === opt.k
                       ? 'bg-emerald-600 text-[#fbf3d4]'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -1297,7 +1297,7 @@ export default function CentralStock({ embedded = false }) {
           {printPreset === 'custom' && (
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">From</label>
+                <label className="mb-1 block text-sm text-slate-400">From</label>
                 <input
                   type="date"
                   value={printFrom}
@@ -1306,7 +1306,7 @@ export default function CentralStock({ embedded = false }) {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">To</label>
+                <label className="mb-1 block text-sm text-slate-400">To</label>
                 <input
                   type="date"
                   value={printTo}

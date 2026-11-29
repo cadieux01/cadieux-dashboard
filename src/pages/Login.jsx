@@ -274,7 +274,7 @@ export default function Login() {
                 </svg>
                 <div>
                   <p className="text-amber-700 text-sm font-medium">Supabase missing</p>
-                  <p className="text-amber-700 text-xs mt-1">Add `.env` keys.</p>
+                  <p className="text-amber-700 text-sm mt-1">Add `.env` keys.</p>
                 </div>
               </div>
             </div>
@@ -374,7 +374,7 @@ export default function Login() {
           </div>
 
           <div className="mt-6 pt-6 border-t border-slate-800">
-            <p className="text-xs text-slate-400 text-center">
+            <p className="text-sm text-slate-400 text-center">
               Authorized personnel only
             </p>
           </div>
@@ -466,7 +466,7 @@ export default function Login() {
                       className="w-full px-4 py-3 bg-white border border-[#D1C9BC] rounded-lg text-[#1A2B1F] placeholder-[#8A9890] focus:outline-none focus:ring-2 focus:ring-[#024628] focus:border-transparent transition-all"
                       placeholder="At least 10 characters"
                     />
-                    <p className="mt-1 text-xs text-[#8A9890]">
+                    <p className="mt-1 text-sm text-[#8A9890]">
                       Minimum 10 characters, with a letter and a number.
                     </p>
                   </div>

@@ -29,13 +29,13 @@ function VariantRows({ split, scope }) {
           <div key={k} className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium text-slate-200">{VARIANTS[k].short}</span>
-              <span className="text-xs text-slate-400">{v.units} sold · {inr(v.gross)} gross</span>
+              <span className="text-sm text-slate-400">{v.units} sold · {inr(v.gross)} gross</span>
             </div>
-            <div className="mt-1 flex items-center justify-between text-xs">
+            <div className="mt-1 flex items-center justify-between text-sm">
               <span className="text-emerald-300">{scope === 'partner' ? 'You earned' : 'Partner share'}</span>
               <span className="font-mono font-semibold text-emerald-300">{inr(v.earned)}</span>
             </div>
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <span className="text-amber-200">{scope === 'partner' ? 'Send to company' : 'Owed to company'}</span>
               <span className="font-mono font-semibold text-amber-200">{inr(v.owed)}</span>
             </div>
@@ -50,15 +50,15 @@ function TotalsBlock({ totals, scope }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2.5 text-center">
-        <div className="text-[10px] uppercase tracking-wider text-slate-400">{scope === 'partner' ? 'Gross sales' : 'Total revenue'}</div>
+        <div className="text-sm uppercase tracking-wider text-slate-400">{scope === 'partner' ? 'Gross sales' : 'Total revenue'}</div>
         <div className="mt-1 font-mono text-base font-semibold text-slate-100">{inr(totals.gross)}</div>
       </div>
       <div className="rounded-lg border border-emerald-700/40 bg-emerald-500/10 px-3 py-2.5 text-center">
-        <div className="text-[10px] uppercase tracking-wider text-emerald-300/80">{scope === 'partner' ? 'You earned' : 'Partner share'}</div>
+        <div className="text-sm uppercase tracking-wider text-emerald-300/80">{scope === 'partner' ? 'You earned' : 'Partner share'}</div>
         <div className="mt-1 font-mono text-base font-semibold text-emerald-300">{inr(totals.earned)}</div>
       </div>
       <div className="rounded-lg border border-amber-700/40 bg-amber-500/10 px-3 py-2.5 text-center">
-        <div className="text-[10px] uppercase tracking-wider text-amber-200/80">{scope === 'partner' ? 'Send to company' : 'Company total'}</div>
+        <div className="text-sm uppercase tracking-wider text-amber-200/80">{scope === 'partner' ? 'Send to company' : 'Company total'}</div>
         <div className="mt-1 font-mono text-base font-semibold text-amber-200">{inr(totals.owed)}</div>
       </div>
     </div>
@@ -107,18 +107,18 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-3 sm:p-4">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col text-xs text-slate-400">
+        <label className="flex flex-col text-sm text-slate-400">
           From
           <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="dashboard-input mt-1 text-sm" />
         </label>
-        <label className="flex flex-col text-xs text-slate-400">
+        <label className="flex flex-col text-sm text-slate-400">
           To
           <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="dashboard-input mt-1 text-sm" />
         </label>
         <button
           type="button"
           onClick={setCycle}
-          className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 transition-colors hover:border-slate-600"
+          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-slate-600"
         >
           Last {Number(payoutDays) > 0 ? payoutDays : 10}d
         </button>
@@ -132,7 +132,7 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
         </button>
       </div>
 
-      {err && <p className="mt-2 text-xs text-rose-200">{err}</p>}
+      {err && <p className="mt-2 text-sm text-rose-200">{err}</p>}
 
       {result && (
         <div className="mt-4 space-y-4">
@@ -144,7 +144,7 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
             <VariantRows split={result.totals.byVariant} scope={scope} />
           ) : (
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <h4 className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400">
                 Per partner ({result.partners.length})
               </h4>
               <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
@@ -152,17 +152,17 @@ export default function EarningsCalculator({ partnerId = null, payoutDays = null
                   <div key={p.id} className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium text-slate-100">{p.name}</span>
-                      <span className="text-xs text-slate-400">{p.units} sold · {inr(p.gross)}</span>
+                      <span className="text-sm text-slate-400">{p.units} sold · {inr(p.gross)}</span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-xs">
+                    <div className="mt-1 flex items-center justify-between text-sm">
                       <span className="text-emerald-300">Partner share</span>
                       <span className="font-mono font-semibold text-emerald-300">{inr(p.earned)}</span>
                     </div>
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-sm">
                       <span className="text-amber-200">Owes company</span>
                       <span className="font-mono font-semibold text-amber-200">{inr(p.owed)}</span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="mt-1 text-sm text-slate-400">
                       {['multigrain', 'plain'].map((k) => {
                         const v = p.byVariant[k]
                         if (!v || v.units <= 0) return null

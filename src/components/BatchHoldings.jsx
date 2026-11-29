@@ -69,7 +69,7 @@ export default function BatchHoldings({ agentId }) {
   return (
     <div className={CARD}>
       <h2 className="mb-1 text-lg font-semibold text-slate-100">Stock by batch (FIFO)</h2>
-      <p className="mb-4 text-xs text-slate-400">
+      <p className="mb-4 text-sm text-slate-400">
         Your in-hand stock, oldest first. Each lot carries the freshness clock from the batch it came from.
       </p>
 
@@ -89,7 +89,7 @@ export default function BatchHoldings({ agentId }) {
                   <p className="text-sm font-medium text-slate-100">
                     {h.units} × {h.variant_label || VARIANTS[h.variant]?.short || h.variant}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-slate-400">
                     {h.batch
                       ? `Batch #${h.batch.batch_number}`
                       : 'No batch · no expiry'}

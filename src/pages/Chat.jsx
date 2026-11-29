@@ -118,7 +118,7 @@ function StatusPill({ status }) {
   }
   const cls = map[s] || 'border-slate-600 bg-slate-800 text-slate-300'
   return (
-    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${cls}`}>
+    <span className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold uppercase tracking-wide ${cls}`}>
       {statusPlain(status)}
     </span>
   )
@@ -133,7 +133,7 @@ function WindowPill({ lastInboundAt, now }) {
   const remaining = fmtRemaining(windowMsLeft(lastInboundAt, now))
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+      className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold uppercase tracking-wide ${
         open
           ? 'border-emerald-500 bg-emerald-500/15 text-emerald-600'
           : 'border-slate-600 bg-slate-800 text-slate-300'
@@ -382,13 +382,13 @@ export default function Chat() {
               key={tab.key}
               type="button"
               onClick={() => setStatusFilter(tab.key)}
-              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors"
               style={style}
             >
               {tab.label}
               {showBadge && (
                 <span
-                  className="rounded-full px-1.5 text-[10px] font-bold"
+                  className="rounded-full px-1.5 text-sm font-bold"
                   style={{
                     background: active ? '#FFFFFF' : CX.needsRail,
                     color: active ? CX.needsRail : '#FFFFFF',
@@ -417,7 +417,7 @@ export default function Chat() {
             selectedId ? 'hidden' : 'block'
           }`}
         >
-          <div className="border-b border-slate-800 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+          <div className="border-b border-slate-800 px-3 py-2 text-sm font-semibold uppercase tracking-wider text-slate-300">
             {loadingList ? 'Loading…' : `${conversations.length} conversation${conversations.length === 1 ? '' : 's'}`}
           </div>
           <ul className="max-h-[70vh] divide-y divide-slate-800 overflow-y-auto">
@@ -452,17 +452,17 @@ export default function Chat() {
                           <span className="truncate text-sm font-semibold" style={{ color: CX.textMain }}>{name}</span>
                           <StatusPill status={c.status} />
                         </div>
-                        <div className="mt-0.5 truncate text-[11px]" style={{ color: CX.textMuted }}>
+                        <div className="mt-0.5 truncate text-sm" style={{ color: CX.textMuted }}>
                           {c.phone}
                           {c.customer?.full_name ? ` · ${c.customer.full_name}` : ''}
                         </div>
-                        <div className="mt-1 truncate text-xs" style={{ color: CX.textMain }}>
+                        <div className="mt-1 truncate text-sm" style={{ color: CX.textMain }}>
                           {c.last_message
                             ? `${c.last_message.direction === 'in' ? '↙' : '↗'} ${truncate(c.last_message.body, 60)}`
                             : 'No messages yet'}
                         </div>
                       </div>
-                      <div className="flex flex-col items-end gap-1 text-[10px]" style={{ color: CX.textMuted }}>
+                      <div className="flex flex-col items-end gap-1 text-sm" style={{ color: CX.textMuted }}>
                         <span>{formatWhen(c.last_message_at)}</span>
                       </div>
                     </div>
@@ -545,14 +545,14 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
               </span>
             </div>
             {conv?.phone && (
-              <div className="mt-1 text-xs text-slate-300">{conv.phone}</div>
+              <div className="mt-1 text-sm text-slate-300">{conv.phone}</div>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               {conv && <StatusPill status={conv.status} />}
               {conv && <WindowPill lastInboundAt={conv.last_inbound_at} now={now} />}
             </div>
             {conv?.last_handoff_at && (
-              <div className="mt-2 text-xs text-slate-300">
+              <div className="mt-2 text-sm text-slate-300">
                 <span className="font-semibold text-slate-100">{labelReason(conv.handoff_reason)}</span>{' '}
                 <span className="text-slate-400">· {formatWhen(conv.last_handoff_at)}</span>
               </div>
@@ -567,7 +567,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
           {tel && (
             <a
               href={tel}
-              className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500 bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500 bg-emerald-600 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-500"
             >
               <Phone size={13} />
               Call
@@ -578,7 +578,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
               type="button"
               onClick={onResolve}
               disabled={actionBusy}
-              className="inline-flex items-center gap-1.5 rounded-md border-2 px-3 py-2 text-xs font-bold disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border-2 px-3 py-2 text-sm font-bold disabled:opacity-50"
               style={{ background: CX.brandGreen, borderColor: CX.brandGreen, color: CX.brandCream }}
             >
               <CheckCircle2 size={13} />
@@ -590,7 +590,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
               type="button"
               onClick={onClose}
               disabled={actionBusy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-100 hover:border-slate-400 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-sm font-semibold text-slate-100 hover:border-slate-400 disabled:opacity-50"
             >
               Archive
             </button>
@@ -600,7 +600,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
               type="button"
               onClick={onReopen}
               disabled={actionBusy}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-100 hover:border-slate-400 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-sm font-semibold text-slate-100 hover:border-slate-400 disabled:opacity-50"
             >
               Reopen
             </button>
@@ -608,7 +608,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
           <button
             type="button"
             onClick={onRefresh}
-            className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-100 hover:border-slate-400"
+            className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-600 bg-slate-800 px-2.5 py-2 text-sm font-semibold text-slate-100 hover:border-slate-400"
             disabled={loading}
             aria-label="Refresh thread"
           >
@@ -695,13 +695,13 @@ function MessageBubble({ msg }) {
   return (
     <div className={`flex ${inbound ? 'justify-start' : 'justify-end'}`}>
       <div className={`flex max-w-[85%] flex-col ${inbound ? 'items-start' : 'items-end'}`}>
-        <span className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider" style={senderLabelStyle}>
+        <span className="mb-1 flex items-center gap-1 text-sm font-semibold uppercase tracking-wider" style={senderLabelStyle}>
           {isBot && <Bot size={10} />}
           {senderLabel}
         </span>
         <div className={`rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${bubbleCls}`} style={bubbleStyle}>
           <div className="whitespace-pre-wrap break-words leading-snug">{msg.body}</div>
-          <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] ${metaCls}`}>
+          <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 text-sm ${metaCls}`}>
             <span>{formatWhen(msg.sent_at || msg.created_at)}</span>
             {msg.status && !inbound && <span>· {msg.status}</span>}
           </div>
@@ -785,7 +785,7 @@ function ReplyBox({ conversationId, canReply, msLeft, tel, onSent }) {
           {tel && (
             <a
               href={tel}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-bold"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-sm font-bold"
               style={{ background: CX.brandGreen, borderColor: CX.brandGreen, color: '#FFFFFF' }}
             >
               <Phone size={13} />
@@ -849,7 +849,7 @@ function ReplyBox({ conversationId, canReply, msLeft, tel, onSent }) {
           {sending ? 'Sending…' : 'Send'}
         </button>
       </div>
-      <div className="mt-1.5 flex items-center justify-between text-[11px]" style={{ color: CX.textMuted }}>
+      <div className="mt-1.5 flex items-center justify-between text-sm" style={{ color: CX.textMuted }}>
         <span>Enter to send · Shift+Enter for a new line</span>
         <span>
           {status === 'sent' ? (

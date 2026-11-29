@@ -78,7 +78,7 @@ export default function OverviewSold() {
             type="button"
             onClick={exportCsv}
             disabled={rows.length === 0}
-            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
+            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-sm font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
           >
             Export CSV
           </button>
@@ -131,13 +131,13 @@ export default function OverviewSold() {
             <table className="dashboard-table min-w-full">
               <thead className="sticky top-0 bg-[#F0EBE3]">
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Customer</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Days</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Customer</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Revenue</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Days</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,17 +163,17 @@ export default function OverviewSold() {
               <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <Link to={`/admin/partner/${r.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{r.partner_name}</Link>
-                  <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
+                  <p className="text-sm text-slate-400">{formatDateDDMMYY(r.date)}</p>
                 </div>
-                <p className="mt-0.5 text-xs text-slate-400">to {r.customer}</p>
+                <p className="mt-0.5 text-sm text-slate-400">to {r.customer}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <VariantPill variant={r.variant} label={r.variant_label} />
-                  <span className="text-xs text-slate-400">·</span>
-                  <span className="text-xs font-semibold text-emerald-200">{r.units} units</span>
-                  <span className="text-xs text-slate-400">·</span>
-                  <span className="text-xs font-mono text-indigo-200">₹{r.revenue.toLocaleString()}</span>
-                  <span className="text-xs text-slate-400">·</span>
-                  <span className="text-xs text-slate-400">{r.days_to_sell}d to sell</span>
+                  <span className="text-sm text-slate-400">·</span>
+                  <span className="text-sm font-semibold text-emerald-200">{r.units} units</span>
+                  <span className="text-sm text-slate-400">·</span>
+                  <span className="text-sm font-mono text-indigo-200">₹{r.revenue.toLocaleString()}</span>
+                  <span className="text-sm text-slate-400">·</span>
+                  <span className="text-sm text-slate-400">{r.days_to_sell}d to sell</span>
                 </div>
               </div>
             ))}
@@ -198,7 +198,7 @@ function VariantBreakdownCard({ variant, units, total, revenue }) {
           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: isPlain ? ACCENT_CREAM : ACCENT_GREEN }} />
           <p className="font-semibold text-slate-100">{label}</p>
         </div>
-        {winner && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">Winner 🏆</span>}
+        {winner && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-sm font-semibold text-emerald-600">Winner 🏆</span>}
       </div>
       <div className="mt-3 space-y-1.5 text-sm">
         <div className="flex justify-between">

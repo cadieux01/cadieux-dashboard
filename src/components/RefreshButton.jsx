@@ -41,7 +41,7 @@ export default function RefreshButton({ onRefresh, loading = false }) {
 
   return (
     <div className="flex items-center gap-2">
-      {showUpdated && <span className="text-xs font-medium text-emerald-300">Updated</span>}
+      {showUpdated && <span className="text-sm font-medium text-emerald-300">Updated</span>}
       <button
         type="button"
         onClick={handleClick}

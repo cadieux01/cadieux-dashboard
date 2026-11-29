@@ -34,7 +34,7 @@ const ENTRY_META = {
 function Stat({ label, value, accent }) {
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2.5 text-center">
-      <p className="text-xs text-slate-400">{label}</p>
+      <p className="text-sm text-slate-400">{label}</p>
       <p className={`mt-0.5 font-display text-xl font-bold ${accent || 'text-slate-100'}`}>{value}</p>
     </div>
   )
@@ -147,9 +147,9 @@ export default function AgentUnits({ agentId, canManage = false }) {
 
       {/* Big total available */}
       <div className="mb-4 rounded-xl border border-emerald-600/40 bg-emerald-500/10 px-4 py-5 text-center">
-        <p className="text-xs uppercase tracking-wide text-emerald-300">Total Available Units</p>
+        <p className="text-sm uppercase tracking-wide text-emerald-300">Total Available Units</p>
         <p className="mt-1 font-display text-5xl font-bold text-emerald-300">{available}</p>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-sm text-slate-400">
           {VARIANTS.multigrain.short}: {byVariant.multigrain?.available || 0} ·{' '}
           {VARIANTS.plain.short}: {byVariant.plain?.available || 0}
         </p>
@@ -194,7 +194,7 @@ export default function AgentUnits({ agentId, canManage = false }) {
                 Record return
               </button>
               {available <= 0 && (
-                <p className="w-full text-xs text-amber-200">
+                <p className="w-full text-sm text-amber-200">
                   No available units. An admin must assign you stock before you can deliver to a partner.
                 </p>
               )}
@@ -298,17 +298,17 @@ export default function AgentUnits({ agentId, canManage = false }) {
                     {h.units} × {variantLabel(h.variant)}
                     {h.partner_name ? ` · ${h.partner_name}` : ''}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-slate-400">
                     {formatDateTimeDDMMYY(h.created_at)} · by {h.actor_name}
                   </p>
                   {h.batch_id ? (
                     batch ? (
-                      <p className={`mt-0.5 text-xs font-semibold ${expired ? 'text-rose-400' : ms != null && ms <= 86400000 ? 'text-amber-200' : 'text-emerald-300'}`}>
+                      <p className={`mt-0.5 text-sm font-semibold ${expired ? 'text-rose-400' : ms != null && ms <= 86400000 ? 'text-amber-200' : 'text-emerald-300'}`}>
                         Batch #{batch.batch_number} · {fmtBatchLeft(ms)}
                       </p>
                     ) : null
                   ) : (
-                    <p className="mt-0.5 text-xs text-slate-400">No batch · no expiry</p>
+                    <p className="mt-0.5 text-sm text-slate-400">No batch · no expiry</p>
                   )}
                 </div>
                 <span className={`flex-shrink-0 font-mono text-sm font-semibold ${meta.cls}`}>

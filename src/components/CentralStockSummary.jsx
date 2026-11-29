@@ -83,7 +83,7 @@ const SECTIONS = [
 function VariantChip({ v, value, numberCls }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-[10px] uppercase tracking-wide text-slate-400">
+      <span className="text-sm uppercase tracking-wide text-slate-400">
         {VARIANTS[v]?.short || v}
       </span>
       <span className={`text-lg font-semibold tabular-nums ${numberCls}`}>
@@ -172,7 +172,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     <div className={CARD}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold text-slate-100">Central stock</h2>
-        <p className="text-xs text-slate-400">At Hand → Dispatched → Sold Out → Expired</p>
+        <p className="text-sm text-slate-400">At Hand → Dispatched → Sold Out → Expired</p>
       </div>
 
       <div className="space-y-3">
@@ -187,11 +187,11 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className={`h-2 w-2 rounded-full ${s.dotCls}`} />
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-200">
+                    <p className="text-sm font-semibold uppercase tracking-wide text-slate-200">
                       {s.label}
                     </p>
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                  <p className="mt-0.5 text-sm leading-snug text-slate-400">
                     {s.caption}
                   </p>
                 </div>
@@ -205,7 +205,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
                     />
                   ))}
                   <div className="border-l border-slate-800 pl-4">
-                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Total</p>
+                    <p className="text-sm uppercase tracking-wide text-slate-400">Total</p>
                     <p className={`font-display text-2xl font-bold tabular-nums ${s.numberCls}`}>
                       {total}
                     </p>
@@ -214,7 +214,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
               </div>
 
               {s.key === 'active' && reservedTotal > 0 && (
-                <p className="mt-2 text-[11px] leading-snug text-amber-200/80">
+                <p className="mt-2 text-sm leading-snug text-amber-200/80">
                   {reservedTotal} unit{reservedTotal === 1 ? '' : 's'} reserved by pending
                   assignments{reservedByVariant.multigrain > 0 || reservedByVariant.plain > 0 ? ' — ' : ''}
                   {reservedByVariant.multigrain > 0 && (

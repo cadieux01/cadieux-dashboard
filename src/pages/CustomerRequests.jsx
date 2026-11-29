@@ -42,7 +42,7 @@ function StatusBadge({ status }) {
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs capitalize ${cls}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm capitalize ${cls}`}>
       {s}
     </span>
   )
@@ -58,7 +58,7 @@ function TypeBadge({ type }) {
   const label =
     type === 'delivery_request' ? 'Pincode' : (type || 'delivery')
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs capitalize ${map[type] || 'border-slate-700 bg-slate-800 text-slate-400'}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm capitalize ${map[type] || 'border-slate-700 bg-slate-800 text-slate-400'}`}>
       {label}
     </span>
   )
@@ -120,12 +120,12 @@ function OrderChangeDiff({ row }) {
   }
 
   if (blocks.length === 0) {
-    return <span className="text-xs text-slate-400">No diff</span>
+    return <span className="text-sm text-slate-400">No diff</span>
   }
   return (
     <div className="space-y-1">
       {blocks.map((b, i) => (
-        <div key={i} className="text-xs">
+        <div key={i} className="text-sm">
           <span className="text-slate-400">{b.label}: </span>
           <span className="text-slate-400 line-through">{b.from}</span>
           <span className="mx-1 text-slate-400">→</span>
@@ -140,7 +140,7 @@ function OrderChangeDiff({ row }) {
 // yet — approve to add it to service_areas".
 function DeliveryRequestSummary({ row }) {
   return (
-    <div className="space-y-1 text-xs text-slate-400">
+    <div className="space-y-1 text-sm text-slate-400">
       <div>
         <span className="text-slate-400">Pincode:</span>{' '}
         <span className="font-mono text-slate-200">{row.pincode || '—'}</span>
@@ -356,7 +356,7 @@ export default function CustomerRequests({ embedded = false }) {
             <option value="rejected">Rejected</option>
             <option value="all">All</option>
           </select>
-          <div className="text-xs text-slate-400">
+          <div className="text-sm text-slate-400">
             {counts.total} total &middot; {counts.order_change} order &middot;{' '}
             {counts.delivery_request} pincode
           </div>
@@ -376,12 +376,12 @@ export default function CustomerRequests({ embedded = false }) {
             <table className="w-full">
               <thead className="bg-slate-800/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Customer</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Change</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Customer</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Change</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -408,7 +408,7 @@ export default function CustomerRequests({ embedded = false }) {
                           {customer?.full_name || 'Unknown customer'}
                         </div>
                         {customer?.phone && (
-                          <div className="text-xs text-slate-400 font-mono">
+                          <div className="text-sm text-slate-400 font-mono">
                             {customer.phone}
                           </div>
                         )}
@@ -420,7 +420,7 @@ export default function CustomerRequests({ embedded = false }) {
                           <OrderChangeDiff row={row} />
                         )}
                         {row.reason && (
-                          <div className="mt-1 text-xs italic text-slate-400">
+                          <div className="mt-1 text-sm italic text-slate-400">
                             &ldquo;{row.reason}&rdquo;
                           </div>
                         )}
@@ -428,7 +428,7 @@ export default function CustomerRequests({ embedded = false }) {
                       <td className="px-4 py-3 align-top">
                         <StatusBadge status={row.status} />
                       </td>
-                      <td className="px-4 py-3 align-top text-xs text-slate-400">
+                      <td className="px-4 py-3 align-top text-sm text-slate-400">
                         {formatDateDDMMYY(row.created_at)}
                       </td>
                       <td className="px-4 py-3 align-top">
@@ -445,7 +445,7 @@ export default function CustomerRequests({ embedded = false }) {
                                 }, 'Approve customer request')
                               }
                               disabled={busyId === row.id}
-                              className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-600 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
+                              className="rounded bg-emerald-500/20 px-3 py-1 text-sm text-emerald-600 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
                             >
                               {busyId === row.id ? '…' : 'Approve'}
                             </button>
@@ -457,13 +457,13 @@ export default function CustomerRequests({ embedded = false }) {
                                 }, 'Reject customer request')
                               }
                               disabled={busyId === row.id}
-                              className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
+                              className="rounded bg-rose-500/20 px-3 py-1 text-sm text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
                             >
                               Reject
                             </button>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">&mdash;</span>
+                          <span className="text-sm text-slate-400">&mdash;</span>
                         )}
                       </td>
                     </tr>

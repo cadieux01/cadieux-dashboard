@@ -103,7 +103,7 @@ export default function PaymentVerifications() {
     <div className="dashboard-panel">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="dashboard-title text-base">Payment verifications</h3>
-        <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2.5 py-0.5 text-xs text-slate-300">
+        <span className="rounded-full border border-slate-700 bg-slate-800/60 px-2.5 py-0.5 text-sm text-slate-300">
           {rows.length} pending
         </span>
       </div>
@@ -123,7 +123,7 @@ export default function PaymentVerifications() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-100">{c.partner_name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-slate-400">
                     {c.units} × {c.variant_label}
                     {c.requested_at && <> · {formatDateDDMMYY(c.requested_at)}</>}
                     {c.partner_phone && <> · {c.partner_phone}</>}
@@ -137,19 +137,19 @@ export default function PaymentVerifications() {
                   <button
                     type="button"
                     onClick={() => viewProof(c.proof_file_path)}
-                    className="rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-1.5 text-xs text-slate-200 transition-colors hover:border-slate-600"
+                    className="rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:border-slate-600"
                   >
                     View proof
                   </button>
                 ) : (
-                  <span className="text-xs text-slate-400">No proof attached</span>
+                  <span className="text-sm text-slate-400">No proof attached</span>
                 )}
                 <div className="ml-auto flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => { setRejecting(rejecting === c.sale_id ? null : c.sale_id); setReason('') }}
                     disabled={busyId === c.sale_id}
-                    className="rounded-lg border border-rose-700 px-3 py-1.5 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg border border-rose-700 px-3 py-1.5 text-sm font-medium text-rose-200 transition-colors hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Reject
                   </button>
@@ -157,7 +157,7 @@ export default function PaymentVerifications() {
                     type="button"
                     onClick={() => doVerify(c.sale_id)}
                     disabled={busyId === c.sale_id}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-[#fbf3d4] transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-[#fbf3d4] transition-colors hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {busyId === c.sale_id ? 'Working…' : 'Verify'}
                   </button>

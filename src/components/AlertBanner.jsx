@@ -51,8 +51,8 @@ export default function AlertBanner({ type = 'warning', title, message, onDismis
     <div className={`${style.bg} flex items-start gap-2.5 rounded-xl border px-3 py-2 backdrop-blur-xl`}>
       <div className={`mt-0.5 flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${style.icon}`}>{icons[type]}</div>
       <div className="flex-1 min-w-0">
-        {title && <h4 className={`text-xs font-semibold ${style.title}`}>{title}</h4>}
-        {message && <p className="mt-0.5 text-xs text-slate-400">{message}</p>}
+        {title && <h4 className={`text-sm font-semibold ${style.title}`}>{title}</h4>}
+        {message && <p className="mt-0.5 text-sm text-slate-400">{message}</p>}
       </div>
       {onDismiss && (
         <button

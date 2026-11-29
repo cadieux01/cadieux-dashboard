@@ -54,7 +54,7 @@ export default function RefreshStatus({ pullDistance = 0, refreshing = false, at
         <button
           type="button"
           onClick={onRefresh}
-          className="text-xs text-slate-400 transition hover:text-slate-300"
+          className="text-sm text-slate-400 transition hover:text-slate-300"
         >
           Last updated: {relativeTime(at)}
         </button>

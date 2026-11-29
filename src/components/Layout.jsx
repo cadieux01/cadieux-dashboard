@@ -59,7 +59,7 @@ function DemoBadge() {
           {toast}
         </div>
       )}
-      <div className="fixed bottom-20 right-4 z-[60] rounded-full bg-[#fbf3d4] px-3.5 py-1.5 text-xs font-bold text-[#024628] shadow-lg md:bottom-4">
+      <div className="fixed bottom-20 right-4 z-[60] rounded-full bg-[#fbf3d4] px-3.5 py-1.5 text-sm font-bold text-[#024628] shadow-lg md:bottom-4">
         DEMO MODE — No real data
       </div>
     </>
@@ -199,7 +199,7 @@ export default function Layout() {
   const bottomTabs = navigation.slice(0, 3)
 
   const navLinkClass = ({ isActive }) =>
-    `group relative flex h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-all duration-150 ${
+    `group relative flex h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-150 ${
       isActive
         ? 'bg-[rgba(251,243,212,0.15)] text-[#fbf3d4]'
         : 'text-[rgba(251,243,212,0.72)] hover:bg-[rgba(251,243,212,0.08)] hover:text-[#fbf3d4]'
@@ -249,7 +249,7 @@ export default function Layout() {
                 <p className="truncate font-display text-base font-extrabold tracking-[0.06em] text-[#fbf3d4]">
                   CADIEUX
                 </p>
-                <p className="truncate text-[10px] font-semibold uppercase tracking-[0.22em] text-[rgba(251,243,212,0.6)]">
+                <p className="truncate text-sm font-semibold uppercase tracking-[0.22em] text-[rgba(251,243,212,0.6)]">
                   {appName}
                 </p>
               </div>
@@ -284,7 +284,7 @@ export default function Layout() {
                     <span className="relative flex flex-shrink-0 items-center justify-center">
                       <Icon size={16} className={isActive ? 'text-[#fbf3d4]' : 'text-[rgba(251,243,212,0.7)] group-hover:text-[#fbf3d4]'} />
                       {item.badge && badgeCounts[item.badge] > 0 && !isSidebarOpen && (
-                        <span className="absolute -right-2 -top-2 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
+                        <span className="absolute -right-2 -top-2 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-sm font-bold text-white">
                           {badgeCounts[item.badge]}
                         </span>
                       )}
@@ -293,7 +293,7 @@ export default function Layout() {
                       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                         <span className="block truncate">{item.name}</span>
                         {item.badge && badgeCounts[item.badge] > 0 && (
-                          <span className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[9px] font-bold text-white">
+                          <span className="flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1.5 text-sm font-bold text-white">
                             {badgeCounts[item.badge]}
                           </span>
                         )}
@@ -329,7 +329,7 @@ export default function Layout() {
                   <p className="truncate text-sm font-bold text-[#fbf3d4]">
                     {role === 'admin' ? 'Admin' : (displayName(profile) || 'Admin')}
                   </p>
-                  <p className="truncate text-xs text-[rgba(251,243,212,0.6)]">
+                  <p className="truncate text-sm text-[rgba(251,243,212,0.8)]">
                     {role === 'admin' ? 'Administrator' : (profile?.phone || displayLogin(profile?.email))}
                   </p>
                 </div>
@@ -368,7 +368,7 @@ export default function Layout() {
               key={item.name}
               to={item.href}
               className={({ isActive }) =>
-                `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                `relative flex flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold transition-colors ${
                   isActive ? 'text-[#fbf3d4]' : 'text-[rgba(251,243,212,0.7)]'
                 }`
               }
@@ -385,7 +385,7 @@ export default function Layout() {
         })}
         <button
           onClick={() => setIsMobileMenuOpen(true)}
-          className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[rgba(251,243,212,0.7)]"
+          className="flex flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold text-[rgba(251,243,212,0.7)]"
         >
           <MoreHorizontal size={20} />
           <span>Menu</span>

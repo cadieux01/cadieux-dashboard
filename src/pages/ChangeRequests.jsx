@@ -27,7 +27,7 @@ function StatusBadge({ status }) {
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (
-    <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs capitalize ${cls}`}>
+    <span className={`inline-flex rounded-full border px-2.5 py-1 text-sm capitalize ${cls}`}>
       {s}
     </span>
   )
@@ -260,7 +260,7 @@ export default function ChangeRequests({ embedded = false }) {
       <button
         onClick={() => gate(() => handleDelete(r), 'Delete change request')}
         disabled={busy}
-        className="rounded bg-slate-700/40 px-3 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-600/50 disabled:opacity-50"
+        className="rounded bg-slate-700/40 px-3 py-1 text-sm text-slate-300 transition-colors hover:bg-slate-600/50 disabled:opacity-50"
         title="Delete request (admin)"
       >
         {busy ? '...' : 'Delete'}
@@ -270,7 +270,7 @@ export default function ChangeRequests({ embedded = false }) {
     if (r.status !== 'pending') {
       return (
         <div className="flex items-center justify-end gap-2">
-          <span className="text-xs text-slate-400">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
+          <span className="text-sm text-slate-400">{r.reviewed_at ? formatDateDDMMYY(r.reviewed_at) : '—'}</span>
           {deleteBtn}
         </div>
       )
@@ -281,14 +281,14 @@ export default function ChangeRequests({ embedded = false }) {
         <button
           onClick={() => gate(() => handleApprove(r), 'Approve change request')}
           disabled={busy}
-          className="rounded bg-emerald-500/20 px-3 py-1 text-xs text-emerald-600 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
+          className="rounded bg-emerald-500/20 px-3 py-1 text-sm text-emerald-600 transition-colors hover:bg-emerald-500/30 disabled:opacity-50"
         >
           {busy ? '...' : 'Approve'}
         </button>
         <button
           onClick={() => gate(() => { setRejectReason(''); setRejectTarget(r) }, 'Reject change request')}
           disabled={busy}
-          className="rounded bg-rose-500/20 px-3 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
+          className="rounded bg-rose-500/20 px-3 py-1 text-sm text-rose-700 transition-colors hover:bg-rose-500/30 disabled:opacity-50"
         >
           Reject
         </button>
@@ -387,14 +387,14 @@ export default function ChangeRequests({ embedded = false }) {
           <table className="w-full">
             <thead className="bg-slate-800/50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Requester</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Role</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Current</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Requested</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase tracking-wider">Actions</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Requester</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Role</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Current</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Requested</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-left text-sm font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                <th className="px-4 py-3 text-right text-sm font-medium text-slate-400 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
@@ -412,7 +412,7 @@ export default function ChangeRequests({ embedded = false }) {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
+                  <td colSpan="8" className="px-6 py-8 text-left sm:text-center text-slate-400">
                     No requests found.
                   </td>
                 </tr>

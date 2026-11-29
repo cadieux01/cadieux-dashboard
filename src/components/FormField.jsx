@@ -35,14 +35,14 @@ export default function FormField({
   const [showPassword, setShowPassword] = useState(false)
 
   const labelEl = (
-    <label className="mb-1 block text-xs font-semibold text-slate-300">
+    <label className="mb-1 block text-sm font-semibold text-slate-300">
       {label}
       {required && <span className="ml-1 text-rose-400">*</span>}
     </label>
   )
 
   const errorEl = error ? (
-    <p className="mt-1 text-xs text-rose-400">{error}</p>
+    <p className="mt-1 text-sm text-rose-400">{error}</p>
   ) : null
 
   if (type === 'select') {

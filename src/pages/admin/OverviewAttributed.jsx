@@ -197,7 +197,7 @@ export default function OverviewAttributed() {
             type="button"
             onClick={exportCsv}
             disabled={rows.length === 0}
-            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
+            className="rounded-full border border-[#E8E0D4] bg-[#F0EBE3] px-3 py-1.5 text-sm font-semibold text-slate-200 transition hover:bg-[#ECE5DA] disabled:opacity-50"
           >
             Export CSV
           </button>
@@ -254,13 +254,13 @@ export default function OverviewAttributed() {
             <table className="dashboard-table min-w-full">
               <thead className="sticky top-0 bg-[#F0EBE3]">
                 <tr>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Reason</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">Notes</th>
-                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">By</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Date</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Partner</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Edition</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-right text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Units</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Reason</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Notes</th>
+                  <th className="border-b border-[#E8E0D4] px-3 py-2 text-left text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">By</th>
                 </tr>
               </thead>
               <tbody>
@@ -275,7 +275,7 @@ export default function OverviewAttributed() {
                       <td className="px-3 py-2"><VariantPill variant={r.variant} label={r.variant_label} /></td>
                       <td className="px-3 py-2 text-right font-semibold text-amber-200">{r.units}</td>
                       <td className="px-3 py-2">
-                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${REASON_PILL[r.reason] || REASON_PILL.other}`}>
+                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold ${REASON_PILL[r.reason] || REASON_PILL.other}`}>
                           {r.reason_label}
                         </span>
                       </td>
@@ -304,17 +304,17 @@ export default function OverviewAttributed() {
               <div key={r.id} className="dashboard-subpanel rounded-[20px] px-4 py-3">
                 <div className="flex items-center justify-between">
                   <Link to={`/admin/partner/${r.partner_id}`} className="font-semibold text-slate-100 hover:text-emerald-200">{r.partner_name}</Link>
-                  <p className="text-xs text-slate-400">{formatDateDDMMYY(r.date)}</p>
+                  <p className="text-sm text-slate-400">{formatDateDDMMYY(r.date)}</p>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <VariantPill variant={r.variant} label={r.variant_label} />
-                  <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${REASON_PILL[r.reason] || REASON_PILL.other}`}>
+                  <span className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold ${REASON_PILL[r.reason] || REASON_PILL.other}`}>
                     {r.reason_label}
                   </span>
-                  <span className="text-xs font-semibold text-amber-200">{r.units} units</span>
+                  <span className="text-sm font-semibold text-amber-200">{r.units} units</span>
                 </div>
-                {r.notes && <p className="mt-2 text-xs text-slate-400">{r.notes}</p>}
-                <p className="mt-1 text-[11px] text-slate-400">by {r.attributed_by}</p>
+                {r.notes && <p className="mt-2 text-sm text-slate-400">{r.notes}</p>}
+                <p className="mt-1 text-sm text-slate-400">by {r.attributed_by}</p>
               </div>
             ))}
           </div>

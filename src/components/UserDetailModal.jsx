@@ -61,18 +61,18 @@ const phoneOf = (u) => (u ? u.phone || u.phone_number || displayLogin(u.email) |
 function StatusPill({ status }) {
   const s = status || 'active'
   if (s === 'active') {
-    return <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">🟢 Active</span>
+    return <span className="inline-flex items-center gap-1 rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-sm text-emerald-300">🟢 Active</span>
   }
   if (s === 'inactive') {
-    return <span className="inline-flex items-center gap-1 rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-700">🟠 Deactivated</span>
+    return <span className="inline-flex items-center gap-1 rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-sm text-amber-700">🟠 Deactivated</span>
   }
-  return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400">Deleted</span>
+  return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-sm text-slate-400">Deleted</span>
 }
 
 function DetailRow({ label, children }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-slate-800 py-2.5 last:border-0">
-      <span className="text-xs uppercase tracking-wider text-slate-400">{label}</span>
+      <span className="text-sm uppercase tracking-wider text-slate-400">{label}</span>
       <span className="text-right text-sm font-medium text-slate-100">{children}</span>
     </div>
   )
@@ -536,8 +536,8 @@ export default function UserDetailModal({
               a new one. */}
           {isAdmin && (
             <div className="mt-6 border-t border-slate-800 pt-4">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Set New Password</p>
-              <p className="mb-3 text-xs text-slate-400">
+              <p className="mb-1 text-sm font-semibold uppercase tracking-wider text-slate-400">Set New Password</p>
+              <p className="mb-3 text-sm text-slate-400">
                 The current password cannot be shown. Enter a new one to reset it. Leave blank to keep it unchanged.
               </p>
 
@@ -600,7 +600,7 @@ export default function UserDetailModal({
 
               {generatedPassword && (
                 <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  <p className="mb-1 text-sm font-semibold uppercase tracking-wider text-emerald-300">
                     Generated — copy now, it won't be shown again
                   </p>
                   <div className="flex items-center gap-2">
@@ -610,7 +610,7 @@ export default function UserDetailModal({
                     <button
                       type="button"
                       onClick={handleCopyGenerated}
-                      className="flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-1.5 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/30"
+                      className="flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-1.5 text-sm font-medium text-emerald-600 transition-colors hover:bg-emerald-500/30"
                     >
                       {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy</>}
                     </button>
@@ -622,7 +622,7 @@ export default function UserDetailModal({
 
           {/* Account controls — kept out of the list; live at the bottom of Edit. */}
           <div className="mt-6 border-t border-slate-800 pt-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Account</p>
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-400">Account</p>
             <div className="flex flex-wrap gap-3">
               {status === 'active' ? (
                 <button
@@ -654,7 +654,7 @@ export default function UserDetailModal({
                 </button>
               )}
             </div>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-sm text-slate-400">
               Deactivate blocks login but keeps data. Remove hides the account; both are recoverable with Reactivate.
             </p>
           </div>
