@@ -17,7 +17,10 @@
 --
 -- Measured against prod on 2026-11-29 before writing (re-check before trusting
 -- any number here): logistics.sales = 12 rows, public.customers = 1415,
--- public.orders = 1276, 900 customers have ordered, 234 have ordered 2+ times,
+-- public.orders = 1276. Counting only NON-CANCELLED orders (which is how this
+-- migration counts everywhere): 849 customers have ordered and 186 have
+-- ordered 2+ times. Including cancellations those are 900 and 234 — the looser
+-- pair, deliberately not used.
 -- orders.cancelled_at IS NULL on all 1276 rows, orders.status is one of
 -- {pending, confirmed, delivered, cancelled}.
 -- ============================================================================
@@ -298,11 +301,15 @@ begin
     select c.id   as cid,
            c.full_name as cname,
            c.phone     as cphone,
-           count(o.id)                                            as n_orders,
+           -- EVERY aggregate here excludes status = 'cancelled': the order
+           -- count, the items, the revenue and both dates. They have to agree.
+           -- A customer whose second order was cancelled is not a repeat
+           -- customer, and "last order" must not point at an order that
+           -- contributed no revenue. This moves the repeat population from
+           -- 234 to 186 — the correct, tighter number. n_cancelled is kept
+           -- beside it, purely informational, so nothing is hidden.
+           count(o.id) filter (where o.status <> 'cancelled')      as n_orders,
            count(o.id) filter (where o.status = 'cancelled')       as n_cancelled,
-           -- Items and revenue both EXCLUDE cancelled orders. Order COUNT does
-           -- not: "2+ orders" is how a repeat customer is defined upstream, and
-           -- excluding cancellations there would quietly change that number.
            coalesce(sum(
              case when o.status <> 'cancelled' then (
                select coalesce(sum(
@@ -323,8 +330,8 @@ begin
                   then round(coalesce(o.total_amount, 0) * 100)
                   else 0 end
            ), 0)::bigint                                           as revenue_paise,
-           min(o.created_at)                                       as first_at,
-           max(o.created_at)                                       as last_at
+           min(o.created_at) filter (where o.status <> 'cancelled') as first_at,
+           max(o.created_at) filter (where o.status <> 'cancelled') as last_at
       from public.customers c
       left join public.orders o on o.customer_id = c.id
      where v_search is null
@@ -410,7 +417,9 @@ begin
   select c.id,
          c.full_name,
          c.phone,
-         count(o.id),
+         -- Same rule as admin_customers: cancellations are excluded from the
+         -- count, items, revenue and dates, and reported separately.
+         count(o.id) filter (where o.status <> 'cancelled'),
          count(o.id) filter (where o.status = 'cancelled'),
          coalesce(sum(
            case when o.status <> 'cancelled' then (
@@ -430,10 +439,11 @@ begin
                 then round(coalesce(o.total_amount, 0) * 100)
                 else 0 end
          ), 0)::bigint,
-         min(o.created_at),
-         max(o.created_at),
-         case when max(o.created_at) is null then null
-              else (current_date - max(o.created_at)::date)::integer end
+         min(o.created_at) filter (where o.status <> 'cancelled'),
+         max(o.created_at) filter (where o.status <> 'cancelled'),
+         case when max(o.created_at) filter (where o.status <> 'cancelled') is null then null
+              else (current_date
+                    - (max(o.created_at) filter (where o.status <> 'cancelled'))::date)::integer end
     from public.customers c
     left join public.orders o on o.customer_id = c.id
    where c.id = p_customer_id
@@ -502,6 +512,20 @@ $function$;
 -- ============================================================================
 -- PART 4 — logistics.record_sale_with_items: one order, one header, N lines
 -- ============================================================================
+-- PRICE AUTHORITY. Two of them exist for one number:
+--   * public.products.price_inr          — all six products, what the website
+--                                          charges, and what the dashboard
+--                                          screens read at runtime.
+--   * logistics.price_settings.unit_price — two rows only (multigrain, plain),
+--                                          read by get_unit_price() and so by
+--                                          record_partner_sale when
+--                                          p_unit_price is NULL.
+-- They AGREE today: live price_settings rows are 160 / 120, identical to
+-- public.products (verified on prod 2026-11-29). The 159 in
+-- src/lib/priceSettings.js is a code-level default for a MISSING row, not a
+-- stored price. Nothing here depends on them agreeing — this function always
+-- passes an explicit p_unit_price — but two authorities for one number is a
+-- latent hazard and should be collapsed to one later.
 -- WHAT record_partner_sale ACTUALLY DOES (read from prod 2026-11-29, because
 -- the design below only makes sense once you know this):
 --   It is NOT a "create a sale" call. It is a FIFO DRAWDOWN. It walks the
@@ -765,7 +789,8 @@ commit;
 -- select * from logistics.admin_customers(null, 5, 0);           -- as an ADMIN
 -- select * from logistics.admin_customers(null, 5, 0, 'orders', true, 2);
 -- select count(*) from logistics.admin_customers(null, 200, 0, 'revenue', true, 2);
---   expect 200-capped; the repeat-customer population was 234 on 2026-11-29
+--   expect 200-capped; the repeat population (2+ NON-CANCELLED orders) was
+--   186 on 2026-11-29
 --
 -- -- as a NON-ADMIN (sales/partner) both must raise insufficient_privilege,
 -- -- NOT return an empty set:

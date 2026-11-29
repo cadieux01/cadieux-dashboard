@@ -105,10 +105,16 @@ test('blank search becomes null, not an empty string', () => {
   assert.equal(normalizeListParams({ search: ' 9000 ' }).p_search, '9000')
 })
 
-test('repeat-only maps to the 2+ order threshold', () => {
+test('repeat-only maps to the 2+ NON-CANCELLED order threshold', () => {
   assert.equal(normalizeListParams({ repeatOnly: true }).p_min_orders, REPEAT_MIN_ORDERS)
   assert.equal(normalizeListParams({ repeatOnly: true }).p_min_orders, 2)
   assert.equal(normalizeListParams({ repeatOnly: false }).p_min_orders, 0)
+  // The threshold is applied server-side to an order count that EXCLUDES
+  // cancellations, so it agrees with the revenue and item columns. On prod
+  // 2026-11-29 that is 186 repeat customers of 849 who have ordered; counting
+  // cancellations would claim 234 of 900. If this threshold is ever compared
+  // against a count that includes cancellations, the two populations diverge
+  // and the list contradicts itself.
 })
 
 test('an unknown sort key is rejected here, not sent to the server', () => {

@@ -20,9 +20,13 @@ export const BAD_PARAM_SQLSTATE = '22023'
 
 export const CUSTOMER_SORTS = ['revenue', 'orders', 'items', 'last_order', 'name']
 
-/** A customer counts as "repeat" at 2+ orders. Cancelled orders still count:
- *  the upstream definition of a repeat customer is order COUNT, and dropping
- *  cancellations here would silently change that population. */
+/** A customer counts as "repeat" at 2+ NON-CANCELLED orders.
+ *  Cancellations are excluded from the order count, exactly as they are from
+ *  items, revenue and the first/last order dates — all five figures have to
+ *  agree, or someone whose second order was cancelled reads as a repeat
+ *  customer who spent nothing. On prod 2026-11-29 this is 186 repeat
+ *  customers out of 849 who have ordered; counting cancellations would say
+ *  234 of 900, which is the looser pair. */
 export const REPEAT_MIN_ORDERS = 2
 
 /** Server caps p_limit at 200; mirror it so the UI cannot ask for more and

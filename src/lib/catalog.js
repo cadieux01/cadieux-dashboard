@@ -19,16 +19,20 @@ import { supabase } from './supabase'
 // how we cross over without standing up a second client (supabase-js >= 2.9).
 //
 // NOTE ON PRICE AUTHORITY — read before wiring this into a sell form.
-// There are two price sources in this system and they do not agree:
+// There are two price sources in this system for one number:
 //   * public.products.price_inr          — the website's MRP, all six products
 //   * logistics.price_settings.unit_price — admin-editable, TWO rows only
 //     ('multigrain', 'plain'), and it is what record_partner_sale /
 //     record_agent_sale_for_partner actually charge via get_unit_price()
 //     when p_unit_price is NULL.
-// On 2026-11-29 products.multigrain = 160 while price_settings' documented
-// fallback for multigrain = 159. Whichever number a screen DISPLAYS must be
-// the number it passes to the RPC as p_unit_price, or the receipt disagrees
-// with the shelf. See src/lib/priceSettings.js for the existing convention.
+// They AGREE today: the live price_settings rows are multigrain = 160 and
+// plain = 120, identical to public.products (verified on prod 2026-11-29).
+// The 159 in src/lib/priceSettings.js is a CODE-LEVEL DEFAULT for a missing
+// row, not a stored price — reading it as the live figure is the mistake to
+// avoid. Two authorities for one number is still a latent hazard and should be
+// collapsed to one later. Until then, whichever number a screen DISPLAYS must
+// be the number it passes as p_unit_price, so the receipt cannot disagree with
+// the shelf.
 // ============================================================================
 
 export const PRODUCT_COLUMNS = 'id, name, price_inr, weight, sort_order, is_active'

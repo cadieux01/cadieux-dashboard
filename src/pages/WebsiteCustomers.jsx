@@ -41,6 +41,8 @@ const SORT_BY_COLUMN = {
   name: 'name',
 }
 
+// 2+ NON-CANCELLED orders. The count behind this badge already excludes
+// cancellations, so it agrees with the revenue and item columns beside it.
 function RepeatBadge({ orders }) {
   if (orders < 2) return null
   return (
@@ -165,6 +167,7 @@ export default function WebsiteCustomers() {
       },
       {
         key: 'orders',
+        // Excludes cancellations, like every other figure on this row.
         label: 'Orders',
         sortable: true,
         render: (_v, row) => (
@@ -173,7 +176,7 @@ export default function WebsiteCustomers() {
             {row.cancelledOrders > 0 && (
               <span
                 className="ml-1 text-[10px] text-rose-500"
-                title={`${row.cancelledOrders} cancelled — counted here, excluded from items and revenue`}
+                title={`${row.cancelledOrders} cancelled — excluded from the order count, items, revenue and dates`}
               >
                 ({row.cancelledOrders} canc.)
               </span>
@@ -239,7 +242,7 @@ export default function WebsiteCustomers() {
           <Users className="h-5 w-5 text-indigo-500" />
           <h1 className="text-lg font-semibold text-slate-800">Website customers</h1>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-            {total.toLocaleString('en-IN')} {repeatOnly ? 'repeat' : 'total'}
+            {total.toLocaleString('en-IN')} {repeatOnly ? 'repeat (2+ orders)' : 'total'}
           </span>
         </div>
 
