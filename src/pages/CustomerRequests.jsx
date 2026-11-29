@@ -50,7 +50,7 @@ function StatusBadge({ status }) {
 
 function TypeBadge({ type }) {
   const map = {
-    delivery: 'bg-sky-500/10 text-sky-400 border-sky-800',
+    delivery: 'bg-sky-500/10 text-sky-300 border-sky-800',
     items: 'bg-violet-500/10 text-slate-100 border-violet-800',
     address: 'bg-amber-500/10 text-amber-700 border-amber-800',
     delivery_request: 'bg-emerald-500/10 text-emerald-300 border-emerald-800',

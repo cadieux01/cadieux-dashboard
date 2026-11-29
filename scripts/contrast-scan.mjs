@@ -62,39 +62,102 @@ const TX = new RegExp(`\\btext-(${fam})-(\\d+)\\b`)
 
 const fails = []
 const unmeasurable = []
+const coverage = { sameLine: 0, ancestor: 0, assumedSurface: 0 }
 let examined = 0
 
-for (const file of files) {
-  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    const bg = line.match(BG)
-    if (!bg) return
-    const tx = line.match(TX)
-    if (!tx) return
-    const at = `${file}:${i + 1}`
-    const bgTok = `${bg[1]}-${bg[2]}`
-    const txTok = `${tx[1]}-${tx[2]}`
-    const alpha = Number(bg[3]) / 100
-    examined++
+// Background forms this script can resolve to a literal colour. Anything a
+// line uses that is NOT one of these is UNMEASURABLE and fails the run — it
+// is not skipped, because a silent skip is how the fall-through families
+// survived four sweeps.
+const BG_ANY = new RegExp(`(?<![\\w:-])bg-(?:(${fam})-(\\d+)(?:\\/(\\d+))?|(white|black)|\\[(#[0-9a-fA-F]{3,8})\\])(?![\\w-])`)
+const BG_UNKNOWN = /(?<![\w:-])bg-(?!\[)(?!transparent\b)(?!current\b)(?!inherit\b)([a-z][\w.-]*)/
+const TX_ANY = new RegExp(`(?<![\\w:-])text-(${fam})-(\\d+)(?![\\w\\/-])`, 'g')
+const LITERAL = { white: '#ffffff', black: '#000000' }
 
-    // NO silent catch. A token we cannot resolve is reported, by name, and
-    // fails the run — that is the whole point of this rewrite.
-    for (const tok of [bgTok, txTok]) {
-      if (!vars[tok]) {
-        unmeasurable.push({ at, tok, why: 'not declared in @theme — resolves to a Tailwind default that can move on upgrade' })
-        return
-      }
-    }
-    let fgRgb, bgRgb
-    try {
-      bgRgb = composite(toRgb(vars[bgTok]), alpha, toRgb(SURFACE))
-      fgRgb = toRgb(vars[txTok])
-    } catch (err) {
-      unmeasurable.push({ at, tok: `${txTok} / ${bgTok}`, why: err.message })
+function bgFromMatch(m, parent) {
+  if (m[1]) {
+    const tok = `${m[1]}-${m[2]}`
+    if (!vars[tok]) return { err: `bg-${tok} is not declared in @theme` }
+    const base = toRgb(vars[tok])
+    return { rgb: m[3] ? composite(base, Number(m[3]) / 100, parent) : base }
+  }
+  if (m[4]) return { rgb: toRgb(LITERAL[m[4]]) }
+  if (m[5]) return { rgb: toRgb(m[5]) }
+  return { err: 'unrecognised background form' }
+}
+
+for (const file of files) {
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  const stack = []                      // [indent, rgb] ancestor backgrounds
+  let inBlockComment = false
+  lines.forEach((raw, i) => {
+    const trimmed = raw.trim()
+    if (inBlockComment) { if (trimmed.includes('*/')) inBlockComment = false; return }
+    if (trimmed.startsWith('/*') || trimmed.startsWith('{/*')) {
+      if (!trimmed.includes('*/')) inBlockComment = true
       return
     }
-    const ratio = contrast(fgRgb, bgRgb)
-    if (ratio < AA) {
-      fails.push({ at, txTok, bgTok, alpha: bg[3], ratio, fg: toHex(fgRgb), bg: toHex(bgRgb) })
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return
+    const line = raw.replace(/\s\/\/[^\n]*$/, '')
+    const indent = raw.length - raw.trimStart().length
+    while (stack.length && indent <= stack[stack.length - 1][0]) stack.pop()
+    const parent = stack.length ? stack[stack.length - 1][1] : toRgb(SURFACE)
+    const at = `${file}:${i + 1}`
+
+    // Pair a text token with a background ONLY when both sit in the same
+    // quoted class string. A config object like
+    //   expired: { dotCls: 'bg-rose-400', countCls: 'text-rose-300' }
+    // puts two DIFFERENT elements' classes on one line, and pairing across
+    // them invents a failure that does not exist on screen.
+    const groups = []
+    for (const q of line.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`\n]*)`/g)) {
+      const str = q[1] ?? q[2] ?? q[3] ?? ''
+      if (str.includes('-')) for (const part of str.split(/\?\s*/)) groups.push(part)
+    }
+    if (!groups.length) groups.push(line)
+    for (const group of groups) {
+    const bgm = group.match(BG_ANY)
+    let own = null
+    if (bgm) {
+      const r = bgFromMatch(bgm, parent)
+      if (r.err) { unmeasurable.push({ at, tok: bgm[0], why: r.err }); continue }
+      own = r.rgb
+      if (/<[a-zA-Z]|className/.test(line)) stack.push([indent, own])
+    } else {
+      const unk = group.match(BG_UNKNOWN)
+      if (unk && TX_ANY.test(group)) {
+        TX_ANY.lastIndex = 0
+        unmeasurable.push({ at, tok: unk[0], why: 'background form this script cannot resolve to a colour' })
+        continue
+      }
+      TX_ANY.lastIndex = 0
+    }
+
+    const bgRgb = own || parent
+    for (const tm of group.matchAll(TX_ANY)) {
+      const txTok = `${tm[1]}-${tm[2]}`
+      if (!vars[txTok]) {
+        unmeasurable.push({ at, tok: `text-${txTok}`, why: 'not declared in @theme — resolves to a Tailwind default that can move on upgrade' })
+        continue
+      }
+      examined++
+      if (own) coverage.sameLine++
+      else if (stack.length) coverage.ancestor++
+      else coverage.assumedSurface++
+      let fgRgb
+      try { fgRgb = toRgb(vars[txTok]) } catch (err) {
+        unmeasurable.push({ at, tok: txTok, why: err.message }); continue
+      }
+      // An <svg> or an icon component is a non-text graphic: WCAG 1.4.11 asks
+      // for 3:1, not 4.5:1. Measuring icons as body text invents failures.
+      const isIcon = /<svg|size=\{/.test(line)
+      const need = isIcon ? 3 : AA
+      const ratio = contrast(fgRgb, bgRgb)
+      if (ratio < need) {
+        fails.push({ at, txTok, bgTok: bgm ? bgm[0] : (stack.length ? 'inherited' : 'surface'),
+                     alpha: bgm && bgm[3] ? bgm[3] : '', ratio, fg: toHex(fgRgb), bg: toHex(bgRgb) })
+      }
+    }
     }
   })
 }

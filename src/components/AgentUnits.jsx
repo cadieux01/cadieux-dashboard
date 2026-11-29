@@ -26,7 +26,7 @@ const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 const ENTRY_META = {
   received: { label: 'Received', cls: 'text-emerald-300', sign: '+' },
   delivered: { label: 'Delivered', cls: 'text-amber-200', sign: '−' },
-  returned: { label: 'Returned', cls: 'text-sky-400', sign: '+' },
+  returned: { label: 'Returned', cls: 'text-sky-300', sign: '+' },
   expired: { label: 'Expired (unsold)', cls: 'text-rose-400', sign: '−' },
   withdrawn: { label: 'Withdrawn', cls: 'text-orange-400', sign: '−' },
 }
@@ -165,7 +165,7 @@ export default function AgentUnits({ agentId, canManage = false }) {
               <div className="grid grid-cols-3 gap-2">
                 <Stat label="Available" value={v.available} accent="text-emerald-300" />
                 <Stat label="Active Sales" value={v.delivered} accent="text-amber-200" />
-                <Stat label="Retracted" value={v.returned} accent="text-sky-400" />
+                <Stat label="Retracted" value={v.returned} accent="text-sky-300" />
               </div>
             </div>
           )

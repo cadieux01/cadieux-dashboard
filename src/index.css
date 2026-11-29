@@ -170,7 +170,8 @@
   /* text tokens — darkened. was -> now, on the tint each is used on */
   --color-sky-200:    #00526f; /* was #b8e6fe  1.08:1 -> 7.02:1  on bg-sky-500/20    */
   --color-sky-300:    #00526f; /* was #74d4ff  1.51:1 -> 7.79:1  on bg-sky-500/10    */
-  --color-sky-400:    #00526f; /* was #00bcff  1.97:1 -> 7.79:1  on bg-sky-500/10    */
+  --color-sky-400:    #00bcff; /* PINNED to stock. Dual-use: bg-sky-400/10 + border-sky-400/30
+                                 chip in demoData. Its 3 text call sites moved to sky-300. */
   --color-blue-200:   #00437a; /* was #bedbff  1.30:1 -> 9.24:1  on bg-blue-400/10   */
   --color-purple-200: #5b21b6; /* was #e9d4ff  1.13:1 -> 7.38:1  on bg-purple-500/15 */
   --color-orange-400: #8a3a00; /* was #ff8904  2.14:1 -> 7.02:1  on bg-orange-500/10 */
@@ -181,6 +182,21 @@
   --color-purple-500: #ad46ff; /* surface: bg-purple-500/15 and /20      */
   --color-cyan-500:   #00b8db; /* surface: bg-cyan-500/20                */
   --color-orange-500: #ff6900; /* surface: bg-orange-500/10              */
+  /* Pinned to their exact stock-Tailwind sRGB values. These four were still
+     falling through after the first pass, and every use is a SURFACE or a
+     BORDER — bg-purple-600 and bg-sky-600 solid buttons, border-sky-700/800
+     chips — so they are pinned rather than darkened and nothing moves on
+     screen. The point of pinning is that the scan can RESOLVE them instead
+     of skipping them, which is how they stayed invisible for four sweeps. */
+  --color-purple-600: #9810fa; /* surface: bg-purple-600 button */
+  --color-sky-600:    #0084d1; /* surface: bg-sky-600 button    */
+  --color-sky-700:    #0069a8; /* border:  border-sky-700 chips */
+  --color-sky-800:    #00598a; /* border:  border-sky-800 chip  */
+  /* Two more fall-throughs the widened scan found, both surfaces, both pinned
+     to their exact stock sRGB so nothing moves: a yellow notice tint and a
+     deep rose panel tint. */
+  --color-yellow-500: #f0b100; /* surface: bg-yellow-500/15 notice */
+  --color-rose-950:   #4d0218; /* surface: bg-rose-950/20 panel    */
 
   /* Danger (rose) */
   --color-rose-800: #a50036; /* pinned fall-through — 7.92:1 as text */
