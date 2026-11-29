@@ -18,6 +18,7 @@ import useRefreshable from '../lib/useRefreshable'
 import { useAuth } from '../context/AuthContext'
 import DEMO_DATA, { demoBlock } from '../lib/demoData'
 import { useIsSmUp } from '../lib/useBreakpoint'
+import { fetchAllRows } from '../lib/fetchAllRows'
 import { Eye, Pencil, Phone, Send } from 'lucide-react'
 
 export default function SalesExec() {
@@ -74,14 +75,16 @@ export default function SalesExec() {
       return
     }
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, email, full_name, phone, phone_number, notes, status, created_at, role')
-        .eq('role', 'sales')
-        .order('created_at', { ascending: false })
-
-      if (error) throw error
-      setExecs(data || [])
+      // Paged: a plain select() stops at the PostgREST cap and reports success.
+      const data = await fetchAllRows((from, to) =>
+        supabase
+          .from('profiles')
+          .select('id, email, full_name, phone, phone_number, notes, status, created_at, role')
+          .eq('role', 'sales')
+          .order('created_at', { ascending: false })
+          .range(from, to),
+      )
+      setExecs(data)
 
       // Best-effort: count partners onboarded by each agent (if the column
       // exists) and roll up partner sales totals. Both lookups are safe to
@@ -91,11 +94,16 @@ export default function SalesExec() {
         const s = {}
         for (const id of ids) s[id] = { partners: 0, assigned: 0, closed: 0 }
         try {
-          const { data: partnerRows } = await supabase
-            .from('profiles')
-            .select('id, onboarded_by')
-            .eq('role', 'partner')
-            .in('onboarded_by', ids)
+          // Paged: this drives the per-agent partner COUNT, so truncation
+          // would silently under-report it.
+          const partnerRows = await fetchAllRows((from, to) =>
+            supabase
+              .from('profiles')
+              .select('id, onboarded_by')
+              .eq('role', 'partner')
+              .in('onboarded_by', ids)
+              .range(from, to),
+          )
           const partnerToAgent = {}
           for (const p of partnerRows || []) {
             if (s[p.onboarded_by]) s[p.onboarded_by].partners += 1
@@ -103,10 +111,14 @@ export default function SalesExec() {
           }
           const partnerIds = Object.keys(partnerToAgent)
           if (partnerIds.length > 0) {
-            const { data: salesRows } = await supabase
-              .from('sales')
-              .select('trainer_id, units_assigned, units_sold')
-              .in('trainer_id', partnerIds)
+            // Paged: drives Assigned/Closed totals.
+            const salesRows = await fetchAllRows((from, to) =>
+              supabase
+                .from('sales')
+                .select('trainer_id, units_assigned, units_sold')
+                .in('trainer_id', partnerIds)
+                .range(from, to),
+            )
             for (const r of salesRows || []) {
               const agentId = partnerToAgent[r.trainer_id]
               if (s[agentId]) {

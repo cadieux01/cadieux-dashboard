@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { fetchAllRows } from '../lib/fetchAllRows'
 import { Phone, Search, Users, Plus, Pencil, MessageSquare, Mail, MessageCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -71,15 +72,19 @@ export default function Customers() {
       return
     }
     try {
-      const { data, error } = await supabase
-        .from('leads')
-        .select(`
-          *,
-          trainers:profiles ( id, name:full_name, contact:phone_number, email )
-        `)
-        .order('created_at', { ascending: false })
-      if (error) throw error
-      setLeads(data || [])
+      // Paged: a plain select() stops at the PostgREST cap and reports success,
+      // so the customer list would be quietly short with no error to show.
+      const data = await fetchAllRows((from, to) =>
+        supabase
+          .from('leads')
+          .select(`
+            *,
+            trainers:profiles ( id, name:full_name, contact:phone_number, email )
+          `)
+          .order('created_at', { ascending: false })
+          .range(from, to),
+      )
+      setLeads(data)
     } catch (e) {
       console.warn('Customers load failed:', e.message)
     } finally {
@@ -90,14 +95,18 @@ export default function Customers() {
   useEffect(() => {
     load()
     if (!isDemo) {
-      supabase
-        .from('profiles')
-        .select('id, name:full_name, contact:phone_number, status')
-        .eq('role', 'partner')
-        .order('full_name', { ascending: true })
-        .then(({ data }) =>
-          setPartners((data || []).filter((p) => (p.status || 'active') === 'active')),
-        )
+      // Paged: this feeds the partner picker on the lead form, so truncation
+      // would make partners silently unassignable.
+      fetchAllRows((from, to) =>
+        supabase
+          .from('profiles')
+          .select('id, name:full_name, contact:phone_number, status')
+          .eq('role', 'partner')
+          .order('full_name', { ascending: true })
+          .range(from, to),
+      )
+        .then((rows) => setPartners(rows.filter((p) => (p.status || 'active') === 'active')))
+        .catch(() => setPartners([]))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDemo])

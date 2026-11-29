@@ -19,6 +19,7 @@ import useRefreshable from '../lib/useRefreshable'
 import { useAuth } from '../context/AuthContext'
 import DEMO_DATA, { demoBlock, PARTNER_TYPES, PARTNER_TYPE_LABELS, PARTNER_TYPE_PILL } from '../lib/demoData'
 import { useIsSmUp } from '../lib/useBreakpoint'
+import { fetchAllRows } from '../lib/fetchAllRows'
 import { Eye, Pencil, Phone, Send, Package } from 'lucide-react'
 import {
   WORKFLOW_VARIANT_OPTIONS,
@@ -97,24 +98,31 @@ export default function Partners() {
       return
     }
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, email, full_name, phone, phone_number, partner_type, status, created_at, role, margin_percent, margin_percent_multigrain, margin_percent_plain, payout_days')
-        .eq('role', 'partner')
-        .order('created_at', { ascending: false })
-
-      if (error) throw error
-      setPartners(data || [])
+      // Paged: a plain select() stops at the PostgREST cap and reports success.
+      const data = await fetchAllRows((from, to) =>
+        supabase
+          .from('profiles')
+          .select('id, email, full_name, phone, phone_number, partner_type, status, created_at, role, margin_percent, margin_percent_multigrain, margin_percent_plain, payout_days')
+          .eq('role', 'partner')
+          .order('created_at', { ascending: false })
+          .range(from, to),
+      )
+      setPartners(data)
 
       // Best-effort stats pull: aggregate sales by trainer_id. Failure is
       // non-fatal — the columns may not exist yet on older deployments.
       const ids = (data || []).map((p) => p.id)
       if (ids.length > 0) {
         try {
-          const { data: salesRows } = await supabase
-            .from('sales')
-            .select('trainer_id, units_assigned, units_sold, retracted_units')
-            .in('trainer_id', ids)
+          // Paged too: a truncated aggregate does not shorten a list, it makes
+          // the Assigned/Sold/Retracted numbers quietly WRONG.
+          const salesRows = await fetchAllRows((from, to) =>
+            supabase
+              .from('sales')
+              .select('trainer_id, units_assigned, units_sold, retracted_units')
+              .in('trainer_id', ids)
+              .range(from, to),
+          )
           const s = {}
           for (const r of salesRows || []) {
             const k = r.trainer_id
