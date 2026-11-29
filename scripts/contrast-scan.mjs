@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================================
-// CONTRAST GUARD — every same-line (text, tinted-background) pair in src/.
+// CONTRAST GUARD — (text, background) pairs in src/, same-line or ancestor.
 // Run: npm run contrast      Exit 1 if anything fails OR cannot be measured.
 // ----------------------------------------------------------------------------
 // WHY THIS EXISTS IN THE REPO AND NOT IN SOMEBODY'S /tmp
@@ -18,14 +18,35 @@
 //      examined at all.
 //
 // Both are fixed here: families are discovered from the source, and an
-// unmeasurable pair is a FAILURE that names itself and sets exit 1. A zero from
-// this script means "nothing failed and nothing was skipped".
+// unmeasurable pair that enters the loop is a FAILURE that names itself and
+// sets exit 1.
 //
-// WHAT IT STILL CANNOT SEE, stated so the zero is not over-read: it matches a
-// text class and a background class on the SAME source line. A className split
-// across lines, or assembled from a variable or lookup table, is invisible to
-// it. It also assumes the composite sits on the white card surface (#FFFFFF),
-// which is true for .dashboard-panel but not for text on a solid dark fill.
+// ----------------------------------------------------------------------------
+// READ THE COVERAGE BLOCK BEFORE QUOTING THE ZERO.
+//
+// An earlier header here claimed a zero meant "nothing failed and nothing was
+// skipped". That was false, and the falsehood did damage: four separate sweeps
+// reported the dashboard clean while a notification title was rendering pale
+// on a white card, because the zero was read as a verdict on the app rather
+// than on the slice the script could reach. The run now PRINTS its own
+// coverage every time, computed rather than asserted. Read it.
+//
+// What it does reach: a text class with a background on the SAME line, or on
+// an ANCESTOR element, resolved through an indentation stack, including solid
+// bg-*, alpha bg-*\/NN, bg-white/bg-black and arbitrary bg-[#hex].
+//
+// WHERE THE REMAINING DOUBT IS — and it is not small. When no background is
+// found anywhere up the stack, the script ASSUMES the white card (#FFFFFF).
+// That assumption currently covers more than half of every pair it reports on.
+// It is right for .dashboard-panel and wrong for anything whose surface comes
+// from CSS rather than a bg-* class, or from a parent the indentation stack
+// could not follow — and where it is wrong it is inverted, scoring dark text
+// on a dark fill as a comfortable pass.
+//
+// Those pairs are an assumption, not a measurement. Only the rendered DOM
+// settles them: getComputedStyle walking real ancestors. Demo mode
+// (src/lib/demoData.js) boots the app with no Supabase, so that check is
+// possible without credentials and is the one to trust.
 // ============================================================================
 
 import fs from 'fs'
@@ -63,6 +84,7 @@ const TX = new RegExp(`\\btext-(${fam})-(\\d+)\\b`)
 const fails = []
 const unmeasurable = []
 const coverage = { sameLine: 0, ancestor: 0, assumedSurface: 0 }
+const TOTAL_TX = new RegExp(`(?<![\\w:-])text-(?:${fam})-\\d+(?![\\w\\/-])`, 'g')
 let examined = 0
 
 // Background forms this script can resolve to a literal colour. Anything a
@@ -162,10 +184,30 @@ for (const file of files) {
   })
 }
 
+// Every text-* token in src, so "examined" can be read against the whole.
+let totalTokens = 0
+for (const file of files) {
+  const m = fs.readFileSync(file, 'utf8').match(TOTAL_TX)
+  if (m) totalTokens += m.length
+}
+
 console.log(`families discovered : ${[...families].sort().join(', ')}`)
 console.log(`pairs examined      : ${examined}`)
 console.log(`failing AA (<${AA}:1) : ${fails.length}`)
 console.log(`UNMEASURABLE        : ${unmeasurable.length}`)
+console.log('')
+const missed = totalTokens - examined
+const pct = totalTokens ? (100 * examined / totalTokens) : 0
+console.log(`COVERAGE — ${examined} of ${totalTokens} text tokens examined (${pct.toFixed(1)}%)`)
+console.log(`  background on the same line  : ${coverage.sameLine}`)
+console.log(`  background from an ancestor  : ${coverage.ancestor}`)
+console.log(`  no background found, WHITE ASSUMED : ${coverage.assumedSurface}`)
+console.log(`  text tokens never examined   : ${missed}`)
+if (coverage.assumedSurface) {
+  console.log(`  The ${coverage.assumedSurface} "white assumed" pairs are an ASSUMPTION, not a`)
+  console.log(`  measurement. If any of those sit on a dark or tinted fill set in CSS`)
+  console.log(`  rather than a bg-* class, this script has them backwards.`)
+}
 
 if (fails.length) {
   console.log('\nFAILING:')
@@ -181,5 +223,8 @@ if (unmeasurable.length) {
 }
 
 const bad = fails.length + unmeasurable.length
-if (bad === 0) console.log('\nOK — nothing failed and nothing was skipped.')
+if (bad === 0) {
+  console.log(`\nOK — nothing failed in the ${examined} pairs examined (${pct.toFixed(1)}% of text tokens).`)
+  if (coverage.assumedSurface) console.log(`   ${coverage.assumedSurface} of those assumed a white surface. Confirm from the rendered DOM.`)
+}
 process.exit(bad === 0 ? 0 : 1)
