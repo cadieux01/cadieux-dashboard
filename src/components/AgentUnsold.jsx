@@ -100,7 +100,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
   return (
     <div className={CARD}>
       <h2 className="mb-1 text-lg font-semibold text-slate-100">Expired &amp; unsold</h2>
-      <p className="mb-4 text-xs text-slate-500">
+      <p className="mb-4 text-xs text-slate-400">
         Stock whose shelf life ran out while still in your hand. It stays your responsibility — it doesn&apos;t disappear.
       </p>
 
@@ -154,7 +154,7 @@ export default function AgentUnsold({ agentId, canManage = false }) {
                 <p className="text-sm font-medium text-slate-100">
                   {u.units} × {u.variant_label || VARIANTS[u.variant]?.short || u.variant}
                 </p>
-                <p className="text-xs text-slate-500">{formatDateTimeDDMMYY(u.created_at)}</p>
+                <p className="text-xs text-slate-400">{formatDateTimeDDMMYY(u.created_at)}</p>
                 <p className="mt-0.5 text-xs font-semibold text-rose-400">
                   {u.batch ? `Batch #${u.batch.batch_number} · ` : ''}
                   {fmtBatchLeft(u.batch ? batchMsLeft(u.batch.expiry_at, now) : null) || u.reason.toUpperCase()}

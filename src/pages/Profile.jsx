@@ -23,11 +23,11 @@ function profilePhone(profile) {
 function StatusBadge({ status }) {
   const s = (status || 'pending').toLowerCase()
   const map = {
-    pending: 'border-amber-700 bg-amber-500/10 text-amber-400',
-    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-400',
+    pending: 'border-amber-700 bg-amber-500/10 text-amber-200',
+    approved: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
     rejected: 'border-rose-700 bg-rose-500/10 text-rose-400',
-    active: 'border-emerald-700 bg-emerald-500/10 text-emerald-400',
-    inactive: 'border-amber-700 bg-amber-500/10 text-amber-400',
+    active: 'border-emerald-700 bg-emerald-500/10 text-emerald-300',
+    inactive: 'border-amber-700 bg-amber-500/10 text-amber-200',
   }
   const cls = map[s] || 'border-slate-700 bg-slate-800 text-slate-400'
   return (
@@ -311,7 +311,7 @@ export default function Profile() {
                   </button>
                 </div>
               )}
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-400">
                 The new email applies once an approver confirms the request.
               </p>
             </div>
@@ -524,7 +524,7 @@ function DashboardPinSection({ onToast }) {
         ) : hasPin ? (
           <span className="font-semibold text-emerald-300">PIN is set ✓</span>
         ) : (
-          <span className="font-semibold text-amber-300">No PIN set</span>
+          <span className="font-semibold text-amber-200">No PIN set</span>
         )}
       </div>
 

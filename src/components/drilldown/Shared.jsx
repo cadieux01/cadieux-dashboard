@@ -16,7 +16,7 @@ export function PageHeader({ backTo, backLabel, title, subtitle, onRefresh, refr
         {backTo && (
           <Link
             to={backTo}
-            className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 transition-colors hover:text-emerald-200"
+            className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400 transition-colors hover:text-emerald-200"
           >
             <span aria-hidden>←</span>
             <span>{backLabel || 'Back'}</span>
@@ -46,7 +46,7 @@ export function StatTile({ label, value, color }) {
   }
   return (
     <div className="dashboard-subpanel rounded-[16px] px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-500">{label}</p>
+      <p className="text-[10px] uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p className={`mt-0.5 text-base font-semibold ${colors[color] || 'text-slate-100'}`}>{value}</p>
     </div>
   )
@@ -247,7 +247,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
 export function ReasonBars({ counts, reasons, total }) {
   return (
     <div className="dashboard-subpanel rounded-[20px] p-4">
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Breakdown by reason</p>
+      <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">Breakdown by reason</p>
       <div className="space-y-2">
         {reasons.map((r) => {
           const units = counts[r.value] || 0

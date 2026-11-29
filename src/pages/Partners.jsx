@@ -383,17 +383,17 @@ export default function Partners() {
   const statusBadge = (status) => {
     const s = status || 'active'
     if (s === 'active') {
-      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-400">Active</span>
+      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Active</span>
     }
     if (s === 'inactive') {
-      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-400">Deactivated</span>
+      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">Deactivated</span>
     }
     return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400">Deleted</span>
   }
 
   const typeBadge = (type) => {
     if (!type || !PARTNER_TYPE_LABELS[type]) {
-      return <span className="text-xs text-slate-600">—</span>
+      return <span className="text-xs text-slate-400">—</span>
     }
     return (
       <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs ${PARTNER_TYPE_PILL[type] || PARTNER_TYPE_PILL.other}`}>
@@ -475,7 +475,7 @@ export default function Partners() {
           href={`tel:${partnerPhone(partner)}`}
           title="Call partner"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center justify-center rounded bg-emerald-500/10 px-2 py-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/20"
+          className="inline-flex items-center justify-center rounded bg-emerald-500/10 px-2 py-1.5 text-emerald-600 transition-colors hover:bg-emerald-500/20"
         >
           <Phone size={16} />
         </a>
@@ -489,7 +489,7 @@ export default function Partners() {
         <button
           onClick={() => openDetail(partner, 'edit')}
           title="Edit details"
-          className="inline-flex items-center justify-center rounded bg-emerald-500/20 px-2 py-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/30"
+          className="inline-flex items-center justify-center rounded bg-emerald-500/20 px-2 py-1.5 text-emerald-600 transition-colors hover:bg-emerald-500/30"
         >
           <Pencil size={16} />
         </button>
@@ -518,7 +518,7 @@ export default function Partners() {
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
             <p className="font-semibold text-slate-100">{partner.full_name || 'N/A'}</p>
-            <p className="text-xs text-slate-500">📞 {partnerPhone(partner) || 'N/A'}</p>
+            <p className="text-xs text-slate-400">📞 {partnerPhone(partner) || 'N/A'}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
             {statusBadge(partner.status)}
@@ -526,11 +526,11 @@ export default function Partners() {
           </div>
         </div>
         <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-          <span><span className="text-slate-500">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
-          <span><span className="text-slate-500">Sold:</span> <span className="font-semibold text-emerald-300">{s.sold}</span></span>
-          <span><span className="text-slate-500">Ret:</span> <span className="font-semibold text-amber-300">{s.retracted}</span></span>
+          <span><span className="text-slate-400">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
+          <span><span className="text-slate-400">Sold:</span> <span className="font-semibold text-emerald-300">{s.sold}</span></span>
+          <span><span className="text-slate-400">Ret:</span> <span className="font-semibold text-amber-200">{s.retracted}</span></span>
         </div>
-        <div className="mb-2 text-xs text-slate-500">
+        <div className="mb-2 text-xs text-slate-400">
           {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
         </div>
         <div onClick={(e) => e.stopPropagation()}>{rowActions(partner)}</div>
@@ -598,7 +598,7 @@ export default function Partners() {
           <div className="flex-1 min-w-[220px]">
             <div className="relative">
               <svg
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -646,7 +646,7 @@ export default function Partners() {
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-slate-100">Partner Accounts</h3>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-400">
             {filteredPartners.length} partner{filteredPartners.length !== 1 ? 's' : ''}
           </span>
         </div>
@@ -691,7 +691,7 @@ export default function Partners() {
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-slate-100">{partner.full_name || 'N/A'}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-400">
                             {partner.created_at ? formatDateDDMMYY(partner.created_at) : ''}
                           </p>
                         </div>
@@ -703,14 +703,14 @@ export default function Partners() {
                       <td className="px-4 py-3">{statusBadge(partner.status)}</td>
                       <td className="px-4 py-3 text-right font-mono text-slate-100">{s.assigned}</td>
                       <td className="px-4 py-3 text-right font-mono text-emerald-300">{s.sold}</td>
-                      <td className="px-4 py-3 text-right font-mono text-amber-300">{s.retracted}</td>
+                      <td className="px-4 py-3 text-right font-mono text-amber-200">{s.retracted}</td>
                       <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>{rowActions(partner)}</td>
                     </tr>
                   )
                 })}
                 {filteredPartners.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
                       No partner accounts found.
                     </td>
                   </tr>

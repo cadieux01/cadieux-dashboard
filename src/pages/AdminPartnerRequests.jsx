@@ -336,7 +336,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
                     <p className="mt-0.5 text-sm text-slate-300">
                       {r.units_requested} × {variantLabel(r.variant)}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">{timeAgo(r.created_at)}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{timeAgo(r.created_at)}</p>
                     {!isAdmin && selfAvail !== null && (
                       <p className={`mt-1 text-[11px] font-semibold ${short ? 'text-rose-300' : 'text-slate-400'}`}>
                         You have {selfAvail} × {variantLabel(r.variant)} available
@@ -397,7 +397,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
                     <p className="mt-0.5 text-sm text-slate-300">
                       {row.units_requested} × {variantLabel(row.variant)}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-400">
                       Salesperson: {row.salesperson_name} · accepted {timeAgo(row.accepted_at)}
                     </p>
                   </div>
@@ -469,7 +469,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
               )
             })()}
             {pickedSalesperson && pickerAvailable === null && (
-              <p className="mb-4 text-xs text-slate-500">Checking available stock…</p>
+              <p className="mb-4 text-xs text-slate-400">Checking available stock…</p>
             )}
             <button
               type="button"
@@ -492,7 +492,7 @@ export default function AdminPartnerRequests({ embedded = false }) {
 
 function Th({ children, right }) {
   return (
-    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 ${right ? 'text-right' : 'text-left'}`}>
+    <th className={`border-b border-[#E8E0D4] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400 ${right ? 'text-right' : 'text-left'}`}>
       {children}
     </th>
   )

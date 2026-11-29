@@ -26,13 +26,13 @@ const inr = (n) => `₹${(Number(n) || 0).toLocaleString('en-IN')}`
 function OwedPill({ label, value, tone = 'slate' }) {
   const tones = {
     slate: 'text-slate-100',
-    amber: 'text-amber-300',
+    amber: 'text-amber-200',
     sky: 'text-sky-300',
     emerald: 'text-emerald-300',
   }
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
       <p className={`font-mono text-lg font-bold ${tones[tone] || tones.slate}`}>{value}</p>
     </div>
   )
@@ -131,7 +131,7 @@ export default function Payments() {
           {/* Earnings & payout — revenue, partner share, company total over a period */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Earnings &amp; payout</h2>
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-slate-400">
               Total revenue, total partner share and the company total for a chosen period, with a per-partner breakdown. Based on recorded sales.
             </p>
             <EarningsCalculator scope="admin" />
@@ -140,7 +140,7 @@ export default function Payments() {
           {/* By partner — summary on top, per-partner table below */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">By partner</h2>
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-slate-400">
               Across {partners.length} partner{partners.length === 1 ? '' : 's'} with credit-tracked assignments.
             </p>
 
@@ -153,7 +153,7 @@ export default function Payments() {
             </div>
 
             {/* Per-partner table */}
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Per partner · most owed first</p>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Per partner · most owed first</p>
             {loading ? (
               <p className="text-sm text-slate-400">Loading…</p>
             ) : partners.length === 0 ? (
@@ -165,17 +165,17 @@ export default function Payments() {
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-100">{p.name}</p>
-                        {p.phone && <p className="text-xs text-slate-500">{p.phone}</p>}
+                        {p.phone && <p className="text-xs text-slate-400">{p.phone}</p>}
                       </div>
-                      <span className="flex-shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-300">
+                      <span className="flex-shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-200">
                         {inr(p.owedOutstanding)} owed
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                      <span>On credit <span className="font-mono font-semibold text-amber-300">{inr(p.owedPending)}</span></span>
+                      <span>On credit <span className="font-mono font-semibold text-amber-200">{inr(p.owedPending)}</span></span>
                       <span>Awaiting <span className="font-mono font-semibold text-sky-300">{inr(p.owedAwaiting)}</span></span>
                       <span>Paid <span className="font-mono font-semibold text-emerald-300">{inr(p.owedPaid)}</span></span>
-                      <span className="text-slate-500">
+                      <span className="text-slate-400">
                         {p.countPending + p.countAwaiting + p.countPaid} assignment{p.countPending + p.countAwaiting + p.countPaid === 1 ? '' : 's'}
                       </span>
                     </div>

@@ -391,12 +391,12 @@ export default function SellForPartner() {
         <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
                 Step 1
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select partner</h2>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {holdingsLoading ? 'Loading holdings…' : 'Numbers show real in-hand units'}
             </p>
           </header>
@@ -445,12 +445,12 @@ export default function SellForPartner() {
         <section className="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
                 Step 2
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select edition</h2>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {selectedPartner
                 ? availLoading
                   ? 'Refreshing…'
@@ -460,11 +460,11 @@ export default function SellForPartner() {
           </header>
 
           {!form.partner_id ? (
-            <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/30 px-3 py-4 text-center text-sm text-slate-500">
+            <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/30 px-3 py-4 text-center text-sm text-slate-400">
               Pick a partner in Step 1 to see their held editions.
             </div>
           ) : heldVariants.length === 0 ? (
-            <div className="rounded-md border border-slate-800 bg-slate-950/40 px-3 py-4 text-center text-sm text-amber-300">
+            <div className="rounded-md border border-slate-800 bg-slate-950/40 px-3 py-4 text-center text-sm text-amber-200">
               This partner holds no units. Nothing to sell.
             </div>
           ) : (
@@ -503,12 +503,12 @@ export default function SellForPartner() {
         <section className="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
           <header className="mb-2 flex items-baseline justify-between gap-2">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
                 Step 3
               </p>
               <h2 className="text-sm font-semibold text-slate-100">Select units</h2>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {form.partner_id && form.variant
                 ? `${maxUnits} available`
                 : 'Complete Steps 1 & 2'}
@@ -516,7 +516,7 @@ export default function SellForPartner() {
           </header>
 
           {!form.partner_id || !form.variant ? (
-            <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/30 px-3 py-4 text-center text-sm text-slate-500">
+            <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/30 px-3 py-4 text-center text-sm text-slate-400">
               {!form.partner_id
                 ? 'Pick a partner in Step 1.'
                 : heldVariants.length === 0
@@ -524,7 +524,7 @@ export default function SellForPartner() {
                 : 'Pick a variant in Step 2.'}
             </div>
           ) : maxUnits <= 0 ? (
-            <div className="rounded-md border border-slate-800 bg-slate-950/40 px-3 py-4 text-center text-sm text-slate-500">
+            <div className="rounded-md border border-slate-800 bg-slate-950/40 px-3 py-4 text-center text-sm text-slate-400">
               Partner has 0 units in hand for {VARIANTS[form.variant].short}.
             </div>
           ) : (
@@ -546,7 +546,7 @@ export default function SellForPartner() {
                   <span className="font-semibold text-slate-200">
                     ₹{form.units * prices[form.variant]}
                   </span>{' '}
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     · unit price from Central Stock settings
                   </span>
                 </p>
@@ -609,7 +609,7 @@ export default function SellForPartner() {
               htmlFor="sfp-buyer-location"
               className="mb-1 block text-xs font-semibold text-slate-300"
             >
-              Buyer location <span className="text-slate-500">(optional)</span>
+              Buyer location <span className="text-slate-400">(optional)</span>
             </label>
             <input
               id="sfp-buyer-location"
@@ -626,7 +626,7 @@ export default function SellForPartner() {
               htmlFor="sfp-notes"
               className="mb-1 block text-xs font-semibold text-slate-300"
             >
-              Notes <span className="text-slate-500">(optional)</span>
+              Notes <span className="text-slate-400">(optional)</span>
             </label>
             <textarea
               id="sfp-notes"
@@ -646,7 +646,7 @@ export default function SellForPartner() {
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-400">
             Attributed to{' '}
             <span className="font-semibold text-slate-300">
               {profile?.full_name || 'you'}

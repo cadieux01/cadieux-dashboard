@@ -216,7 +216,7 @@ export default function Customers() {
   if (isDemo) {
     return (
       <div className="dashboard-page">
-        <p className="text-sm text-slate-500">Customer data is not available in demo mode.</p>
+        <p className="text-sm text-slate-400">Customer data is not available in demo mode.</p>
       </div>
     )
   }
@@ -226,7 +226,7 @@ export default function Customers() {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Users size={18} className="text-[#024628]" />
         <h2 className="dashboard-title">Customers</h2>
-        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-400">
           {filtered.length}
         </span>
         <button
@@ -249,11 +249,11 @@ export default function Customers() {
       </div>
 
       {loading ? (
-        <p className="text-sm text-slate-500">Loading customers…</p>
+        <p className="text-sm text-slate-400">Loading customers…</p>
       ) : (
         <ul className="space-y-2.5">
           {filtered.length === 0 ? (
-            <li className="rounded-xl border border-dashed border-[#E8E0D4] bg-white/50 p-6 text-center text-sm text-slate-500">
+            <li className="rounded-xl border border-dashed border-[#E8E0D4] bg-white/50 p-6 text-center text-sm text-slate-400">
               No customers yet. Use “Add customer” to create one.
             </li>
           ) : (
@@ -264,30 +264,30 @@ export default function Customers() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-800">
+                    <p className="truncate text-sm font-bold text-[#024628]">
                       {lead.buyer_name || 'N/A'}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-slate-400">
                       {lead.buyer_contact || 'No contact'}
                     </p>
                     {lead.buyer_email && (
-                      <p className="truncate text-xs text-slate-500">{lead.buyer_email}</p>
+                      <p className="truncate text-xs text-slate-400">{lead.buyer_email}</p>
                     )}
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-2">
                     <StatusPill status={lead.status} />
                     <button
                       onClick={() => openEdit(lead)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E8E0D4] text-slate-500 transition-colors hover:bg-[#F0EBE3] hover:text-slate-700"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E8E0D4] text-slate-400 transition-colors hover:bg-[#F0EBE3] hover:text-[#024628]"
                       aria-label="Edit customer"
                     >
                       <Pencil size={13} />
                     </button>
                   </div>
                 </div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span className="truncate">
-                    Partner: <span className="font-medium text-slate-600">{lead.trainers?.name || '—'}</span>
+                    Partner: <span className="font-medium text-slate-400">{lead.trainers?.name || '—'}</span>
                   </span>
                   <span className="flex-shrink-0">
                     {lead.created_at ? formatDateDDMMYY(lead.created_at) : '—'}
@@ -304,7 +304,7 @@ export default function Customers() {
                       </button>
                       <button
                         onClick={() => sms(lead.buyer_contact)}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100"
+                        className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-400 transition-colors hover:bg-slate-100"
                       >
                         <MessageSquare size={13} /> SMS
                       </button>
@@ -319,7 +319,7 @@ export default function Customers() {
                   {lead.buyer_email && (
                     <button
                       onClick={() => email(lead.buyer_email)}
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100"
+                      className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-400 transition-colors hover:bg-slate-100"
                     >
                       <Mail size={13} /> Email
                     </button>
@@ -378,7 +378,7 @@ export default function Customers() {
           </button>
           <button
             onClick={closeModal}
-            className="rounded-lg border border-[#E8E0D4] px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-[#F0EBE3]"
+            className="rounded-lg border border-[#E8E0D4] px-3 py-2 text-sm font-semibold text-slate-400 transition-colors hover:bg-[#F0EBE3]"
           >
             Cancel
           </button>

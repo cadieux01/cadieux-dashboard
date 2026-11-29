@@ -367,10 +367,10 @@ export default function SalesExec() {
   const statusBadge = (status) => {
     const s = status || 'active'
     if (s === 'active') {
-      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-400">Active</span>
+      return <span className="inline-flex rounded-full border border-emerald-700 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Active</span>
     }
     if (s === 'inactive') {
-      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-400">Deactivated</span>
+      return <span className="inline-flex rounded-full border border-amber-700 bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200">Deactivated</span>
     }
     return <span className="inline-flex rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-400">Deleted</span>
   }
@@ -401,7 +401,7 @@ export default function SalesExec() {
           href={`tel:${execPhone(exec)}`}
           title="Call agent"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center justify-center rounded bg-emerald-500/10 px-2 py-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/20"
+          className="inline-flex items-center justify-center rounded bg-emerald-500/10 px-2 py-1.5 text-emerald-600 transition-colors hover:bg-emerald-500/20"
         >
           <Phone size={16} />
         </a>
@@ -415,7 +415,7 @@ export default function SalesExec() {
         <button
           onClick={() => openDetail(exec, 'edit')}
           title="Edit details"
-          className="inline-flex items-center justify-center rounded bg-emerald-500/20 px-2 py-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/30"
+          className="inline-flex items-center justify-center rounded bg-emerald-500/20 px-2 py-1.5 text-emerald-600 transition-colors hover:bg-emerald-500/30"
         >
           <Pencil size={16} />
         </button>
@@ -444,16 +444,16 @@ export default function SalesExec() {
         <div className="mb-2 flex items-start justify-between gap-2">
           <div>
             <p className="font-semibold text-slate-100">{exec.full_name || 'N/A'}</p>
-            <p className="text-xs text-slate-500">📞 {execPhone(exec)}</p>
+            <p className="text-xs text-slate-400">📞 {execPhone(exec)}</p>
           </div>
           {statusBadge(exec.status)}
         </div>
         <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-300">
-          <span><span className="text-slate-500">Partners:</span> <span className="font-semibold text-slate-100">{s.partners}</span></span>
-          <span><span className="text-slate-500">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
-          <span><span className="text-slate-500">Closed:</span> <span className="font-semibold text-emerald-300">{s.closed}</span></span>
+          <span><span className="text-slate-400">Partners:</span> <span className="font-semibold text-slate-100">{s.partners}</span></span>
+          <span><span className="text-slate-400">Assigned:</span> <span className="font-semibold text-slate-100">{s.assigned}</span></span>
+          <span><span className="text-slate-400">Closed:</span> <span className="font-semibold text-emerald-300">{s.closed}</span></span>
         </div>
-        <div className="mb-2 text-xs text-slate-500">
+        <div className="mb-2 text-xs text-slate-400">
           {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
           {exec.notes ? ` · ${exec.notes}` : ''}
         </div>
@@ -522,7 +522,7 @@ export default function SalesExec() {
           <div className="min-w-[220px] flex-1">
             <div className="relative">
               <svg
-                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -561,7 +561,7 @@ export default function SalesExec() {
       <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
           <h3 className="text-lg font-semibold text-slate-100">Agent Accounts</h3>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-400">
             {filteredExecs.length} agent{filteredExecs.length !== 1 ? 's' : ''}
           </span>
         </div>
@@ -606,7 +606,7 @@ export default function SalesExec() {
                       <td className="px-4 py-3">
                         <div>
                           <p className="font-medium text-slate-100">{exec.full_name || 'N/A'}</p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-400">
                             {exec.created_at ? formatDateDDMMYY(exec.created_at) : ''}
                           </p>
                         </div>
@@ -627,7 +627,7 @@ export default function SalesExec() {
                 })}
                 {filteredExecs.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="px-6 py-8 text-center text-slate-500">
+                    <td colSpan="8" className="px-6 py-8 text-center text-slate-400">
                       No agent accounts found.
                     </td>
                   </tr>
@@ -732,19 +732,19 @@ export default function SalesExec() {
             <div className="space-y-3 text-sm">
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">
-                  <p className="text-slate-500">Phone</p>
+                  <p className="text-slate-400">Phone</p>
                   <p className="text-slate-200">{execPhone(exec)}</p>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">
-                  <p className="text-slate-500">Status</p>
+                  <p className="text-slate-400">Status</p>
                   <div className="mt-1">{statusBadge(exec.status)}</div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">
-                  <p className="text-slate-500">Joined</p>
+                  <p className="text-slate-400">Joined</p>
                   <p className="text-slate-200">{exec.created_at ? formatDateDDMMYY(exec.created_at) : 'N/A'}</p>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">
-                  <p className="text-slate-500">Partners · Assigned · Closed</p>
+                  <p className="text-slate-400">Partners · Assigned · Closed</p>
                   <p className="font-mono text-slate-200">
                     <span className="text-slate-100">{s.partners}</span>
                     {' · '}
@@ -757,7 +757,7 @@ export default function SalesExec() {
 
               {isDemo && demoPartners.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Partners under this agent</p>
+                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Partners under this agent</p>
                   <div className="space-y-1 text-xs">
                     {demoPartners.map((p) => (
                       <div key={p.id} className="flex justify-between rounded border border-slate-800 bg-slate-900 px-2.5 py-1.5">
@@ -771,7 +771,7 @@ export default function SalesExec() {
                 </div>
               )}
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-400">
                 Tip: Full per-partner stats and monthly performance chart open in the Eye/Edit dialog.
               </p>
             </div>

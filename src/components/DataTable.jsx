@@ -15,7 +15,7 @@ export default function DataTable({ columns, data, onSort, sortField, sortDirect
             {columns.map((column) => (
               <th
                 key={column.key}
-                className={`h-7 border-b border-[#E8E0D4] px-2 py-1 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 ${
+                className={`h-7 border-b border-[#E8E0D4] px-2 py-1 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 ${
                   column.sortable ? 'cursor-pointer transition-colors hover:text-slate-100' : ''
                 }`}
                 onClick={() => column.sortable && handleSort(column.key)}
@@ -40,7 +40,7 @@ export default function DataTable({ columns, data, onSort, sortField, sortDirect
         <tbody className="divide-y divide-slate-800">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-12 text-center text-slate-500">
+              <td colSpan={columns.length} className="px-4 py-12 text-center text-slate-400">
                 No data available
               </td>
             </tr>

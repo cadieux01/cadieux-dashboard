@@ -13,7 +13,7 @@ import {
 import EarningsCalculator from './EarningsCalculator'
 
 const STATUS_META = {
-  pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-300' },
+  pending: { label: 'On credit', cls: 'border-amber-700 bg-amber-500/10 text-amber-200' },
   awaiting_verification: { label: 'Awaiting verification', cls: 'border-sky-700 bg-sky-500/10 text-sky-300' },
   paid: { label: 'Paid', cls: 'border-emerald-700 bg-emerald-500/10 text-emerald-300' },
 }
@@ -165,7 +165,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <div className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2">
           <p className="text-xs text-slate-400">Owed to company</p>
-          <p className="font-mono text-lg font-semibold text-amber-300">{inr(totals.owedOutstanding)}</p>
+          <p className="font-mono text-lg font-semibold text-amber-200">{inr(totals.owedOutstanding)}</p>
         </div>
         <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2">
           <p className="text-xs text-slate-400">Awaiting verification</p>
@@ -216,7 +216,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                     {canAct && (
                       <ChevronDown
                         size={16}
-                        className={`text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                        className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                       />
                     )}
                   </div>
@@ -253,7 +253,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
                           </button>
                         </div>
                       ) : (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           Drag &amp; drop, paste a screenshot, or use a button below
                         </p>
                       )}
@@ -311,7 +311,7 @@ export default function PartnerPayments({ partnerId, mode = 'partner' }) {
         return (
           <div className="mt-4 border-t border-slate-800 pt-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Your earnings</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your earnings</h4>
               <span className="text-xs text-slate-400">
                 Multi-Grain {mg == null ? '—' : `${Number(mg)}%`} · Plain {pl == null ? '—' : `${Number(pl)}%`}
                 {margins?.payout_days != null && <> · payout every {Number(margins.payout_days)} days</>}

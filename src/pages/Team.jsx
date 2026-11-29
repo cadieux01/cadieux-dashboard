@@ -34,7 +34,7 @@ export default function Team() {
 
   const tabCls = (active) =>
     `rounded-full px-3.5 py-1 text-sm font-semibold transition-colors ${
-      active ? 'bg-[#024628] text-[#fbf3d4]' : 'text-slate-500 hover:text-slate-300'
+      active ? 'bg-[#024628] text-[#fbf3d4]' : 'text-slate-400 hover:text-slate-300'
     }`
 
   const effectiveView = !isAdmin && view === 'customers' ? 'partners' : view

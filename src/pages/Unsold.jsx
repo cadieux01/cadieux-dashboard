@@ -30,13 +30,13 @@ const VKEYS = ['multigrain', 'plain']
 function StatPill({ label, value, tone = 'slate' }) {
   const tones = {
     slate: 'text-slate-100',
-    emerald: 'text-emerald-400',
+    emerald: 'text-emerald-300',
     rose: 'text-rose-400',
-    amber: 'text-amber-400',
+    amber: 'text-amber-200',
   }
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
       <p className={`text-lg font-bold ${tones[tone] || tones.slate}`}>{value}</p>
     </div>
   )
@@ -63,7 +63,7 @@ function HolderRow({ h }) {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-100">{h.name}</p>
-          {h.contact && <p className="text-xs text-slate-500">{h.contact}</p>}
+          {h.contact && <p className="text-xs text-slate-400">{h.contact}</p>}
         </div>
         <span className="flex-shrink-0 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-400">
           {h.units} unsold
@@ -71,7 +71,7 @@ function HolderRow({ h }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <VariantSplit byVariant={h.byVariant} />
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-slate-400">
           {h.count} record{h.count === 1 ? '' : 's'} · last {formatDateDDMMYY(h.lastDate)}
         </span>
       </div>
@@ -203,7 +203,7 @@ export default function Unsold() {
           {/* Totals */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Totals</h2>
-            <p className="mb-4 text-xs text-slate-500">All recorded wasted stock, tracking only — no charge.</p>
+            <p className="mb-4 text-xs text-slate-400">All recorded wasted stock, tracking only — no charge.</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               <StatPill label="Total unsold" value={totals.units} tone="rose" />
               <StatPill label={VARIANTS.multigrain?.short || 'Multi-Grain'} value={totals.byVariant.multigrain} />
@@ -218,7 +218,7 @@ export default function Unsold() {
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold text-slate-100">Breakdown</h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   {view === 'agent' && `${agents.length} agent${agents.length === 1 ? '' : 's'} · most wasted first.`}
                   {view === 'partner' && `${partners.length} partner${partners.length === 1 ? '' : 's'} · most wasted first. Partner-side recording arrives in a later stage.`}
                   {view === 'date' && 'Units recorded unsold per day · newest first.'}
@@ -299,7 +299,7 @@ export default function Unsold() {
                           </span>
                         </p>
                         <p className="truncate text-xs text-slate-400">{r.holder_name}</p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                           Recorded {formatDateTimeDDMMYY(r.created_at)}
                           {r.batch ? ` · Batch #${r.batch.batch_number}` : ''}
                           {r.batch?.expiry_at ? ` · expired ${formatDateDDMMYY(r.batch.expiry_at)}` : ''}

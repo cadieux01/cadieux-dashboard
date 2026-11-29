@@ -101,13 +101,13 @@ function daysToSell(row) {
 function StatPill({ label, value, tone = 'slate' }) {
   const tones = {
     slate: 'text-slate-100',
-    emerald: 'text-emerald-400',
+    emerald: 'text-emerald-300',
     rose: 'text-rose-400',
-    amber: 'text-amber-400',
+    amber: 'text-amber-200',
   }
   return (
     <div className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-slate-400">{label}</p>
       <p className={`text-lg font-bold ${tones[tone] || tones.slate}`}>{value}</p>
     </div>
   )
@@ -119,7 +119,7 @@ function VariantRow({ vkey, stats }) {
       <span className="font-medium text-slate-200">{VARIANTS[vkey]?.short || vkey}</span>
       <div className="flex gap-4 text-xs">
         <span className="text-slate-400">Assigned <span className="font-semibold text-slate-100">{stats.assigned}</span></span>
-        <span className="text-slate-400">Sold <span className="font-semibold text-emerald-400">{stats.sold}</span></span>
+        <span className="text-slate-400">Sold <span className="font-semibold text-emerald-300">{stats.sold}</span></span>
         <span className="text-slate-400">Retracted <span className="font-semibold text-rose-400">{stats.retracted}</span></span>
       </div>
     </div>
@@ -303,7 +303,7 @@ export default function Records() {
           {/* Agent summary */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Your performance</h2>
-            <p className="mb-4 text-xs text-slate-500">
+            <p className="mb-4 text-xs text-slate-400">
               Totals for {TIMEFRAMES.find((t) => t.key === timeframe)?.label.toLowerCase()}.
             </p>
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -323,17 +323,17 @@ export default function Records() {
           {/* Per partner */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">By partner</h2>
-            <p className="mb-4 text-xs text-slate-500">{partners.length} partner{partners.length === 1 ? '' : 's'} supplied · sorted by units sold.</p>
+            <p className="mb-4 text-xs text-slate-400">{partners.length} partner{partners.length === 1 ? '' : 's'} supplied · sorted by units sold.</p>
             <div className="max-h-[28rem] space-y-3 overflow-y-auto pr-1">
               {partners.length === 0 && (
-                <p className="text-sm text-slate-500">No partner activity in this window.</p>
+                <p className="text-sm text-slate-400">No partner activity in this window.</p>
               )}
               {partners.map((p) => (
                 <div key={p.id} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-100">{p.name}</p>
-                      {p.contact && <p className="text-xs text-slate-500">{p.contact}</p>}
+                      {p.contact && <p className="text-xs text-slate-400">{p.contact}</p>}
                     </div>
                     <div className="flex items-center gap-2">
                       <ContactButtons contact={p.contact} />
@@ -361,10 +361,10 @@ export default function Records() {
           {/* Complete history */}
           <div className={CARD}>
             <h2 className="mb-1 text-lg font-semibold text-slate-100">Complete history</h2>
-            <p className="mb-4 text-xs text-slate-500">{filteredRows.length} record{filteredRows.length === 1 ? '' : 's'} · newest first.</p>
+            <p className="mb-4 text-xs text-slate-400">{filteredRows.length} record{filteredRows.length === 1 ? '' : 's'} · newest first.</p>
             <div className="max-h-[32rem] space-y-2 overflow-y-auto pr-1">
               {filteredRows.length === 0 && (
-                <p className="text-sm text-slate-500">No records in this window.</p>
+                <p className="text-sm text-slate-400">No records in this window.</p>
               )}
               {filteredRows.map((r) => {
                 const v = rowVariant(r)
@@ -376,7 +376,7 @@ export default function Records() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-slate-100">{r.trainers?.name || 'Unknown partner'}</p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-400">
                         {v ? VARIANTS[v]?.short : 'Mixed'} · {formatDateDDMMYY(r.date_of_assignment)}
                         {r.purchase_date ? ` → sold ${formatDateDDMMYY(r.purchase_date)}` : ''}
                         {d != null ? ` · ${d}d` : ''}
@@ -384,7 +384,7 @@ export default function Records() {
                     </div>
                     <div className="flex flex-shrink-0 gap-3 text-xs">
                       <span className="text-slate-400">Asgn <span className="font-semibold text-slate-100">{r.units_assigned || 0}</span></span>
-                      <span className="text-slate-400">Sold <span className="font-semibold text-emerald-400">{r.units_sold || 0}</span></span>
+                      <span className="text-slate-400">Sold <span className="font-semibold text-emerald-300">{r.units_sold || 0}</span></span>
                       <span className="text-slate-400">Retr <span className="font-semibold text-rose-400">{r.retracted_units || 0}</span></span>
                     </div>
                   </div>

@@ -669,7 +669,7 @@ function MessageBubble({ msg }) {
   // INVERTS Tailwind's slate scale so `text-slate-900` actually resolves
   // to `#FFFFFF` (see --color-slate-900). Using the class produced white
   // text on the white bubble — customer messages rendered invisible while
-  // the meta line (text-slate-500 → #8A9890) stayed readable. Explicit
+  // the meta line (text-slate-400 → #8A9890) stayed readable. Explicit
   // hex bypasses the remap entirely so this can never regress via a
   // future token edit.
   const bubbleCls = inbound
@@ -678,7 +678,7 @@ function MessageBubble({ msg }) {
     ? 'rounded-br-sm bg-emerald-800 text-emerald-50 ring-1 ring-emerald-900'
     : 'rounded-br-sm bg-emerald-600 text-white'
   const bubbleStyle = inbound ? { color: CX.textMain } : undefined
-  // Inbound meta on white bubble — text-slate-500 (#8A9890) is 3.4:1,
+  // Inbound meta on white bubble — text-slate-400 (#8A9890) is 3.4:1,
   // fails 4.5:1. Bumped to text-slate-400 (#5C6D62) = 7:1 on white.
   const metaCls = inbound
     ? 'text-slate-400'

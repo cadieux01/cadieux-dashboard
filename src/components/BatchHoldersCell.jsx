@@ -2,7 +2,7 @@
 // Agents (in-hand) are emerald; partners (downstream unsold) are sky.
 export default function BatchHoldersCell({ holders }) {
   if (!holders || holders.length === 0) {
-    return <span className="text-slate-600">—</span>
+    return <span className="text-slate-400">—</span>
   }
   return (
     <div className="flex flex-wrap gap-1">
