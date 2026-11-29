@@ -88,22 +88,22 @@
   --color-emerald-600: #024628; /* Foundation Green — solid button fill */
   --color-emerald-500: #047857; /* success text/fill */
   --color-emerald-400: #059669; /* success text on light */
-  --color-emerald-300: #047857; /* success text — readable on light (was #10b981, 2.3:1 fail) */
-  --color-emerald-200: #15803d; /* readable green when used as text */
-  --color-emerald-100: #047857; /* readable green (used as text, not bg) */
+  --color-emerald-300: #024628; /* success text — readable on light (was #10b981, 2.3:1 fail) */
+  --color-emerald-200: #024628; /* readable green when used as text */
+  --color-emerald-100: #024628; /* readable green (used as text, not bg) */
 
   /* Indigo remapped to brand green (accents, focus, primary gradients) */
   --color-indigo-700: #013a21;
   --color-indigo-600: #024628;
   --color-indigo-500: #035c36;
-  --color-indigo-400: #0a7a4a;
-  --color-indigo-300: #0f7a48;
-  --color-indigo-200: #15803d;
+  --color-indigo-400: #035c36;
+  --color-indigo-300: #024628;
+  --color-indigo-200: #024628;
   --color-indigo-100: #d9efe2; /* pale green highlight */
 
   /* Grain Cream family (secondary accent). Text shades are a readable gold;
      the high shades stay cream for highlight backgrounds. */
-  --color-violet-700: #8a6d1f;
+  --color-violet-700: #6b5416;
   --color-violet-600: #a07d22;
   --color-violet-500: #b8860b;
   --color-violet-400: #caa84a;
@@ -116,17 +116,17 @@
   --color-amber-600: #b45309;
   --color-amber-500: #d97706;
   --color-amber-400: #c2700a; /* readable on white */
-  --color-amber-300: #d97706;
-  --color-amber-200: #b45309; /* readable warning (used as text, not bg) */
+  --color-amber-300: #92400e;
+  --color-amber-200: #92400e; /* readable warning (used as text, not bg) */
   --color-amber-100: #92400e; /* readable warning (used as text, not bg) */
 
   /* Danger (rose) */
   --color-rose-700: #991b1b;
   --color-rose-600: #b91c1c; /* solid danger fill */
   --color-rose-500: #dc2626;
-  --color-rose-400: #dc2626; /* readable on white */
-  --color-rose-300: #e11d48;
-  --color-rose-200: #b91c1c; /* readable danger (used as text, not bg) */
+  --color-rose-400: #991b1b; /* readable on white */
+  --color-rose-300: #991b1b;
+  --color-rose-200: #991b1b; /* readable danger (used as text, not bg) */
   --color-rose-100: #991b1b; /* readable danger (used as text, not bg) */
 }
 
