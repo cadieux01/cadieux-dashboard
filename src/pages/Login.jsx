@@ -254,6 +254,8 @@ export default function Login() {
           </div>
           <h1 className="text-3xl font-extrabold text-[#FBF3D4] tracking-[0.18em]">CADIEUX</h1>
           <p className="text-[rgba(251,243,212,0.7)] mt-2">Core Element — Operations</p>
+          <p className="text-[rgba(251,243,212,0.7)] mt-1 text-sm">Sign in with your phone number and password.</p>
+          <p className="text-[rgba(251,243,212,0.7)] text-sm">Which screens you see depends on your role.</p>
         </div>
 
         {/* Login Card */}

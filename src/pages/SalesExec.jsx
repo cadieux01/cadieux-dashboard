@@ -475,7 +475,10 @@ export default function SalesExec() {
       <div className="dashboard-page-header">
         <div className="min-w-0">
           <h1 className="dashboard-title">Agents</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">Manage agent accounts.</p>
+          <div className="mt-1 space-y-0.5">
+            <p className="dashboard-subtitle">Every sales agent, with the partners they onboarded and what those partners closed.</p>
+            <p className="dashboard-subtitle">Figures are attributed through partners, so they move if a partner is reassigned.</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={refresh} loading={refreshing} />

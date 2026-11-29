@@ -551,7 +551,10 @@ export default function Partners() {
       <div className="dashboard-page-header">
         <div className="min-w-0">
           <h1 className="dashboard-title">Partners</h1>
-          <p className="dashboard-subtitle hidden truncate sm:block">Centralized partner user management and credential operations</p>
+          <div className="mt-1 space-y-0.5">
+            <p className="dashboard-subtitle">Every partner account, with what each was assigned, sold and returned.</p>
+            <p className="dashboard-subtitle">Create accounts here; click a row for that partner&rsquo;s full history and margins.</p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <RefreshButton onRefresh={refresh} loading={refreshing} />

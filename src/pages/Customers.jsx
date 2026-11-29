@@ -236,6 +236,10 @@ export default function Customers() {
           <Plus size={14} /> Add customer
         </button>
       </div>
+      <div className="mt-1 mb-4 space-y-0.5">
+        <p className="dashboard-subtitle">Leads captured from the website and the field, and who is working each one.</p>
+        <p className="dashboard-subtitle">Read-only here &mdash; converting a lead to a partner happens in Onboarding.</p>
+      </div>
 
       <div className="relative mb-4">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
