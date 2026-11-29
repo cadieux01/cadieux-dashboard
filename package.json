@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "test": "node --test \"src/**/*.test.js\" \"tests/*.test.mjs\"",
     "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist"
+    "deploy": "npm run build && gh-pages -d dist",
+    "contrast": "node scripts/contrast-scan.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.89.0",
