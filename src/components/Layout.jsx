@@ -16,6 +16,7 @@ import {
   Trash2,
   Scale,
   ShoppingCart,
+  Contact,
   Home,
   LogOut,
   Shield,
@@ -69,6 +70,11 @@ const adminNavigation = [
   { name: 'Sell for Partner', href: '/admin/sell-for-partner', Icon: ShoppingCart },
   { name: 'CTA', href: '/admin/cta', Icon: Megaphone },
   { name: 'Team', href: '/admin/team', Icon: Users },
+  // Website buyers. Present in adminNavigation ONLY — salesNavigation below is
+  // a separate array, which is what keeps the list out of a sales user's
+  // sidebar. Hiding the link is cosmetic; logistics.admin_customers() is the
+  // control that actually refuses them.
+  { name: 'Customers', href: '/admin/website-customers', Icon: Contact },
   { name: 'Requests', href: '/admin/requests', badge: 'pendingRequests', Icon: Inbox },
   { name: 'Chat', href: '/admin/chat', Icon: MessageCircle },
   { name: 'Stock', href: '/admin/stock', Icon: Package },

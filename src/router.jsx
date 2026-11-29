@@ -32,6 +32,9 @@ const PartnerProfile     = lazy(() => import('./pages/admin/PartnerProfile'))
 const AgentProfile       = lazy(() => import('./pages/admin/AgentProfilePage'))
 const VariantDetail      = lazy(() => import('./pages/admin/VariantDetail'))
 const Chat               = lazy(() => import('./pages/Chat'))
+// Website buyers (public.customers), NOT the logistics leads screen that lives
+// as a Team sub-tab in pages/Customers.jsx.
+const WebsiteCustomers   = lazy(() => import('./pages/WebsiteCustomers'))
 
 const PageLoader = () => (
   <div className="dashboard-page flex min-h-[50vh] w-full items-center justify-center">
@@ -192,6 +195,15 @@ export const router = createBrowserRouter([
         // Super-admin only — the WhatsApp Chat queue never appears for sales.
         path: 'chat',
         element: <ProtectedRoute requiredRole="admin">{withSuspense(Chat)}</ProtectedRoute>,
+      },
+      {
+        // Admin only, and deliberately so: this is the website's buyer list
+        // (public.customers + public.orders). Sales staff can resolve a single
+        // phone number while registering an order, but must not browse it.
+        // The route guard is the convenience layer — the real gate is
+        // logistics.admin_customers() raising 42501 for a non-admin.
+        path: 'website-customers',
+        element: <ProtectedRoute requiredRole="admin">{withSuspense(WebsiteCustomers)}</ProtectedRoute>,
       },
     ],
   },
