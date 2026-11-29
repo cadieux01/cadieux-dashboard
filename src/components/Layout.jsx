@@ -202,7 +202,7 @@ export default function Layout() {
     `group relative flex h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-all duration-150 ${
       isActive
         ? 'bg-[rgba(251,243,212,0.15)] text-[#fbf3d4]'
-        : 'text-[rgba(251,243,212,0.72)] hover:bg-[rgba(251,243,212,0.08)] hover:text-[#fbf3d4]'
+        : 'text-[rgba(251,243,212,0.9)] hover:bg-[rgba(251,243,212,0.08)] hover:text-[#fbf3d4]'
     }`
 
   return (

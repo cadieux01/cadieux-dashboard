@@ -554,7 +554,7 @@ function ThreadView({ thread, loading, error, actionBusy, now, onResolve, onClos
             {conv?.last_handoff_at && (
               <div className="mt-2 text-sm text-slate-300">
                 <span className="font-semibold text-slate-100">{labelReason(conv.handoff_reason)}</span>{' '}
-                <span className="text-slate-400">· {formatWhen(conv.last_handoff_at)}</span>
+                <span className="text-slate-300">· {formatWhen(conv.last_handoff_at)}</span>
               </div>
             )}
           </div>

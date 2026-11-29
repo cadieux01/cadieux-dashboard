@@ -144,6 +144,21 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                     at 8.6:1 and cannot regress when someone retunes a hue. It also collapses
                     the two code paths this had — label inside when the bar was wide, outside
                     when it was narrow — into one. */}
+                {/* FILL COLOURS COME FROM @theme, NOT FROM A HEX HERE.
+                    They were '#10b981' and '#ef4444' — raw Tailwind green and red
+                    in a Foundation Green brand. Being literals, no token sweep
+                    could see them, which is how they outlived four of them.
+                    Against the #F0EBE3 track the old green measured 2.14:1 —
+                    under the 3:1 WCAG 1.4.11 asks of a meaningful graphic.
+                    emerald-500 is 4.62:1 and rose-600 is 5.45:1.
+                
+                    DO NOT PUT THE VALUE LABEL BACK INSIDE THE FILL. The two bars
+                    are told apart by hue alone, and red/green is the commonest
+                    colour-vision confusion there is. That is only acceptable
+                    because the number sits in text BESIDE the track, so the
+                    meaning never rests on the colour. Moving the label back
+                    inside removes the text that makes the hue pair safe AND
+                    reintroduces the contrast failure. */}
                 <div className="mb-1 flex items-center gap-2">
                   <div
                     className="relative h-4 flex-1 overflow-hidden rounded bg-[#F0EBE3] sm:h-5"

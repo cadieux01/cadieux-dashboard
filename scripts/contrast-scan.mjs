@@ -97,6 +97,9 @@ const TX_ANY = new RegExp(`(?<![\\w:-])text-(${fam})-(\\d+)(?![\\w\\/-])`, 'g')
 const LITERAL = { white: '#ffffff', black: '#000000' }
 
 function bgFromMatch(m, parent) {
+  // groups: 1,2 = family+shade | 3 = white/black | 4 = arbitrary hex | 5 = alpha
+  const alpha = m[5] ? Number(m[5]) / 100 : null
+  let base
   if (m[1]) {
     const tok = `${m[1]}-${m[2]}`
     if (!vars[tok]) return { err: `bg-${tok} is not declared in @theme` }

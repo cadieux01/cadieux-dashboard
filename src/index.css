@@ -110,7 +110,10 @@
   --color-slate-700: #E8E0D4; /* borders */
   --color-slate-600: #A8B4AC; /* faint icon / disabled text */
   --color-slate-500: #8A9890; /* muted helper text */
-  --color-slate-400: #5C6D62; /* secondary text */
+  --color-slate-400: #4A594F; /* secondary text — 5.39:1 worst case across every
+                                 surface in the app, 7.41:1 on white. Was #5C6D62,
+                                 which cleared 4.5 but sat at 4.57-4.97 on the cream
+                                 surfaces and failed a 5.0 bar. 754 text sites. */
   --color-slate-300: #3C4A40; /* strong secondary text */
   --color-slate-200: #25342A; /* near-primary text */
   --color-slate-100: #1A2B1F; /* primary text (replaces text-white) */
@@ -231,7 +234,10 @@
   --app-border: #E8E0D4;
   --app-border-strong: #D1C9BC;
   --app-text: #1A2B1F;
-  --app-text-muted: #5C6D62;  /*  5.50:1 on white — lightest that passes AA */
+  --app-text-muted: #4A594F;  /*  7.41:1 on white, 5.39:1 worst case on any surface
+                                 in the app. Was #5C6D62 (5.50 on white) which fell to
+                                 4.57-4.63 on the cream table/panel fills. Kept in step
+                                 with --color-slate-400 — they are the same ink. */
   --app-text-strong: #3C4A40; /*  9.35:1 — secondary copy that must be read   */
   --app-text-soft: #8A9890;   /*  3.01:1 — FAILS AA. Decoration only.         */
   --app-accent: #024628;
@@ -715,7 +721,7 @@ button {
 }
 
 .recharts-text {
-  fill: #5C6D62;
+  fill: #4A594F;
   font-size: 14px;
   font-family: var(--font-body);
 }

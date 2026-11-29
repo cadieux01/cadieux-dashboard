@@ -1952,7 +1952,7 @@ export default function Leads() {
             <button
               onClick={() => setIsAddSaleModalOpen(true)}
               aria-label="Assign stock to a partner"
-              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
+              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-600 hover:to-emerald-600 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
