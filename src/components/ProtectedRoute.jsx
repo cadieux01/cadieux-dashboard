@@ -1,5 +1,6 @@
 import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { isDemoMode } from '../lib/demoData'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 import {
@@ -103,7 +104,19 @@ export default function ProtectedRoute({ children, requiredRole = null, allowedR
   const supabaseConfigured = import.meta.env.VITE_SUPABASE_URL &&
     !import.meta.env.VITE_SUPABASE_URL.includes('placeholder')
 
-  if (!supabaseConfigured) {
+  // Demo mode (src/lib/demoData.js) runs entirely on fixtures and never calls
+  // supabase.auth, so an unconfigured Supabase is the EXPECTED state for it,
+  // not a fault. Without this clause the redirect below fired on every demo
+  // navigation while Login.jsx sent the demo role straight back here, and the
+  // two bounced off each other until React gave up with "Maximum update depth
+  // exceeded" — which is why demo mode appeared not to work at all.
+  //
+  // This cannot widen access anywhere real: the clause is reachable ONLY when
+  // Supabase is unconfigured, and in that state lib/supabase.js has built the
+  // client against https://placeholder.supabase.co with 'placeholder-key', so
+  // there is no endpoint to reach. When Supabase IS configured this branch was
+  // already dead and stays dead.
+  if (!supabaseConfigured && !isDemoMode()) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
