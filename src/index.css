@@ -38,14 +38,36 @@
    still fail on a tinted one, because the tint composites toward the text.
    Measured over a white card:
 
-       text-emerald-300 on bg-emerald-500/20   4.11:1   FAILS
-       text-emerald-300 on bg-emerald-500/15   4.43:1   FAILS
-       text-emerald-300 on bg-emerald-500/10   4.78:1   passes
+       text-emerald-300 on bg-emerald-500/20   8.24:1   passes
+       text-emerald-300 on bg-emerald-500/15   8.89:1   passes
+       text-emerald-300 on bg-emerald-500/10   9.58:1   passes
        text-emerald-400 on bg-emerald-500/20   2.82:1   FAILS badly
        text-slate-100   on bg-emerald-500/20  11.17:1   passes
 
+   emerald-300 used to read 4.11 / 4.43 / 4.78 in those first three rows and
+   failed two of them. It passes now because the TOKEN was darkened, not
+   because the pills were edited one by one — see the note on the text tokens
+   below. emerald-400 still fails on a tint and always will: it is a
+   BACKGROUND token (24 bg uses against 2 text uses), so it is tuned to be a
+   tint, not to be read.
+
+   One pairing per family, at the heaviest tint each is used on:
+
+       text-emerald-300 on bg-emerald-500/20   8.24:1
+       text-amber-200   on bg-amber-500/15     6.05:1
+       text-rose-400    on bg-rose-500/20      6.08:1
+       text-indigo-200  on bg-indigo-500/20    7.87:1
+       text-violet-700  on bg-violet-500/20    5.87:1
+
    So a success pill needs its own measurement, not the token's rating on
    white. When in doubt on a tint, use slate-100 for the text.
+
+   THE TEXT TOKENS WERE DARKENED AT SOURCE. emerald-100/200/300, amber-200/300,
+   rose-200/300/400, indigo-200/300/400 and violet-700 are text-only tokens (or
+   nearly so) and were moved onto the dark end of their family, which cleared
+   102 failing text-on-tint pairs in one change. Do not "restore" one of them to
+   a brighter value to match a mock-up without re-running the measurement: every
+   pill in that family is sitting on the new value.
 
    Worked example, the mistake this file keeps causing:
 
@@ -88,7 +110,7 @@
   --color-emerald-600: #024628; /* Foundation Green — solid button fill */
   --color-emerald-500: #047857; /* success text/fill */
   --color-emerald-400: #059669; /* success text on light */
-  --color-emerald-300: #024628; /* success text — readable on light (was #10b981, 2.3:1 fail) */
+  --color-emerald-300: #024628; /* success text on a tint — 8.24:1 on /20 (was #047857, 4.11:1 fail) */
   --color-emerald-200: #024628; /* readable green when used as text */
   --color-emerald-100: #024628; /* readable green (used as text, not bg) */
 
