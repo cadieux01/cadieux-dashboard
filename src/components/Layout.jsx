@@ -249,7 +249,7 @@ export default function Layout() {
                 <p className="truncate font-display text-base font-extrabold tracking-[0.06em] text-[#fbf3d4]">
                   CADIEUX
                 </p>
-                <p className="truncate text-sm font-semibold uppercase tracking-[0.22em] text-[rgba(251,243,212,0.6)]">
+                <p className="truncate text-sm font-semibold uppercase tracking-[0.22em] text-[rgba(251,243,212,0.8)]">
                   {appName}
                 </p>
               </div>

@@ -89,18 +89,18 @@ const STATUS_CONFIG = {
 }
 
 const KPI_COLORS = {
-  emerald: 'border-[#10b981]/30 bg-[#10b981]/8 text-[#047857]',
-  amber:   'border-[#D97706]/30 bg-[#D97706]/8 text-[#b45309]',
-  rose:    'border-[#DC2626]/30 bg-[#DC2626]/8 text-[#b91c1c]',
-  slate:   'border-[#E8E0D4]    bg-[#F0EBE3]    text-slate-400',
+  emerald: 'border-[#10b981]/30 bg-[#10b981]/8 text-emerald-300',
+  amber:   'border-[#D97706]/30 bg-[#D97706]/8 text-amber-700',
+  rose:    'border-[#DC2626]/30 bg-[#DC2626]/8 text-rose-700',
+  slate:   'border-[#E8E0D4]    bg-[#F0EBE3]    text-slate-300',
 }
 
 // Readable emphasis colour per status for the compact table (darker than the
 // card's tinted-on-glass text so it reads on the light panel rows).
 const STATUS_STRONG = {
-  emerald: 'text-[#047857]',
-  amber:   'text-[#b45309]',
-  rose:    'text-[#b91c1c]',
+  emerald: 'text-emerald-300',
+  amber:   'text-amber-700',
+  rose:    'text-rose-700',
   slate:   'text-slate-400',
 }
 
@@ -331,10 +331,13 @@ export default function CTA() {
           >
             <div className="mb-1 flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${cfg.dot}`} />
-              <span className="text-sm font-semibold uppercase tracking-[0.16em] opacity-80">{cfg.label}</span>
+              <span className="text-sm font-semibold uppercase tracking-[0.16em]">{cfg.label}</span>
             </div>
             <p className="text-2xl font-bold">{count}</p>
-            <p className="text-sm opacity-60">{units} units remaining</p>
+            {/* No opacity on text. opacity-60 over a tint of the text's own hue
+                measured 2.28-2.80:1; the hierarchy now comes from size and
+                weight, not from fading the colour. */}
+            <p className="text-sm">{units} units remaining</p>
           </div>
         ))}
       </div>
@@ -404,7 +407,7 @@ export default function CTA() {
                       <p className="truncate text-sm text-slate-400">{entry.partner_phone}</p>
                     )}
                   </button>
-                  <span className="flex-shrink-0 rounded-full bg-[#DC2626]/10 px-2 py-0.5 text-sm font-bold text-[#b91c1c]">
+                  <span className="flex-shrink-0 rounded-full bg-[#DC2626]/10 px-2 py-0.5 text-sm font-bold text-rose-700">
                     {entry.total} left
                   </span>
                 </div>
@@ -414,7 +417,7 @@ export default function CTA() {
                 <button
                   onClick={() => retractAllForPartner(entry)}
                   disabled={retractingId === entry.partner_id}
-                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-1.5 text-sm font-semibold text-[#b91c1c] transition-colors hover:bg-[#DC2626]/15 disabled:opacity-50"
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-1.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-[#DC2626]/15 disabled:opacity-50"
                 >
                   <Undo2 size={13} />
                   {retractingId === entry.partner_id ? 'Retracting…' : 'Retract all remaining'}
@@ -461,7 +464,7 @@ export default function CTA() {
                         {cfg.label}
                       </span>
                       {(lastDay || expired) && (
-                        <p className={`mt-1 text-sm font-bold uppercase tracking-wide ${expired ? 'text-[#b91c1c]' : 'text-[#b45309]'}`}>
+                        <p className={`mt-1 text-sm font-bold uppercase tracking-wide ${expired ? 'text-rose-700' : 'text-amber-700'}`}>
                           {expired ? '⚠ Retract / divert' : '⚠ Sell today'}
                         </p>
                       )}

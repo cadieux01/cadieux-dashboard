@@ -689,7 +689,7 @@ button {
 }
 
 .status-pill-neutral {
-  color: #7c8a9a;
+  color: var(--color-slate-400);
   background: rgba(74, 85, 104, 0.18);
   border-color: rgba(74, 85, 104, 0.3);
 }

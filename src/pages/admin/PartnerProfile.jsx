@@ -773,10 +773,12 @@ function SellingSpeedSection({ speed }) {
 // red (or amber for the 3-day Multi-Grain whose last day is a discount day),
 // and the penultimate day amber for longer (Plain) shelf lives.
 function dayBarColor(day, total) {
-  if (day === 1) return '#10b981'           // bright green — fastest
-  if (day === total) return total <= 3 ? '#D97706' : '#DC2626'
-  if (total > 3 && day === total - 1) return '#D97706' // amber
-  return '#34d399'                           // green — still fresh
+  // Tokens, not literals: #34d399 measured 1.62:1 and #D97706 2.68:1 against
+  // the #F0EBE3 track — under the 3:1 a non-text bar needs.
+  if (day === 1) return 'var(--color-emerald-400)'   // fastest
+  if (day === total) return total <= 3 ? 'var(--color-amber-600)' : 'var(--color-rose-600)'
+  if (total > 3 && day === total - 1) return 'var(--color-amber-600)'
+  return 'var(--color-emerald-500)'                  // still fresh
 }
 
 function SellSpeedBreakdown({ speed }) {

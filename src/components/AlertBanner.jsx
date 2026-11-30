@@ -52,7 +52,9 @@ export default function AlertBanner({ type = 'warning', title, message, onDismis
       <div className={`mt-0.5 flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4 ${style.icon}`}>{icons[type]}</div>
       <div className="flex-1 min-w-0">
         {title && <h4 className={`text-sm font-semibold ${style.title}`}>{title}</h4>}
-        {message && <p className="mt-0.5 text-sm text-slate-400">{message}</p>}
+        {/* slate-300, not slate-400: every banner sits on a tint, and slate-400
+            measured 4.39:1 on the info tint. */}
+        {message && <p className="mt-0.5 text-sm text-slate-300">{message}</p>}
       </div>
       {onDismiss && (
         <button

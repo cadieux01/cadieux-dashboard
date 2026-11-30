@@ -68,7 +68,7 @@ export function VariantPill({ variant, label }) {
   const isPlain = variant === 'plain'
   return (
     <span
-      className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold ${isPlain ? 'border-[#8A6D1F]/30 bg-[#FBF3D4]/40 text-[#6F5617]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-600'}`}
+      className={`inline-flex rounded-full border px-2 py-0.5 text-sm font-semibold ${isPlain ? 'border-violet-700/30 bg-[#FBF3D4]/40 text-[#6F5617]' : 'border-emerald-400/30 bg-emerald-400/12 text-emerald-600'}`}
     >
       {label}
     </span>
@@ -209,7 +209,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
               key={i}
               x={padding.left - 4}
               y={yScale(v) + 3}
-              fill="#7c8a9a"
+              className="fill-slate-400"
               fontSize="12"
               textAnchor="end"
             >
@@ -222,7 +222,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
               key={i}
               x={xScale(i)}
               y={h - 6}
-              fill="#7c8a9a"
+              className="fill-slate-400"
               fontSize="12"
               textAnchor="middle"
             >

@@ -1962,17 +1962,17 @@ export default function Leads() {
             <button
               onClick={() => setIsAddSaleEntryModalOpen(true)}
               aria-label="Record a sale"
-              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
+              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-sky-800 to-sky-700 hover:from-sky-700 hover:to-sky-700 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               <span>Sale</span>
             </button>
             <button
               onClick={() => setIsAddRetractModalOpen(true)}
               aria-label="Retract units from a partner"
-              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-600 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
+              className="flex h-8 items-center justify-center gap-1.5 px-3 bg-gradient-to-r from-purple-800 to-purple-700 hover:from-purple-700 hover:to-purple-700 text-[#fbf3d4] text-sm font-medium rounded-lg shadow-lg transition-all"
             >
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />

@@ -91,7 +91,7 @@ let examined = 0
 // line uses that is NOT one of these is UNMEASURABLE and fails the run — it
 // is not skipped, because a silent skip is how the fall-through families
 // survived four sweeps.
-const BG_ANY = new RegExp(`(?<![\\w:-])bg-(?:(${fam})-(\\d+)(?:\\/(\\d+))?|(white|black)|\\[(#[0-9a-fA-F]{3,8})\\])(?![\\w-])`)
+const BG_ANY = new RegExp(`(?<![\\w:-])bg-(?:(${fam})-(\\d+)(?:\\/(\\d+))?|(white|black)|\\[(#[0-9a-fA-F]{3,8})\\](?:\\/(\\d+))?)(?![\\w-])`)
 const BG_UNKNOWN = /(?<![\w:-])bg-(?!\[)(?!transparent\b)(?!current\b)(?!inherit\b)([a-z][\w.-]*)/
 const TX_ANY = new RegExp(`(?<![\\w:-])text-(${fam})-(\\d+)(?![\\w\\/-])`, 'g')
 const LITERAL = { white: '#ffffff', black: '#000000' }
@@ -104,7 +104,10 @@ function bgFromMatch(m, parent) {
     return { rgb: m[3] ? composite(base, Number(m[3]) / 100, parent) : base }
   }
   if (m[4]) return { rgb: toRgb(LITERAL[m[4]]) }
-  if (m[5]) return { rgb: toRgb(m[5]) }
+  // An arbitrary hex can carry an alpha too: bg-[#DC2626]/8 is an 8% tint,
+  // not solid red. Reading it as solid paired dark rose text with full-strength
+  // red and reported 1.72:1 for text that renders at well over 5:1.
+  if (m[5]) return { rgb: m[6] ? composite(toRgb(m[5]), Number(m[6]) / 100, parent) : toRgb(m[5]) }
   return { err: 'unrecognised background form' }
 }
 
