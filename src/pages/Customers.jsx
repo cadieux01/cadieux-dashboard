@@ -15,7 +15,7 @@ import FormField from '../components/FormField'
 const STATUS_META = {
   new: { label: 'New', cls: 'bg-indigo-500/20 text-indigo-600 border-indigo-500/30' },
   converted: { label: 'Converted', cls: 'bg-emerald-500/20 text-emerald-600 border-emerald-500/30' },
-  lost: { label: 'Lost', cls: 'bg-rose-500/20 text-rose-600 border-rose-500/30' },
+  lost: { label: 'Lost', cls: 'bg-rose-500/20 text-rose-700 border-rose-500/30' },
 }
 
 const STATUS_OPTIONS = [
@@ -371,7 +371,7 @@ export default function Customers() {
           onChange={(v) => setForm({ ...form, status: v })}
           options={STATUS_OPTIONS}
         />
-        {formErr && <p className="mb-3 text-sm font-semibold text-rose-500">{formErr}</p>}
+        {formErr && <p className="mb-3 text-sm font-semibold text-rose-600">{formErr}</p>}
         <div className="flex gap-2">
           <button
             onClick={save}

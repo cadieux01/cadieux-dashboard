@@ -176,7 +176,7 @@ export default function WebsiteCustomers() {
             {row.orders}
             {row.cancelledOrders > 0 && (
               <span
-                className="ml-1 text-sm text-rose-500"
+                className="ml-1 text-sm text-rose-600"
                 title={`${row.cancelledOrders} cancelled — excluded from the order count, items, revenue and dates`}
               >
                 ({row.cancelledOrders} canc.)
