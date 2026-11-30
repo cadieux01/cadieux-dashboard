@@ -179,6 +179,16 @@ export function downloadCsv(filename, rows, columns) {
 const TICK_PX = 14
 const TICK_CHAR_W = TICK_PX * 0.62 // Nunito's average advance at this size
 
+// Plain series colour: Endurance Blue, the brand blue. It replaces cream
+// #FBF3D4, which on the cream subpanel measured 1.07:1 — the line all but
+// vanished. Measured on the rendered page against the real panel behind it,
+// rgb(240,235,227): 4.54:1, clear of the 3:1 non-text minimum. One constant
+// feeds the line, its points and the legend swatch so they cannot drift.
+const PLAIN_LINE = '#4369B2'
+// 3px reads as a deliberate stroke on desktop; 2.5 looked thin once the chart
+// stopped being scaled up ~1.9x.
+const LINE_W = 3
+
 export function MonthlyLineChart({ data, height = 180 }) {
   const wrapRef = useRef(null)
   const [w, setW] = useState(600)
@@ -269,13 +279,13 @@ export function MonthlyLineChart({ data, height = 180 }) {
             ) : null,
           )}
           {/* Lines */}
-          <path d={path('multigrain')} fill="none" stroke="#024628" strokeWidth={2.5} />
-          <path d={path('plain')} fill="none" stroke="#FBF3D4" strokeWidth={2.5} />
+          <path d={path('multigrain')} fill="none" stroke="#024628" strokeWidth={LINE_W} />
+          <path d={path('plain')} fill="none" stroke={PLAIN_LINE} strokeWidth={LINE_W} />
           {/* Points */}
           {data.map((d, i) => (
             <g key={`pt-${i}`}>
               <circle cx={xScale(i)} cy={yScale(d.multigrain)} r={2.5} fill="#024628" />
-              <circle cx={xScale(i)} cy={yScale(d.plain)} r={2.5} fill="#FBF3D4" />
+              <circle cx={xScale(i)} cy={yScale(d.plain)} r={2.5} fill={PLAIN_LINE} />
             </g>
           ))}
         </svg>
@@ -285,7 +295,7 @@ export function MonthlyLineChart({ data, height = 180 }) {
           <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: '#024628' }} /> Multi-Grain
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: '#FBF3D4' }} /> Plain
+          <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: PLAIN_LINE }} /> Plain
         </span>
       </div>
     </div>
