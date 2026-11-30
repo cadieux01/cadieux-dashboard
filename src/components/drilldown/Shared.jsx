@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import RefreshButton from '../RefreshButton'
 import { matchPageMeta } from '../../lib/pageMeta'
@@ -163,12 +164,35 @@ export function downloadCsv(filename, rows, columns) {
 // MonthlyLineChart — lightweight SVG line chart for the partner profile +
 // variant detail pages. Two series: multigrain (green) + plain (cream).
 // Hand-rolled to avoid the Recharts dep we previously removed.
+// Tick labels are 14px ON SCREEN, at every width.
+//
+// This chart used to draw into a fixed 600-unit viewBox stretched to its
+// container, so its fontSize was in SVG units, not pixels: the "12px" ticks
+// actually rendered at 6.8px on a 390px phone (scale 0.57) and 23.1px on a
+// 1440 desktop (scale 1.92). Raising the number would only have moved both
+// wrong. It now measures its container and draws 1:1 — one SVG unit is one
+// pixel — so TICK_PX is the size a person sees, and the 2.5 line width and
+// point radius are real pixels too.
+//
+// At narrow widths the x labels are THINNED, never shrunk: every Nth month is
+// labelled, N chosen so a label plus a gap fits between neighbours.
+const TICK_PX = 14
+const TICK_CHAR_W = TICK_PX * 0.62 // Nunito's average advance at this size
+
 export function MonthlyLineChart({ data, height = 180 }) {
-  const w = 600
+  const wrapRef = useRef(null)
+  const [w, setW] = useState(600)
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return undefined
+    const ro = new ResizeObserver(([entry]) => {
+      setW(Math.max(240, Math.floor(entry.contentRect.width)))
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   const h = height
-  const padding = { top: 14, right: 12, bottom: 22, left: 30 }
-  const innerW = w - padding.left - padding.right
-  const innerH = h - padding.top - padding.bottom
   if (!data || data.length === 0) {
     return (
       <div className="dashboard-subpanel flex h-[180px] items-center justify-center rounded-[20px] text-sm text-slate-400">
@@ -178,9 +202,22 @@ export function MonthlyLineChart({ data, height = 180 }) {
   }
   const maxY = Math.max(1, ...data.map((d) => Math.max(d.multigrain, d.plain)))
   const niceMax = Math.ceil(maxY / 5) * 5 || 5
+  const labelW = Math.max(...data.map((d) => String(d.label).length)) * TICK_CHAR_W
+  const yLabelW = String(niceMax).length * TICK_CHAR_W
+  const padding = {
+    top: 14,
+    right: Math.ceil(labelW / 2) + 2,
+    bottom: TICK_PX + 10,
+    left: Math.ceil(Math.max(yLabelW + 8, labelW / 2 + 2)),
+  }
+  const innerW = w - padding.left - padding.right
+  const innerH = h - padding.top - padding.bottom
   const xStep = innerW / Math.max(1, data.length - 1)
   const yScale = (v) => padding.top + innerH - (v / niceMax) * innerH
   const xScale = (i) => padding.left + i * xStep
+  // Thin the x labels: show every `every`-th month so labels never collide.
+  const every = Math.max(1, Math.ceil((labelW + 8) / Math.max(1, xStep)))
+  const showX = (i) => i % every === 0
 
   const path = (key) =>
     data
@@ -189,8 +226,8 @@ export function MonthlyLineChart({ data, height = 180 }) {
 
   return (
     <div className="dashboard-subpanel rounded-[20px] p-3">
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${w} ${h}`} width="100%" preserveAspectRatio="xMidYMid meet" className="block">
+      <div ref={wrapRef} className="w-full">
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block">
           {/* Y grid */}
           {[0, 0.25, 0.5, 0.75, 1].map((t, i) => (
             <line
@@ -207,28 +244,30 @@ export function MonthlyLineChart({ data, height = 180 }) {
           {[0, niceMax / 2, niceMax].map((v, i) => (
             <text
               key={i}
-              x={padding.left - 4}
-              y={yScale(v) + 3}
+              x={padding.left - 6}
+              y={yScale(v) + TICK_PX * 0.35}
               className="fill-slate-400"
-              fontSize="12"
+              fontSize={TICK_PX}
               textAnchor="end"
             >
               {Math.round(v)}
             </text>
           ))}
-          {/* X labels */}
-          {data.map((d, i) => (
-            <text
-              key={i}
-              x={xScale(i)}
-              y={h - 6}
-              className="fill-slate-400"
-              fontSize="12"
-              textAnchor="middle"
-            >
-              {d.label}
-            </text>
-          ))}
+          {/* X labels — thinned, not shrunk */}
+          {data.map((d, i) =>
+            showX(i) ? (
+              <text
+                key={i}
+                x={xScale(i)}
+                y={h - 6}
+                className="fill-slate-400"
+                fontSize={TICK_PX}
+                textAnchor="middle"
+              >
+                {d.label}
+              </text>
+            ) : null,
+          )}
           {/* Lines */}
           <path d={path('multigrain')} fill="none" stroke="#024628" strokeWidth={2.5} />
           <path d={path('plain')} fill="none" stroke="#FBF3D4" strokeWidth={2.5} />

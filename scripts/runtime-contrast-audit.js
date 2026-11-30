@@ -30,6 +30,12 @@
 window.__audit = async (settleMs = 600) => {
   await new Promise((r) => setTimeout(r, settleMs))
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+  // Wait out running animations too. The drilldown pages fade in, and since
+  // the audit models opacity, measuring mid-fade failed EVERY node: one run
+  // on /admin/agent/a1 reported 264 failures that were 0 a second later.
+  // Capped at 3s so a looping animation cannot hang the audit.
+  const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)
+  if (running.length) await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 3000))])
 
   // ANY CSS colour -> sRGB + alpha, by painting one pixel and reading it back.
   // Tailwind v4 serialises opacity-modified colours as oklab(... / 0.08) in
