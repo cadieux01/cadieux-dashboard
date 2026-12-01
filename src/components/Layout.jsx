@@ -29,6 +29,7 @@ import {
   MessageCircle,
   Wheat,
   Truck,
+  Zap,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import SessionTimeout from './SessionTimeout'
@@ -78,6 +79,8 @@ const adminNavigation = [
   // control that actually refuses them.
   { name: 'Register Order', href: '/admin/register-order', Icon: ShoppingCart },
   { name: 'Customers', href: '/admin/website-customers', Icon: Contact },
+  // Admin only, like Customers above: salesNavigation deliberately omits both.
+  { name: 'Live orders', href: '/admin/live-orders', Icon: Zap },
   { name: 'Requests', href: '/admin/requests', badge: 'pendingRequests', Icon: Inbox },
   { name: 'Chat', href: '/admin/chat', Icon: MessageCircle },
   { name: 'Stock', href: '/admin/stock', Icon: Package },

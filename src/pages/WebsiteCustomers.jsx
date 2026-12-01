@@ -1,229 +1,306 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Search, Users, Repeat, ShieldAlert, Phone, MessageCircle } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Download, Phone, MessageCircle, Repeat, Search, ShieldAlert, Users, Zap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import DataTable from '../components/DataTable'
-import { listWebsiteCustomers } from '../lib/websiteCustomers'
+import { listCustomersFiltered, listAllCustomersFiltered, listRecentOrders } from '../lib/websiteCustomers'
+import { canBrowseCustomerList, formatPaise } from '../lib/customerAccess'
 import {
-  DEFAULT_PAGE_SIZE,
-  canBrowseCustomerList,
-  formatPaise,
-} from '../lib/customerAccess'
+  EMPTY_FILTERS,
+  PAGE_SIZE,
+  PRODUCTS,
+  filtersToSearchParams,
+  searchParamsToFilters,
+} from '../lib/customerFilters'
+import { ActiveChips, FiltersButton, FiltersRow, FiltersSheet } from '../components/CustomerFilters'
+import { OrderChip } from '../components/OrderCard'
+import { downloadCsv } from '../components/drilldown/Shared'
 import { formatDateDDMMYY } from '../lib/date'
 import { PageDescription } from '../components/PageHeader'
 
 // ============================================================================
-// WEBSITE CUSTOMERS — admin only.
+// WEBSITE CUSTOMERS — admin only, READ-ONLY.
 // ----------------------------------------------------------------------------
-// NOT the same screen as pages/Customers.jsx. That one manages logistics
-// LEADS (buyer_name / buyer_contact / trainer_id / status) inside Team, and is
-// about people an agent is working. This one lists people who have actually
-// bought on cadieux.in — public.customers joined to public.orders — and is
-// read-only.
+// NOT pages/Customers.jsx, which manages logistics LEADS inside Team. This one
+// lists people who actually bought on cadieux.in.
 //
-// Everything here comes from logistics.admin_customers(), which raises
-// SQLSTATE 42501 for a non-admin. Three separate things have to agree before a
-// row is drawn:
-//   1. the route (ProtectedRoute requiredRole="admin")
-//   2. this component (canBrowseCustomerList)
-//   3. the database function (logistics.is_admin())
-// Only (3) is a real control — the first two just avoid a pointless round trip
-// and a scary error flash. If (3) ever regresses, 1 and 2 are not a substitute.
+// Reads logistics.admin_customers_filtered. Filtering, sorting and paging all
+// happen IN POSTGRES: there are 1,434 customers and PostgREST truncates at
+// 1,000 rows with no error at all, so filtering a fetched page in the browser
+// would filter a subset and present it as the whole answer.
 //
-// Sorting and paging are SERVER-side. >1400 customers and PostgREST silently
-// truncates at 1000 rows, so sorting a fetched page in the browser would sort
-// a subset and call it a ranking.
+// Filters live in the URL so a list can be shared and reproduced exactly.
 // ============================================================================
 
 const SORT_BY_COLUMN = {
-  revenue: 'revenue',
+  name: 'name',
   orders: 'orders',
   items: 'items',
+  revenue: 'revenue',
   lastOrder: 'last_order',
-  name: 'name',
+  firstOrder: 'first_order',
+  signedUp: 'signed_up',
 }
+const COLUMN_BY_SORT = Object.fromEntries(Object.entries(SORT_BY_COLUMN).map(([k, v]) => [v, k]))
 
-// 2+ NON-CANCELLED orders. The count behind this badge already excludes
-// cancellations, so it agrees with the revenue and item columns beside it.
+const PRODUCT_NAME = Object.fromEntries(PRODUCTS.map((p) => [p.slug, p.name]))
+
+const CSV_COLUMNS = [
+  { label: 'Name', key: 'name' },
+  { label: 'Phone', key: 'phone' },
+  { label: 'Area', key: 'city' },
+  { label: 'Orders', key: 'orders' },
+  { label: 'Cancelled', key: 'cancelledOrders' },
+  { label: 'Items', key: 'items' },
+  { label: 'Revenue (₹)', value: (r) => Math.round(r.revenuePaise / 100) },
+  { label: 'Prepaid orders', key: 'prepaidOrders' },
+  { label: 'COD orders', key: 'codOrders' },
+  { label: 'Pickup orders', key: 'pickupOrders' },
+  { label: 'Products', value: (r) => r.products.map((s) => PRODUCT_NAME[s] || s).join(' | ') },
+  { label: 'First order', value: (r) => (r.firstOrderAt ? r.firstOrderAt.slice(0, 10) : '') },
+  { label: 'Last order', value: (r) => (r.lastOrderAt ? r.lastOrderAt.slice(0, 10) : '') },
+  { label: 'Days since last', value: (r) => (r.daysSinceLastOrder ?? '') },
+  { label: 'Signed up', value: (r) => (r.signedUpAt ? r.signedUpAt.slice(0, 10) : '') },
+  { label: 'Marketing opt-in', value: (r) => (r.marketingOptIn ? 'yes' : 'no') },
+]
+
 function RepeatBadge({ orders }) {
   if (orders < 2) return null
   return (
-    <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2 py-0.5 text-sm font-semibold text-emerald-700">
+    <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-500/15 px-2 py-0.5 text-sm font-semibold text-emerald-700">
       <Repeat className="h-3 w-3" />
       {orders}× repeat
     </span>
   )
 }
 
+/** Latest three orders, so this page shows life without becoming Live orders.
+ *  Read-only; "See all" is the only way out of it. */
+function FreshOrders() {
+  const [orders, setOrders] = useState([])
+  // One clock for every chip, ticked here rather than read during render, so
+  // the three timestamps always agree with each other.
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30000)
+    return () => clearInterval(t)
+  }, [])
+  useEffect(() => {
+    let alive = true
+    listRecentOrders({ limit: 3 })
+      .then((rows) => { if (alive) setOrders(rows) })
+      .catch(() => { if (alive) setOrders([]) })   // the page's own error banner owns reporting
+    return () => { alive = false }
+  }, [])
+
+  if (orders.length === 0) return null
+  return (
+    <section className="rounded-xl border border-[#E8E0D4] bg-[#F0EBE3] p-3">
+      <div className="mb-2 flex items-center gap-2">
+        <Zap className="h-4 w-4 text-emerald-700" />
+        <h2 className="text-sm font-semibold text-[#024628]">Fresh orders</h2>
+        <Link to="/admin/live-orders" className="ml-auto text-sm font-semibold text-emerald-700 underline">
+          See all
+        </Link>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {orders.map((o) => <OrderChip key={o.id} order={o} now={now} />)}
+      </div>
+    </section>
+  )
+}
+
 export default function WebsiteCustomers() {
   const { role } = useAuth()
   const allowed = canBrowseCustomerList(role)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // The URL is the source of truth for filters, so a shared link reproduces
+  // the list exactly and the back button works.
+  const { filters: urlFilters, page: urlPage } = useMemo(
+    () => searchParamsToFilters(searchParams),
+    [searchParams],
+  )
 
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
-  const [page, setPage] = useState(0)
-  const [pageSize] = useState(DEFAULT_PAGE_SIZE)
-  const [sort, setSort] = useState('revenue')
-  const [desc, setDesc] = useState(true)
-  const [repeatOnly, setRepeatOnly] = useState(false)
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [loadingAll, setLoadingAll] = useState(false)
+  const [allProgress, setAllProgress] = useState(0)
+  const [searchInput, setSearchInput] = useState(urlFilters.search)
 
-  // Debounce the search box so typing a 10-digit phone is one query, not ten.
+  const filters = urlFilters
+  const page = urlPage
+
+  const applyFilters = useCallback((next, nextPage = 0) => {
+    setSearchParams(filtersToSearchParams(next, nextPage), { replace: false })
+  }, [setSearchParams])
+
+  // Debounce the search box: typing a 10-digit phone is one query, not ten.
+  const firstSearchSync = useRef(true)
   useEffect(() => {
+    if (firstSearchSync.current) { firstSearchSync.current = false; return }
     const t = setTimeout(() => {
-      setSearch(searchInput)
-      setPage(0)
+      if (searchInput !== filters.search) applyFilters({ ...filters, search: searchInput }, 0)
     }, 350)
     return () => clearTimeout(t)
-  }, [searchInput])
+  }, [searchInput, filters, applyFilters])
 
   const load = useCallback(async () => {
-    if (!allowed) {
-      setLoading(false)
-      return
-    }
+    if (!allowed) { setLoading(false); return }
     setLoading(true)
     setError(null)
     try {
-      const res = await listWebsiteCustomers({
-        search,
-        page,
-        pageSize,
-        sort,
-        desc,
-        repeatOnly,
-      })
+      const res = await listCustomersFiltered(filters, { page, pageSize: PAGE_SIZE })
       setRows(res.rows)
       setTotal(res.total)
     } catch (e) {
-      // Never fall back to an empty table here. An empty table is
-      // indistinguishable from "no customers", which is exactly how a
-      // permissions regression would hide.
+      // Never fall back to an empty table. Empty reads as "no customers" and
+      // is exactly how a permissions or session problem would hide.
       setError(e)
       setRows([])
       setTotal(0)
     } finally {
       setLoading(false)
     }
-  }, [allowed, search, page, pageSize, sort, desc, repeatOnly])
+  }, [allowed, filters, page])
 
-  useEffect(() => {
-    load()
-  }, [load])
+  useEffect(() => { load() }, [load])
 
   const onSort = (columnKey) => {
     const next = SORT_BY_COLUMN[columnKey]
-    if (!next) return // name/phone/actions columns are not sortable server-side
-    if (next === sort) {
-      setDesc((d) => !d)
-    } else {
-      setSort(next)
-      setDesc(true)
-    }
-    setPage(0)
+    if (!next) return
+    if (next === filters.sort) applyFilters({ ...filters, desc: !filters.desc }, 0)
+    else applyFilters({ ...filters, sort: next, desc: true }, 0)
   }
 
-  const columns = useMemo(
-    () => [
-      {
-        key: 'name',
-        label: 'Customer',
-        sortable: true,
-        render: (_v, row) => (
+  const loadAll = async () => {
+    setLoadingAll(true)
+    setAllProgress(0)
+    try {
+      const res = await listAllCustomersFiltered(filters, { onProgress: (n) => setAllProgress(n) })
+      setRows(res.rows)
+      setTotal(res.total)
+    } catch (e) {
+      setError(e)
+    } finally {
+      setLoadingAll(false)
+    }
+  }
+
+  const exportCsv = async () => {
+    setLoadingAll(true)
+    try {
+      // Export the whole FILTERED set, not the page on screen — a CSV that
+      // silently holds 200 of 1,434 is worse than no CSV.
+      const res = await listAllCustomersFiltered(filters, { onProgress: (n) => setAllProgress(n) })
+      downloadCsv(`website-customers-${new Date().toISOString().slice(0, 10)}.csv`, res.rows, CSV_COLUMNS)
+    } catch (e) {
+      setError(e)
+    } finally {
+      setLoadingAll(false)
+    }
+  }
+
+  const columns = useMemo(() => [
+    {
+      key: 'name',
+      label: 'Customer',
+      sortable: true,
+      render: (_v, row) => (
+        <div className="min-w-0">
           <div className="flex items-center">
             <span className="font-medium text-[#1D1D1F]">{row.name || '—'}</span>
             <RepeatBadge orders={row.orders} />
           </div>
-        ),
-      },
-      {
-        key: 'phone',
-        label: 'Phone',
-        render: (_v, row) =>
-          row.phone ? (
-            <span className="inline-flex items-center gap-2 font-mono text-sm">
-              {row.phone}
-              <a
-                href={`tel:${row.phone}`}
-                className="text-slate-400 transition-colors hover:text-indigo-500"
-                title="Call"
-              >
-                <Phone className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href={`https://wa.me/91${String(row.phone).replace(/[^0-9]/g, '').slice(-10)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-slate-400 transition-colors hover:text-emerald-600"
-                title="WhatsApp"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-              </a>
+          {row.city && <div className="text-sm text-slate-400">{row.city}</div>}
+        </div>
+      ),
+    },
+    {
+      key: 'phone',
+      label: 'Phone',
+      render: (_v, row) => row.phone ? (
+        <span className="inline-flex items-center gap-2 font-mono text-sm">
+          {row.phone}
+          <a href={`tel:${row.phone}`} className="text-slate-400 hover:text-emerald-700" title="Call">
+            <Phone className="h-3.5 w-3.5" />
+          </a>
+          <a href={`https://wa.me/91${String(row.phone).replace(/[^0-9]/g, '').slice(-10)}`}
+            target="_blank" rel="noreferrer"
+            className="text-slate-400 hover:text-emerald-700" title="WhatsApp">
+            <MessageCircle className="h-3.5 w-3.5" />
+          </a>
+        </span>
+      ) : '—',
+    },
+    {
+      key: 'orders',
+      label: 'Orders',
+      sortable: true,
+      render: (_v, row) => (
+        <span>
+          {row.orders}
+          {row.cancelledOrders > 0 && (
+            <span className="ml-1 text-sm text-rose-700"
+              title={`${row.cancelledOrders} cancelled — excluded from the order count, items, revenue and dates`}>
+              ({row.cancelledOrders} canc.)
             </span>
-          ) : (
-            '—'
-          ),
-      },
-      {
-        key: 'orders',
-        // Excludes cancellations, like every other figure on this row.
-        label: 'Orders',
-        sortable: true,
-        render: (_v, row) => (
-          <span>
-            {row.orders}
-            {row.cancelledOrders > 0 && (
-              <span
-                className="ml-1 text-sm text-rose-600"
-                title={`${row.cancelledOrders} cancelled — excluded from the order count, items, revenue and dates`}
-              >
-                ({row.cancelledOrders} canc.)
-              </span>
-            )}
-          </span>
-        ),
-      },
-      { key: 'items', label: 'Items', sortable: true },
-      {
-        key: 'revenue',
-        label: 'Revenue',
-        sortable: true,
-        render: (_v, row) => (
-          <span className="font-semibold text-[#1D1D1F]">{formatPaise(row.revenuePaise)}</span>
-        ),
-      },
-      {
-        key: 'lastOrder',
-        label: 'Last order',
-        sortable: true,
-        render: (_v, row) =>
-          row.lastOrderAt ? (
-            <span>
-              {formatDateDDMMYY(row.lastOrderAt)}
-              {row.daysSinceLastOrder !== null && (
-                <span className="ml-1 text-sm text-slate-400">
-                  ({row.daysSinceLastOrder}d)
-                </span>
-              )}
-            </span>
-          ) : (
-            <span className="text-slate-400">never</span>
-          ),
-      },
-    ],
-    [],
-  )
+          )}
+          {(row.prepaidOrders > 0 || row.codOrders > 0) && (
+            <div className="text-sm text-slate-400">
+              {row.prepaidOrders} prepaid · {row.codOrders} COD
+              {row.pickupOrders > 0 ? ` · ${row.pickupOrders} pickup` : ''}
+            </div>
+          )}
+        </span>
+      ),
+    },
+    { key: 'items', label: 'Items', sortable: true },
+    {
+      key: 'revenue',
+      label: 'Revenue',
+      sortable: true,
+      render: (_v, row) => (
+        <span className="font-semibold text-[#1D1D1F]">{formatPaise(row.revenuePaise)}</span>
+      ),
+    },
+    {
+      key: 'lastOrder',
+      label: 'Last order',
+      sortable: true,
+      render: (_v, row) => row.lastOrderAt ? (
+        <span>
+          {formatDateDDMMYY(row.lastOrderAt)}
+          {row.daysSinceLastOrder !== null && (
+            <span className="ml-1 text-sm text-slate-400">({row.daysSinceLastOrder}d)</span>
+          )}
+        </span>
+      ) : <span className="text-slate-400">never</span>,
+    },
+    {
+      key: 'signedUp',
+      label: 'Signed up',
+      sortable: true,
+      render: (_v, row) => (
+        <span className="text-sm text-slate-300">
+          {row.signedUpAt ? formatDateDDMMYY(row.signedUpAt) : '—'}
+          {row.marketingOptIn && <span className="ml-1 text-emerald-700" title="Marketing opt-in">✓</span>}
+        </span>
+      ),
+    },
+  ], [])
 
   // ------------------------------------------------------------------ denied
   if (!allowed) {
     return (
       <div className="dashboard-page">
         <div className="mx-auto mt-10 max-w-md rounded-xl border border-amber-500/30 bg-white p-8 text-center">
-          <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-200" />
+          <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-700" />
           <h2 className="mb-2 text-lg font-semibold text-[#024628]">Admin only</h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-300">
             The website customer list is restricted to admins. You can still look a
             customer up by phone number while registering an order.
           </p>
@@ -232,78 +309,71 @@ export default function WebsiteCustomers() {
     )
   }
 
-  const pageCount = Math.max(Math.ceil(total / pageSize), 1)
-  const from = total === 0 ? 0 : page * pageSize + 1
-  const to = Math.min((page + 1) * pageSize, total)
+  const from = total === 0 ? 0 : page * PAGE_SIZE + 1
+  const to = Math.min(page * PAGE_SIZE + rows.length, total)
+  const pageCount = Math.max(Math.ceil(total / PAGE_SIZE), 1)
+  const showingAll = rows.length >= total && total > 0
 
   return (
     <div className="dashboard-page space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-indigo-500" />
-          <h1 className="text-lg font-semibold text-[#024628]">Website customers</h1>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-sm font-medium text-slate-600">
-            {total.toLocaleString('en-IN')} {repeatOnly ? 'repeat (2+ orders)' : 'total'}
-          </span>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-emerald-700" />
+            <h1 className="dashboard-title">Website customers</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative">
+              <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search name or phone"
+                aria-label="Search customers by name or phone"
+                className="h-9 w-56 rounded-lg border border-[#E8E0D4] bg-white pl-8 pr-2 text-sm text-[#1D1D1F] outline-none focus:border-emerald-600"
+              />
+            </label>
+            <FiltersButton onClick={() => setSheetOpen(true)} filters={filters} />
+            <button type="button" onClick={exportCsv} disabled={loadingAll || total === 0}
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E8E0D4] bg-white px-3 text-sm font-semibold text-[#024628] disabled:opacity-50">
+              <Download className="h-4 w-4" />
+              Download CSV
+            </button>
+          </div>
         </div>
+        <PageDescription className="mt-1" />
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="relative">
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search name or phone"
-              className="h-8 w-56 rounded-lg border border-[#E8E0D4] bg-white pl-8 pr-2 text-sm text-[#1D1D1F] outline-none focus:border-indigo-400"
-            />
-          </label>
+      <FreshOrders />
 
-          <button
-            type="button"
-            onClick={() => {
-              setRepeatOnly((v) => !v)
-              setPage(0)
-            }}
-            aria-pressed={repeatOnly}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-sm font-semibold transition-colors ${
-              repeatOnly
-                ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700'
-                : 'border-[#E8E0D4] bg-white text-slate-400 hover:text-[#024628]'
-            }`}
-          >
-            <Repeat className="h-3.5 w-3.5" />
-            Repeat only
-          </button>
-        </div>
-      </header>
-      <PageDescription />
+      <FiltersRow filters={filters} onChange={(next) => applyFilters(next, 0)} />
+      <FiltersSheet open={sheetOpen} onClose={() => setSheetOpen(false)} filters={filters}
+        onChange={(next) => applyFilters(next, 0)} matchCount={total} />
+
+      <ActiveChips
+        filters={filters}
+        onChange={(next) => applyFilters(next, 0)}
+        onClearAll={() => { setSearchInput(''); applyFilters(EMPTY_FILTERS, 0) }}
+        matchCount={total}
+        loading={loading}
+      />
 
       {error && (
-        <div
-          className={`rounded-lg border p-4 text-sm ${
-            error.forbidden
-              ? 'border-amber-500/30 bg-amber-500/10 text-amber-800'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-800'
-          }`}
-        >
+        <div className={`rounded-lg border p-4 text-sm ${
+          error.signedOut || error.forbidden
+            ? 'border-amber-500/30 bg-amber-500/10 text-amber-800'
+            : 'border-rose-500/30 bg-rose-500/10 text-rose-800'
+        }`}>
           <p className="font-semibold">
-            {error.forbidden ? 'Admin only' : 'Could not load customers'}
+            {error.signedOut ? 'Signed out' : error.forbidden ? 'Admin only' : 'Could not load customers'}
           </p>
           <p className="mt-1">{error.message}</p>
-          {/* The one failure mode worth naming outright, because it will be
-              the first thing anyone hits before the migration is applied. */}
-          {!error.forbidden && /function|does not exist|schema cache/i.test(error.message || '') && (
-            <p className="mt-2 text-sm">
-              SALE_ITEMS_AND_ADMIN_CUSTOMERS.sql has not been applied to this project
-              yet — logistics.admin_customers() does not exist.
-            </p>
-          )}
         </div>
       )}
 
       {loading ? (
         <div className="flex min-h-[200px] items-center justify-center">
-          <div className="h-7 w-7 animate-spin rounded-full border-4 border-indigo-400 border-t-transparent" />
+          <div className="h-7 w-7 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
         </div>
       ) : (
         <>
@@ -311,33 +381,34 @@ export default function WebsiteCustomers() {
             columns={columns}
             data={rows}
             onSort={onSort}
-            sortField={Object.keys(SORT_BY_COLUMN).find((k) => SORT_BY_COLUMN[k] === sort)}
-            sortDirection={desc ? 'desc' : 'asc'}
+            sortField={COLUMN_BY_SORT[filters.sort]}
+            sortDirection={filters.desc ? 'desc' : 'asc'}
             rowClassName={(row) => (row.orders >= 2 ? 'bg-emerald-500/[0.04]' : '')}
           />
 
-          <footer className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-400">
+          <footer className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-300">
             <span>
-              {total === 0 ? 'No customers match' : `Showing ${from}–${to} of ${total.toLocaleString('en-IN')}`}
+              {total === 0
+                ? 'No customers match'
+                : `Showing ${from.toLocaleString('en-IN')}–${to.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}`}
+              {loadingAll && allProgress > 0 && ` · loading ${allProgress.toLocaleString('en-IN')}…`}
             </span>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(p - 1, 0))}
-                className="h-7 rounded-lg border border-[#E8E0D4] bg-white px-3 font-medium disabled:opacity-40"
-              >
+              {!showingAll && total > PAGE_SIZE && (
+                <button type="button" onClick={loadAll} disabled={loadingAll}
+                  className="h-8 rounded-lg border border-emerald-600/30 bg-emerald-500/15 px-3 font-semibold text-emerald-700 disabled:opacity-50">
+                  {loadingAll ? 'Loading…' : `Load all ${total.toLocaleString('en-IN')}`}
+                </button>
+              )}
+              <button type="button" disabled={page === 0 || loadingAll}
+                onClick={() => applyFilters(filters, Math.max(page - 1, 0))}
+                className="h-8 rounded-lg border border-[#E8E0D4] bg-white px-3 font-medium disabled:opacity-40">
                 Previous
               </button>
-              <span>
-                Page {page + 1} of {pageCount}
-              </span>
-              <button
-                type="button"
-                disabled={page + 1 >= pageCount}
-                onClick={() => setPage((p) => p + 1)}
-                className="h-7 rounded-lg border border-[#E8E0D4] bg-white px-3 font-medium disabled:opacity-40"
-              >
+              <span>Page {page + 1} of {pageCount}</span>
+              <button type="button" disabled={page + 1 >= pageCount || loadingAll}
+                onClick={() => applyFilters(filters, page + 1)}
+                className="h-8 rounded-lg border border-[#E8E0D4] bg-white px-3 font-medium disabled:opacity-40">
                 Next
               </button>
             </div>

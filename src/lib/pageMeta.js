@@ -160,6 +160,11 @@ export const PAGE_META = {
     description:
       'Record a direct order across all six products. Quantities and MRP are read live from the website catalogue, never hardcoded.',
   },
+  '/admin/live-orders': {
+    title: 'Live orders',
+    description:
+      'Orders from cadieux.in as they arrive, newest first and refreshed every 20 seconds. Read-only: nothing here confirms, cancels or edits an order.',
+  },
   '/admin/website-customers': {
     title: 'Website customers',
     description:

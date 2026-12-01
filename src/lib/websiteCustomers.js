@@ -2,8 +2,12 @@ import { supabase } from './supabase'
 import {
   describeCustomerError,
   isAdminRefusal,
+  isSignedOut,
   normalizeListParams,
 } from './customerAccess'
+import { isDemoMode } from './demoData'
+import { demoFilteredCustomers, demoRecentOrders } from './demoWebsiteData'
+import { toRpcParams } from './customerFilters'
 
 // ============================================================================
 // WEBSITE CUSTOMERS — public.customers / public.orders, read through
@@ -145,4 +149,156 @@ export async function lookupCustomerByPhone(phone) {
     name: r.full_name,
     phone: r.phone,
   }))
+}
+
+// ============================================================================
+// FILTERED LIST + LIVE ORDERS
+// ----------------------------------------------------------------------------
+// Both functions are admin-only and READ-ONLY. Nothing in this file writes,
+// and nothing that calls it may offer to confirm, cancel or edit an order.
+//
+// A 401 or a 42501 from either one means the session is gone, not that there
+// is no data. Both are raised to the caller as `signedOut` so a screen can say
+// so; collapsing either into an empty list would read as "no customers" or
+// "no orders today", which is the most expensive possible lie here.
+// ============================================================================
+
+function raise(error) {
+  const described = describeCustomerError(error)
+  const err = new Error(
+    isSignedOut(error)
+      ? 'Your session has ended. Sign in again to see this.'
+      : described.message,
+  )
+  err.kind = isSignedOut(error) ? 'signed_out' : described.kind
+  err.signedOut = isSignedOut(error)
+  err.forbidden = isAdminRefusal(error)
+  err.cause = error
+  return err
+}
+
+function mapCustomerRow(r) {
+  return {
+    id: r.customer_id,
+    name: r.full_name,
+    phone: r.phone,
+    city: r.city || '',
+    signedUpAt: r.signed_up_at,
+    marketingOptIn: Boolean(r.marketing_opt_in),
+    orders: Number(r.total_orders) || 0,
+    cancelledOrders: Number(r.cancelled_orders) || 0,
+    items: Number(r.total_items) || 0,
+    revenuePaise: Number(r.total_revenue_paise) || 0,
+    prepaidOrders: Number(r.prepaid_orders) || 0,
+    codOrders: Number(r.cod_orders) || 0,
+    pickupOrders: Number(r.pickup_orders) || 0,
+    products: Array.isArray(r.products) ? r.products : [],
+    firstOrderAt: r.first_order_at,
+    lastOrderAt: r.last_order_at,
+    daysSinceLastOrder:
+      r.days_since_last_order === null || r.days_since_last_order === undefined
+        ? null
+        : Number(r.days_since_last_order),
+    isRepeat: (Number(r.total_orders) || 0) >= 2,
+  }
+}
+
+/**
+ * One page of the FILTERED customer list.
+ *
+ * `filters` is the UI's own shape; the mapping to RPC arguments lives in
+ * customerFilters.toRpcParams and is unit tested, because a filter that maps
+ * to the wrong parameter produces a plausible wrong list and no error.
+ *
+ * Pages are up to 200 (the server's own cap). total_count rides on every row,
+ * so "Showing X–Y of N" is the server's count and never a count of what
+ * happened to arrive — PostgREST truncates at 1000 rows without saying so.
+ */
+export async function listCustomersFiltered(filters = {}, { page = 0, pageSize = 200 } = {}) {
+  const params = toRpcParams(filters, { page, pageSize })
+
+  if (isDemoMode()) {
+    const rows = demoFilteredCustomers(params)
+    return {
+      total: rows.length > 0 ? Number(rows[0].total_count) : 0,
+      rows: rows.map(mapCustomerRow),
+    }
+  }
+
+  const { data, error } = await supabase.rpc('admin_customers_filtered', params)
+  if (error) throw raise(error)
+
+  const rows = data || []
+  return {
+    total: rows.length > 0 ? Number(rows[0].total_count) : 0,
+    rows: rows.map(mapCustomerRow),
+  }
+}
+
+/**
+ * Every matching customer, page after page, for "Load all" and the CSV.
+ *
+ * Loops on the server's own total instead of fetching until a short page
+ * arrives: a filtered set of exactly 200 would otherwise look finished. Hard
+ * stop at 10,000 rows so a mistake cannot spin forever against prod.
+ */
+export async function listAllCustomersFiltered(filters = {}, { onProgress } = {}) {
+  const PAGE = 200
+  const HARD_CAP = 10000
+  const first = await listCustomersFiltered(filters, { page: 0, pageSize: PAGE })
+  const rows = [...first.rows]
+  const total = Math.min(first.total, HARD_CAP)
+  onProgress?.(rows.length, total)
+
+  for (let page = 1; rows.length < total; page++) {
+    const next = await listCustomersFiltered(filters, { page, pageSize: PAGE })
+    if (next.rows.length === 0) break
+    rows.push(...next.rows)
+    onProgress?.(rows.length, total)
+  }
+  return { total: first.total, rows }
+}
+
+function mapOrderRow(r) {
+  return {
+    id: r.order_id,
+    orderNumber: r.order_number,
+    createdAt: r.created_at,
+    status: r.status,
+    customerId: r.customer_id,
+    customerName: r.customer_name,
+    phone: r.phone,
+    city: r.city || '',
+    items: Array.isArray(r.items) ? r.items : [],
+    itemCount: Number(r.item_count) || 0,
+    totalPaise: Number(r.total_paise) || 0,
+    paymentMode: r.payment_mode || 'other',
+    fulfillmentType: r.fulfillment_type || 'delivery',
+    deliveryDate: r.delivery_date,
+    deliverySlot: r.delivery_slot,
+    deliveryAddress: r.delivery_address,
+    source: r.source || 'unknown',
+    isPreorder: Boolean(r.is_preorder),
+    customerOrderNo: Number(r.customer_order_no) || 0,
+    isCancelled: String(r.status || '').toLowerCase() === 'cancelled',
+  }
+}
+
+/**
+ * Recent orders, newest first. READ-ONLY.
+ *
+ * `since` is how the page polls: pass the newest createdAt already on screen
+ * and only genuinely newer orders come back, so nothing already shown can be
+ * re-announced as new.
+ */
+export async function listRecentOrders({ since = null, limit = 50 } = {}) {
+  const params = { p_since: since, p_limit: Math.min(Math.max(Number(limit) || 50, 1), 100) }
+
+  if (isDemoMode()) {
+    return demoRecentOrders(params).map(mapOrderRow)
+  }
+
+  const { data, error } = await supabase.rpc('admin_recent_orders', params)
+  if (error) throw raise(error)
+  return (data || []).map(mapOrderRow)
 }

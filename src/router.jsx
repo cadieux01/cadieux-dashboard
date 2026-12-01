@@ -35,6 +35,7 @@ const Chat               = lazy(() => import('./pages/Chat'))
 // Website buyers (public.customers), NOT the logistics leads screen that lives
 // as a Team sub-tab in pages/Customers.jsx.
 const WebsiteCustomers   = lazy(() => import('./pages/WebsiteCustomers'))
+const LiveOrders         = lazy(() => import('./pages/LiveOrders'))
 const RegisterOrder      = lazy(() => import('./pages/RegisterOrder'))
 const Materials          = lazy(() => import('./pages/Materials'))
 const Vendors            = lazy(() => import('./pages/Vendors'))
@@ -224,6 +225,11 @@ export const router = createBrowserRouter([
         // logistics.admin_customers() raising 42501 for a non-admin.
         path: 'website-customers',
         element: <ProtectedRoute requiredRole="admin">{withSuspense(WebsiteCustomers)}</ProtectedRoute>,
+      },
+      {
+        // Admin only, read-only. Polls logistics.admin_recent_orders.
+        path: 'live-orders',
+        element: <ProtectedRoute requiredRole="admin">{withSuspense(LiveOrders)}</ProtectedRoute>,
       },
     ],
   },

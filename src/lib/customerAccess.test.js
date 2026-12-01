@@ -22,6 +22,7 @@ import assert from 'node:assert/strict'
 
 import {
   ADMIN_ONLY_SQLSTATE,
+  isSignedOut,
   REPEAT_MIN_ORDERS,
   MAX_PAGE_SIZE,
   canBrowseCustomerList,
@@ -134,4 +135,30 @@ test('money is formatted from paise, never from rupees', () => {
   // 1234567 paise = ₹12,346 — grouped Indian-style, and never NaN.
   assert.equal(formatPaise(1234567).startsWith('₹'), true)
   assert.ok(!formatPaise(1234567).includes('NaN'))
+})
+
+// ------------------------------------------------- signed out vs no data
+// The rule these pin: a 401 or a 42501 from admin_customers_filtered or
+// admin_recent_orders means the SESSION ended. Rendering an empty list for
+// either would read as "this business has no customers" or "no orders today",
+// which is the most expensive thing these screens could say.
+
+test('a 42501 and a 401 both mean signed out, not empty', () => {
+  assert.equal(isSignedOut({ code: ADMIN_ONLY_SQLSTATE }), true)
+  assert.equal(isSignedOut({ status: 401 }), true)
+  assert.equal(isSignedOut({ statusCode: 401 }), true)
+  assert.equal(isSignedOut({ code: '401' }), true)
+  assert.equal(isSignedOut({ code: 'PGRST301' }), true)
+  assert.equal(isSignedOut({ message: 'JWT expired' }), true)
+  assert.equal(isSignedOut({ message: 'jwt invalid' }), true)
+})
+
+test('an ordinary failure is NOT a signed-out state', () => {
+  // A dropped connection must not send someone to the login screen, and a
+  // missing function is a deploy problem, not a session problem.
+  assert.equal(isSignedOut({ message: 'network down' }), false)
+  assert.equal(isSignedOut({ code: 'PGRST202', message: 'Could not find the function' }), false)
+  assert.equal(isSignedOut({ status: 500 }), false)
+  assert.equal(isSignedOut(null), false)
+  assert.equal(isSignedOut(undefined), false)
 })

@@ -53,6 +53,25 @@ export function canLookupCustomerByPhone(role) {
   return role === 'admin' || role === 'sales'
 }
 
+/**
+ * True when the error means the SESSION is gone rather than the data being
+ * empty: a raised 42501 from an admin-only function, or the 401/PGRST301 a
+ * dead JWT produces at the transport.
+ *
+ * Kept here, with no imports, so it can be unit tested. The distinction is the
+ * whole point of the rule: "signed out" and "no customers" look identical on
+ * screen and cost very differently, and an empty table is the failure mode
+ * that hides for weeks.
+ */
+export function isSignedOut(error) {
+  if (!error) return false
+  if (isAdminRefusal(error)) return true
+  const status = Number(error.status ?? error.statusCode ?? NaN)
+  if (status === 401) return true
+  if (error.code === '401' || error.code === 'PGRST301') return true
+  return /jwt (expired|invalid)|not authenticated/i.test(error.message || '')
+}
+
 /** True when this error is the server refusing a non-admin. */
 export function isAdminRefusal(error) {
   if (!error) return false
