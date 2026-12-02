@@ -179,23 +179,17 @@ export default function WheelDateTime({ value, onChange, label, hint, max }) {
     <div>
       {label && <p className="mb-1 block text-sm text-slate-400">{label}</p>}
       <div className="rounded-xl border border-[#E8E0D4] bg-[#F0EBE3] px-2 pb-2 pt-1.5">
-        {/* Per-column labels.
+        {/* Per-column labels, on the token rather than a literal.
 
-            These read #4E5D54, not the app's usual secondary #5C6D62. That
-            token is documented in index.css as "5.50:1 — the lightest that
-            PASSES", and it does, ON WHITE. This strip is tinted (#F0EBE3),
-            where the same token measures 4.63:1 and misses the 5.0 bar; on
-            the wheel body (#F6F3EE) it is 4.97, also short. Both figures were
-            measured on the rendered page rather than taken from the token's
-            own note. #4E5D54 is 5.86 on the strip and 6.29 on the body.
-
-            This is a LOCAL fix. #5C6D62 appears at ~20 sites across KPICard,
-            UnitWheel, Chat, Login and Sales and fails the same way anywhere
-            it sits on a tinted surface instead of white — a palette-wide
-            change, which belongs in its own commit, not in this one. */}
+            These were #5C6D62, which index.css documented as "the lightest
+            that PASSES" — true on white (5.50), false on this tinted strip
+            (4.63). The previous commit pinned them to a one-off #4E5D54; they
+            now use text-slate-400, which IS #4A594F — 6.25:1 on this strip,
+            and never below the 5.39:1 the token's own note records as its
+            worst case app-wide. One ink, one name, no literal. */}
         <div className="mb-1 flex gap-1.5">
           {COLS.map((c) => (
-            <span key={c.key} className="flex-1 text-center text-sm font-semibold uppercase tracking-wide text-[#4E5D54]">
+            <span key={c.key} className="flex-1 text-center text-sm font-semibold uppercase tracking-wide text-slate-400">
               {c.heading}
             </span>
           ))}
@@ -225,8 +219,8 @@ export default function WheelDateTime({ value, onChange, label, hint, max }) {
           </div>
         </div>
       </div>
-      <p className="mt-1 text-center text-sm text-[#4E5D54]">scroll the wheels · defaults to now</p>
-      {hint && <p className="mt-0.5 text-center text-sm text-[#4E5D54]">{hint}</p>}
+      <p className="mt-1 text-center text-sm text-slate-400">scroll the wheels · defaults to now</p>
+      {hint && <p className="mt-0.5 text-center text-sm text-slate-400">{hint}</p>}
     </div>
   )
 }

@@ -330,7 +330,7 @@ export default function Login() {
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   tabIndex={-1}
                   className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors ${
-                    showPassword ? 'text-[#024628]' : 'text-[#8A9890] hover:text-[#5C6D62]'
+                    showPassword ? 'text-[#024628]' : 'text-[#8A9890] hover:text-slate-400'
                   }`}
                 >
                   {showPassword ? (
@@ -396,7 +396,7 @@ export default function Login() {
 
               {resetStep === 'phone' && (
                 <form onSubmit={handleResetStart} className="space-y-5">
-                  <p className="text-sm text-[#5C6D62]">
+                  <p className="text-sm text-slate-400">
                     Enter your registered admin phone number. If it matches an
                     account, we'll text you a 6-digit code.
                   </p>

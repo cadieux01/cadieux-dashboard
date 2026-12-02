@@ -47,7 +47,12 @@ import { PageDescription } from '../components/PageHeader'
 //     PAGE_BG      #F7F3ED  (warm off-white — body bg)
 //     PANEL_BG     #FFFFFF  (white cards)
 //     TEXT_MAIN    #1A2B1F  (primary dark text)      contrast on white ≈ 14:1
-//     TEXT_MUTED   #5C6D62  (secondary dark text)    contrast on white ≈ 7:1
+//     TEXT_MUTED   #4A594F  (secondary dark text)    7.41:1 on white,
+//                                                    6.25:1 worst case on a
+//                                                    tinted surface. Was
+//                                                    #5C6D62, which passed on
+//                                                    white and failed at 4.63
+//                                                    on the tinted ones.
 //     TEXT_SOFT    #8A9890  (helper — LABEL/META ONLY, decorative, ≈ 3.4:1)
 //     BRAND_GREEN  #024628  (Foundation Green solid)
 //     BRAND_CREAM  #FBF3D4  (Grain Cream — text on BRAND_GREEN, ≈ 15:1)
@@ -70,7 +75,7 @@ const CX = {
   pageBg: '#F7F3ED',
   panel: '#FFFFFF',
   textMain: '#1A2B1F',
-  textMuted: '#5C6D62',
+  textMuted: '#4A594F',   // = --color-slate-400. See the note above.
   textSoft: '#8A9890',
   brandGreen: '#024628',
   brandGreenHover: '#035C36',
@@ -678,7 +683,7 @@ function MessageBubble({ msg }) {
     : 'rounded-br-sm bg-emerald-600 text-white'
   const bubbleStyle = inbound ? { color: CX.textMain } : undefined
   // Inbound meta on white bubble — text-slate-400 (#8A9890) is 3.4:1,
-  // fails 4.5:1. Bumped to text-slate-400 (#5C6D62) = 7:1 on white.
+  // fails 4.5:1. Bumped to text-slate-400 (#4A594F) = 7.41:1 on white.
   const metaCls = inbound
     ? 'text-slate-400'
     : 'text-emerald-50/95'
@@ -820,7 +825,7 @@ function ReplyBox({ conversationId, canReply, msLeft, tel, onSent }) {
               bg-slate-950  → #F2ECE2 (very light warm), NOT dark
               text-slate-50 → Tailwind default #f8fafc near-WHITE
             → typed text was near-white on a light bg = invisible.
-            Placeholder text-slate-400 correctly resolves to #5C6D62,
+            Placeholder text-slate-400 correctly resolves to #4A594F,
             a visible muted grey (7:1 on white) — user asked to verify. */}
         <textarea
           ref={textRef}

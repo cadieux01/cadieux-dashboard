@@ -211,7 +211,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                       {p.name}{retHovered ? ' — Retracted' : ''}
                     </p>
                     {soldHovered ? (
-                      <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
+                      <div className="mt-1.5 space-y-0.5 text-sm text-slate-400">
                         <div className="flex justify-between gap-6">
                           <span className="text-slate-400">Total Sold</span>
                           <span>{p.totalSold} units</span>
@@ -222,7 +222,7 @@ function PartnerPerformanceSection({ data, dateRange, onDateRangeChange }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-1.5 space-y-0.5 text-sm text-[#5C6D62]">
+                      <div className="mt-1.5 space-y-0.5 text-sm text-slate-400">
                         <div className="flex justify-between gap-6">
                           <span className="text-slate-400">Total Retracted</span>
                           <span>{p.totalRetracted} units</span>

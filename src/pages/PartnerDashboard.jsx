@@ -17,14 +17,9 @@ import { getPriceSettings, priceMapOf } from '../lib/priceSettings'
 import PartnerUnsold from '../components/PartnerUnsold'
 import PartnerPayments from '../components/PartnerPayments'
 import { PageDescription } from '../components/PageHeader'
-import {
-  SHELF_LIFE,
-  shelfDay,
-  daysLeft as shelfDaysLeft,
-  shelfPercentUsed,
-  getAssignmentStatus,
-  isLastDay,
-} from '../lib/shelfLife'
+import { shelfInfo } from '../lib/shelfLife'
+import { getShelfLife, getBatchFreshnessMap } from '../lib/batches'
+import { SHELF_LIFE_FALLBACK } from '../lib/stockVariants'
 
 // 10-digit phone required for buyer capture on every sale form.
 const PHONE_RE = /^\d{10}$/
@@ -83,6 +78,11 @@ export default function PartnerDashboard() {
   const [loading, setLoading] = useState(true)
   const [sales, setSales] = useState([])
   const [assignments, setAssignments] = useState([])
+  // Shelf life per variant from logistics.shelf_life_settings, and the
+  // authoritative expiry_at of every batch these rows came off. The batch
+  // expiry wins; the settings map only covers rows with no batch_id.
+  const [shelf, setShelf] = useState({})
+  const [batchMap, setBatchMap] = useState({})
   const [requests, setRequests] = useState([])
   const [trainerId, setTrainerId] = useState(null)
   const initialLoadDoneRef = useRef(false)
@@ -192,6 +192,10 @@ export default function PartnerDashboard() {
       setSales(demoPartnerSales())
       setAssignments([])
       setRequests([])
+      // Demo mode cannot read the settings table; the fixtures carry the same
+      // values it holds (multigrain 2.5, plain 5).
+      setShelf(SHELF_LIFE_FALLBACK)
+      setBatchMap({})
       initialLoadDoneRef.current = true
       setLoading(false)
       return
@@ -208,6 +212,13 @@ export default function PartnerDashboard() {
       setTrainerId(user.id)
       await fetchSales(user.id)
       await fetchPartnerOrders(user.id)
+      try {
+        setShelf(await getShelfLife())
+      } catch (e) {
+        // No silent fallback to a compiled-in number: rows with a batch still
+        // get a real countdown, the rest report unknown.
+        console.warn('Shelf-life settings read failed:', e.message)
+      }
       // Keep the partner's own name/phone live too (Change 3 behaviour).
       await refreshProfile()
     } catch (error) {
@@ -229,6 +240,14 @@ export default function PartnerDashboard() {
       ])
       setAssignments(asg)
       setRequests(reqs)
+      // partner_assignments.batch_id is stamped by the assign RPC with a FIFO
+      // non-expired batch, so these reliably resolve to a server expiry.
+      try {
+        const map = await getBatchFreshnessMap((asg || []).map((a) => a.batch_id))
+        setBatchMap((prev) => ({ ...prev, ...map }))
+      } catch (e) {
+        console.warn('Batch freshness lookup failed for assignments:', e.message)
+      }
     } catch (error) {
       console.error('Error fetching partner orders:', error)
     }
@@ -246,6 +265,14 @@ export default function PartnerDashboard() {
       if (error) throw error
 
       setSales(salesData || [])
+      // The real expiry for each sale's source batch. Merged rather than
+      // replaced so the assignment fetch's batches survive.
+      try {
+        const map = await getBatchFreshnessMap((salesData || []).map((r) => r.batch_id))
+        setBatchMap((prev) => ({ ...prev, ...map }))
+      } catch (e) {
+        console.warn('Batch freshness lookup failed for sales:', e.message)
+      }
     } catch (error) {
       console.error('Error fetching sales:', error)
     } finally {
@@ -686,42 +713,65 @@ export default function PartnerDashboard() {
     const assignDateOf = (sale) =>
       sale.date_of_assignment || sale.purchase_date || (sale.created_at ? sale.created_at.slice(0, 10) : null)
 
-    const oldestAssignDate = { multigrain: null, plain: null }
-    const noteOldest = (key, d) => {
-      if (!d) return
-      if (!oldestAssignDate[key] || d < oldestAssignDate[key]) oldestAssignDate[key] = d
+    // The at-risk row per variant. This used to track the OLDEST ASSIGNMENT
+    // DATE and apply a hardcoded shelf life to it. It now tracks the row that
+    // EXPIRES SOONEST according to the server, which is both what the at-risk
+    // figure actually means and immune to two batches of different ages
+    // sharing an assignment date.
+    //
+    // Ordering is by the resolved expiry instant. A row whose expiry cannot be
+    // resolved at all (no batch and no settings value) does not displace one
+    // that can — an unknown is not an emergency, and pretending it is would
+    // hide a real one.
+    const nowMs = Date.now()
+    const soonest = { multigrain: null, plain: null }
+    const note = (key, startedAt, batchId) => {
+      if (!(key in soonest)) return
+      const batch = batchId ? batchMap[batchId] : null
+      const info = shelfInfo({
+        expiryAt: batch?.expiry_at || null,
+        startedAt: batch?.created_at || startedAt,
+        shelfLifeDays: shelf[key],
+        now: nowMs,
+      })
+      if (!info.known) return
+      const best = soonest[key]
+      if (!best || info.expiryMs < best.info.expiryMs) {
+        soonest[key] = { date: startedAt, info }
+      }
     }
+
     for (const sale of sales) {
       const d = assignDateOf(sale)
       if (!d) continue
-      if ((sale.multigrain_assigned || 0) > 0) noteOldest('multigrain', d)
-      if ((sale.plain_assigned || 0) > 0) noteOldest('plain', d)
+      if ((sale.multigrain_assigned || 0) > 0) note('multigrain', d, sale.batch_id)
+      if ((sale.plain_assigned || 0) > 0) note('plain', d, sale.batch_id)
     }
-    // Workflow deliveries count toward the at-risk oldest batch too.
+    // Workflow deliveries count toward the at-risk batch too.
     for (const a of assignments) {
       if (a.status !== 'pending' && a.status !== 'confirmed') continue
       if ((a.units || 0) <= 0) continue
       const d = (a.confirmed_at || a.assigned_at || a.created_at || '')?.slice(0, 10) || null
-      noteOldest(a.variant === 'plain' ? 'plain' : 'multigrain', d)
+      note(a.variant === 'plain' ? 'plain' : 'multigrain', d, a.batch_id)
     }
 
-    const now = new Date()
     const shelfFor = (key) => {
       const left = variants[key].left
-      const date = oldestAssignDate[key]
-      if (left <= 0 || !date) return null
-      const status = getAssignmentStatus(key, date, now)
+      const hit = soonest[key]
+      if (left <= 0 || !hit) return null
+      const { info } = hit
       return {
-        date,
+        date: hit.date,
         left,
-        total: SHELF_LIFE[key].days,
-        day: shelfDay(key, date, now),
-        daysLeft: shelfDaysLeft(key, date, now),
-        pctUsed: shelfPercentUsed(key, date, now),
-        status,
-        // Units at risk = remaining stock once the oldest batch hits its last
+        total: info.total,
+        day: info.day,
+        daysLeft: info.daysLeft,
+        pctUsed: info.pctUsed,
+        status: info.status,
+        source: info.source,
+        // Units at risk = remaining stock once the soonest batch hits its last
         // day or has already expired.
-        expiringUnits: status === 'expired' || isLastDay(key, date, now) ? left : 0,
+        expiringUnits: info.status === 'expired' || info.lastDay ? left : 0,
       }
     }
 
@@ -732,7 +782,11 @@ export default function PartnerDashboard() {
       variants,
       shelf: { multigrain: shelfFor('multigrain'), plain: shelfFor('plain') },
     }
-  }, [sales, assignments])
+    // shelf + batchMap arrive asynchronously AFTER the first render. Leaving
+    // them out of the deps would freeze this memo on the empty maps, so every
+    // row would read "unknown" forever and the at-risk figure would never
+    // appear — the failure would look like missing data, not a stale memo.
+  }, [sales, assignments, shelf, batchMap])
 
   // Caps for the Add/Edit Customer wheels: the partner can't sell more than is
   // available for that variant. In edit mode the sale being edited already
@@ -981,7 +1035,11 @@ export default function PartnerDashboard() {
                   <div className="mt-2 flex items-end justify-between gap-2">
                     <div>
                       <span className={`text-2xl font-extrabold leading-none ${dayColor}`}>Day {info.day}</span>
-                      <span className="ml-1 text-sm font-semibold text-slate-400">of {info.total}</span>
+                      {/* The DAY COUNT, not the fractional shelf life: `day`
+                          is clamped to ceil(total), so a 2.5-day life has a
+                          short day 3 and printing 2.5 here read "Day 3 of
+                          2.5". The exact life is on the shelf-used bar. */}
+                      <span className="ml-1 text-sm font-semibold text-slate-400">of {Number.isFinite(info.total) ? Math.max(1, Math.ceil(info.total)) : '—'}</span>
                     </div>
                     <span className="text-sm font-semibold text-slate-100">{info.left} left</span>
                   </div>

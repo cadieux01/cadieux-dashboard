@@ -12,7 +12,8 @@ import {
   PARTNER_TYPE_PILL,
 } from '../../lib/demoData'
 import { formatDateDDMMYY } from '../../lib/date'
-import { SHELF_LIFE, shelfDays } from '../../lib/shelfLife'
+import { getShelfLife } from '../../lib/batches'
+import { SHELF_LIFE_FALLBACK, formatShelfLife } from '../../lib/stockVariants'
 import PartnerUnsold from '../../components/PartnerUnsold'
 import PartnerPayments from '../../components/PartnerPayments'
 import EarningsCalculator from '../../components/EarningsCalculator'
@@ -54,10 +55,21 @@ function variantKeyFromName(name) {
   return /plain/i.test(name || '') ? 'plain' : 'multigrain'
 }
 
+// Whole days of shelf life for the histogram's x-axis. 2.5 days has a day 3
+// (a short one), so ceil — and a missing value yields 0 buckets rather than a
+// made-up axis.
+function bucketDays(shelfDaysMap, variantKey) {
+  const n = Number(shelfDaysMap?.[variantKey])
+  return Number.isFinite(n) && n > 0 ? Math.max(1, Math.ceil(n)) : 0
+}
+
 // Per-day sell breakdown for one variant: units sold on shelf-day 1..N.
 // days_to_sell is whole days from assignment → sale, so sell-day = days+1.
-function byDayFromHistory(salesHistory, variantKey) {
-  const total = shelfDays(variantKey)
+// `shelfDaysMap` is read from logistics.shelf_life_settings by the caller —
+// this function no longer knows any shelf life of its own.
+function byDayFromHistory(salesHistory, variantKey, shelfDaysMap) {
+  const total = bucketDays(shelfDaysMap, variantKey)
+  const shelfLifeDays = Number(shelfDaysMap?.[variantKey])
   const buckets = Array.from({ length: total }, (_, i) => ({ day: i + 1, units: 0 }))
   let unitsSum = 0
   let weighted = 0
@@ -69,7 +81,11 @@ function byDayFromHistory(salesHistory, variantKey) {
     weighted += d * s.units
   }
   return {
+    // totalDays is the HISTOGRAM AXIS (whole days); shelfLifeDays is the real
+    // shelf life from the settings table. Keeping them apart is what stops the
+    // label reading "3d shelf" for a 60-hour bread.
     totalDays: total,
+    shelfLifeDays: Number.isFinite(shelfLifeDays) && shelfLifeDays > 0 ? shelfLifeDays : null,
     totalUnits: unitsSum,
     avgSellDay: unitsSum > 0 ? Math.round((weighted / unitsSum) * 10) / 10 : 0,
     days: buckets.map((b) => ({ ...b, pct: unitsSum > 0 ? Math.round((b.units / unitsSum) * 100) : 0 })),
@@ -99,7 +115,7 @@ function buildLiveMonthly(soldRows) {
 
 // Shapes a live profile row + raw sales rows into the same object the demo
 // builder returns, so every section below renders identically.
-function buildLivePartnerProfile(prof, salesRows, range, priceMap) {
+function buildLivePartnerProfile(prof, salesRows, range, priceMap, shelfDaysMap) {
   const rows = (salesRows || []).filter((r) => liveInRange(r.purchase_date || r.created_at, range))
   // Live-setting price (from logistics.price_settings) for the info label
   // "₹X/unit" shown at the top of each variant tile. Historical revenue below
@@ -227,8 +243,8 @@ function buildLivePartnerProfile(prof, salesRows, range, priceMap) {
       plain: speedFor('plain'),
       distribution: { total: salesHistory.length, within1: within(0, 2), within2: within(2, 3), within3plus: within(3, null) },
       byDay: {
-        multigrain: byDayFromHistory(salesHistory, 'multigrain'),
-        plain: byDayFromHistory(salesHistory, 'plain'),
+        multigrain: byDayFromHistory(salesHistory, 'multigrain', shelfDaysMap),
+        plain: byDayFromHistory(salesHistory, 'plain', shelfDaysMap),
       },
     },
     customers,
@@ -419,7 +435,20 @@ export default function PartnerProfile() {
         console.warn('Price settings fetch failed:', err.message)
       }
 
-      if (alive) { setLiveProfile(buildLivePartnerProfile(prof, salesRows, range, priceMap)); setLiveLoading(false) }
+      // Shelf life for the sell-speed histogram's axis. Read from the
+      // settings table; on failure the histogram renders no buckets rather
+      // than an axis built from a number this bundle invented.
+      let shelfDaysMap = {}
+      try {
+        shelfDaysMap = await getShelfLife()
+      } catch (err) {
+        console.warn('Shelf-life settings fetch failed:', err.message)
+      }
+
+      if (alive) {
+        setLiveProfile(buildLivePartnerProfile(prof, salesRows, range, priceMap, shelfDaysMap))
+        setLiveLoading(false)
+      }
     })()
     return () => { alive = false }
   }, [isDemo, id, range, tick])
@@ -821,7 +850,7 @@ function SellSpeedBreakdown({ speed }) {
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: v.dot }} />
                 <p className="font-semibold text-slate-100">{v.label}</p>
-                <span className="ml-auto text-sm text-slate-400">{v.totalUnits} sold · {v.totalDays}d shelf</span>
+                <span className="ml-auto text-sm text-slate-400">{v.totalUnits} sold · {formatShelfLife(v.shelfLifeDays)} shelf</span>
               </div>
 
               <div className="mt-3 space-y-1.5">
@@ -963,8 +992,11 @@ function CurrentStockSection({ partnerId }) {
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Current Stock</h2>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {ctaRows.map((row) => {
-          const sl = SHELF_LIFE[row.variant]
-          const pct = Math.min(100, Math.max(0, (row.hours_remaining / (sl.days * 24)) * 100))
+          // Demo rows carry the shelfInfo the live page derives from the
+          // server's expiry, so the percentage and the "Nd life" label come
+          // from the row rather than from a constant in this file.
+          const info = row.shelf || {}
+          const pct = Number.isFinite(info.pctUsed) ? 100 - info.pctUsed : 0
           return (
             <div key={row.id} className="dashboard-subpanel rounded-[18px] p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
@@ -972,7 +1004,7 @@ function CurrentStockSection({ partnerId }) {
                   <span className={`h-2 w-2 rounded-full ${STATUS_DOT[row.status]}`} />
                   <span className={`text-sm font-semibold ${STATUS_TEXT[row.status]}`}>{STATUS_LABEL[row.status]}</span>
                 </div>
-                <span className="text-sm text-slate-400">{row.variant_label} · {sl.days}d life</span>
+                <span className="text-sm text-slate-400">{row.variant_label} · {formatShelfLife(info.total)} life</span>
               </div>
               <div className="grid grid-cols-3 gap-1.5 text-center text-sm">
                 <div className="rounded-[8px] bg-[#F0EBE3] px-1.5 py-1">

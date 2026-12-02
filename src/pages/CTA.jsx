@@ -9,25 +9,34 @@ import { demoCTAData, demoCTARetractions, VARIANTS } from '../lib/demoData'
 import RefreshButton from '../components/RefreshButton'
 import RefreshStatus from '../components/RefreshStatus'
 import useRefreshable from '../lib/useRefreshable'
-import { getAssignmentStatus, timeRemaining, timeLabel, SHELF_LIFE } from '../lib/shelfLife'
+import { shelfInfo, timeLabel } from '../lib/shelfLife'
+import { getShelfLife, getBatchFreshnessMap } from '../lib/batches'
+import { formatShelfLife } from '../lib/stockVariants'
 import { PageDescription } from '../components/PageHeader'
 
-// Derive day-of-N / days-left / % shelf used straight from the row's
-// hours_remaining so it stays consistent with the time badge in both demo
-// (relative to the demo "today") and live mode.
-function dayInfo(variant, hoursRemaining) {
-  const total = SHELF_LIFE[variant]?.days ?? 0
-  const totalHours = total * 24
-  const elapsed = totalHours - hoursRemaining
-  const day = Math.min(Math.max(Math.floor(elapsed / 24) + 1, 1), total)
-  const daysLeft = Math.max(0, Math.ceil(hoursRemaining / 24))
-  const pctUsed = Math.min(100, Math.max(0, (elapsed / totalHours) * 100))
-  const lastDay = hoursRemaining > 0 && day >= total
-  return { total, day, daysLeft, pctUsed, lastDay }
+// Day-of-N / days-left / % used are no longer derived here from a hardcoded
+// shelf life. Each row carries a `shelf` object built by shelfInfo() from the
+// SERVER's expiry: the batch's expiry_at where the sale has a batch_id, and
+// otherwise the assignment date plus the shelf life read from
+// logistics.shelf_life_settings. A row with neither reports known:false and
+// renders an em-dash instead of a number nobody can stand behind.
+const EMPTY_SHELF = {
+  known: false, status: null, hoursRemaining: null,
+  total: null, day: null, daysLeft: null, pctUsed: null, lastDay: false,
 }
+const shelfOf = (row) => row?.shelf || EMPTY_SHELF
 
-// Largest shelf life across variants — drives the "By Day" filter options.
-const MAX_SHELF_DAYS = Math.max(...Object.values(SHELF_LIFE).map((s) => s.days))
+// Demo mode has no settings table to read. The fixture rows already carry
+// their derived totals, so recover the map from them instead of hardcoding one.
+function demoShelfLifeMap(rows) {
+  const out = {}
+  for (const r of rows || []) {
+    const total = r?.shelf?.total
+    if (!Number.isFinite(total)) continue
+    out[r.variant] = Math.max(out[r.variant] ?? 0, total)
+  }
+  return out
+}
 
 // Map a free-text product_variant to a shelf-life variant key. Partner sales and
 // single-variant assignments store the full product name here.
@@ -109,6 +118,9 @@ export default function CTA() {
   const navigate = useNavigate()
   const [rows, setRows] = useState([])       // shelf-life assignment rows
   const [rawSales, setRawSales] = useState([]) // underlying sales rows (for retract-all)
+  // { multigrain: 2.5, plain: 5, ... } read from logistics.shelf_life_settings.
+  // Used only for rows with no batch_id; a batch's own expiry_at wins.
+  const [shelf, setShelf] = useState({})
   const [retractions, setRetractions] = useState([])
   const [loading, setLoading] = useState(true)
   const [retractingId, setRetractingId] = useState(null)
@@ -122,20 +134,45 @@ export default function CTA() {
 
   const fetchData = async () => {
     if (isDemo) {
-      setRows(demoCTAData())
+      const demoRows = demoCTAData()
+      setRows(demoRows)
       setRawSales([])
       setRetractions(demoCTARetractions())
+      // The "By Day" filter needs a day count; demo rows carry their own
+      // derived totals, so take the longest of them rather than a constant.
+      setShelf(demoShelfLifeMap(demoRows))
       setLoading(false)
       return
     }
     try {
       const today = new Date()
-      // Fetch active assignments (units still unsold)
-      const { data: salesData, error } = await supabase
-        .from('sales')
-        .select(`*, trainers:profiles(*)`)
-        .order('date_of_assignment', { ascending: true, nullsFirst: false })
+      // Fetch active assignments (units still unsold) alongside the shelf-life
+      // settings. Nothing here hardcodes a shelf life any more.
+      const [{ data: salesData, error }, shelfMap] = await Promise.all([
+        supabase
+          .from('sales')
+          .select(`*, trainers:profiles(*)`)
+          .order('date_of_assignment', { ascending: true, nullsFirst: false }),
+        getShelfLife().catch((e) => {
+          // A failed settings read must not silently become "3 days". Rows
+          // with a batch still get a real countdown from expiry_at; the rest
+          // report unknown.
+          console.warn('CTA shelf-life settings read failed:', e.message)
+          return {}
+        }),
+      ])
       if (error) throw error
+      setShelf(shelfMap)
+
+      // The authoritative expiry for every sale that came off a batch. Sales
+      // predating the batch system carry batch_id = null and fall back to
+      // assignment date + the settings value.
+      let batchMap = {}
+      try {
+        batchMap = await getBatchFreshnessMap((salesData || []).map((r) => r.batch_id))
+      } catch (e) {
+        console.warn('CTA batch freshness lookup failed:', e.message)
+      }
 
       const liveRows = (salesData || []).flatMap((sale) => {
         const date = sale.date_of_assignment
@@ -144,9 +181,19 @@ export default function CTA() {
         const pName = partner.full_name || partner.email || `Partner ${sale.trainer_id?.slice(0, 6)}`
         const pPhone = partner.phone || partner.phone_number || ''
 
+        const batch = sale.batch_id ? batchMap[sale.batch_id] : null
         const makeRow = (key, assigned, sold, soldDate) => {
           const remaining = (assigned || 0) - (sold || 0)
           if (remaining <= 0) return null
+          // expiry_at when the sale came off a batch, otherwise the
+          // assignment date plus this variant's shelf life from the settings
+          // table. Never a number compiled into this bundle.
+          const info = shelfInfo({
+            expiryAt: batch?.expiry_at || null,
+            startedAt: batch?.created_at || date,
+            shelfLifeDays: shelfMap[key],
+            now: today,
+          })
           return {
             id: `${sale.id}_${key}`,
             partner_id: sale.trainer_id,
@@ -159,8 +206,9 @@ export default function CTA() {
             units_assigned: assigned || 0,
             units_sold: sold || 0,
             units_remaining: remaining,
-            status: getAssignmentStatus(key, date, today),
-            hours_remaining: timeRemaining(key, date, today),
+            status: info.status,
+            hours_remaining: info.hoursRemaining,
+            shelf: info,
           }
         }
 
@@ -188,6 +236,22 @@ export default function CTA() {
     }
   }
 
+  // The "By Day" filter's range. Derived from the longest shelf life the
+  // server reports, so it follows an admin edit instead of a constant. A 2.5
+  // day life has a day 3 (half a day long), hence ceil. Falls back to the
+  // longest total actually present on the rows, then to 1, so the control
+  // never renders empty.
+  const maxShelfDays = (() => {
+    const fromSettings = Object.values(shelf)
+      .map(Number)
+      .filter((n) => Number.isFinite(n) && n > 0)
+    const fromRows = rows
+      .map((r) => Number(shelfOf(r).total))
+      .filter((n) => Number.isFinite(n) && n > 0)
+    const all = [...fromSettings, ...fromRows]
+    return all.length ? Math.max(1, Math.ceil(Math.max(...all))) : 1
+  })()
+
   // Unique partners from rows for filter dropdown
   const partnerOptions = [...new Map(rows.map((r) => [r.partner_id, r.partner_name])).entries()]
     .map(([id, name]) => ({ id, name }))
@@ -196,7 +260,7 @@ export default function CTA() {
   const filtered = rows.filter((r) => {
     if (partnerFilter !== 'all' && r.partner_id !== partnerFilter) return false
     if (variantFilter !== 'all' && r.variant !== variantFilter) return false
-    if (dayFilter !== 'all' && dayInfo(r.variant, r.hours_remaining).day !== Number(dayFilter)) return false
+    if (dayFilter !== 'all' && shelfOf(r).day !== Number(dayFilter)) return false
     return true
   })
 
@@ -360,8 +424,10 @@ export default function CTA() {
           className="dashboard-select !w-auto"
         >
           <option value="all">All editions</option>
-          <option value="multigrain">Multi-Grain ({SHELF_LIFE.multigrain.days}d shelf life)</option>
-          <option value="plain">Plain ({SHELF_LIFE.plain.days}d shelf life)</option>
+          {/* Shelf life from the settings table, formatted so a fractional
+              day reads as hours — multigrain is 60 hours, not "2.5d". */}
+          <option value="multigrain">Multi-Grain ({formatShelfLife(shelf.multigrain)} shelf life)</option>
+          <option value="plain">Plain ({formatShelfLife(shelf.plain)} shelf life)</option>
         </select>
         <select
           value={dayFilter}
@@ -369,7 +435,7 @@ export default function CTA() {
           className="dashboard-select !w-auto"
         >
           <option value="all">All days</option>
-          {Array.from({ length: MAX_SHELF_DAYS }, (_, i) => i + 1).map((d) => (
+          {Array.from({ length: maxShelfDays }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>Day {d}</option>
           ))}
         </select>
@@ -449,7 +515,7 @@ export default function CTA() {
             <tbody className="divide-y divide-[#E8E0D4]">
               {sortedFiltered.map((row) => {
                 const cfg = STATUS_CONFIG[row.status] || STATUS_CONFIG.active
-                const { total: daysTotal, day, daysLeft, pctUsed, lastDay } = dayInfo(row.variant, row.hours_remaining)
+                const { total: daysTotal, day, daysLeft, pctUsed, lastDay } = shelfOf(row)
                 const expired = row.status === 'expired'
                 const strong = STATUS_STRONG[cfg.kpiColor] || 'text-slate-400'
                 return (
@@ -481,7 +547,12 @@ export default function CTA() {
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className="font-bold text-slate-100">Day {day}</span>
-                      <span className="text-slate-400"> / {daysTotal}</span>
+                      {/* The DAY COUNT, not the fractional shelf life. `day`
+                          is clamped to ceil(total) — a 2.5-day life has a
+                          short day 3 — so printing the raw 2.5 here rendered
+                          "Day 3 / 2.5". The exact shelf life is on the badge
+                          beside it ("60 hours") and in the edition filter. */}
+                      <span className="text-slate-400"> / {Number.isFinite(daysTotal) ? Math.max(1, Math.ceil(daysTotal)) : '—'}</span>
                       <p className="text-sm text-slate-400">{expired ? 'shelf over' : `${daysLeft} day${daysLeft !== 1 ? 's' : ''} left`}</p>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">

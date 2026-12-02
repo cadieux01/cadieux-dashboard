@@ -122,8 +122,8 @@ export default function UnitWheel({
     return (
       <div className="rounded-xl border border-[#E8E0D4] bg-[#F0EBE3] p-3">
         {label && <p className="mb-2 text-center text-sm font-semibold text-[#3C4A40]">{label}</p>}
-        <p className="py-6 text-center text-sm font-semibold text-[#5C6D62]">{emptyMessage}</p>
-        {hint && <p className="mt-1.5 text-center text-sm text-[#5C6D62]">{hint}</p>}
+        <p className="py-6 text-center text-sm font-semibold text-slate-400">{emptyMessage}</p>
+        {hint && <p className="mt-1.5 text-center text-sm text-slate-400">{hint}</p>}
       </div>
     )
   }
@@ -205,9 +205,9 @@ export default function UnitWheel({
       </div>
 
       {!typing && (
-        <p className="mt-1 text-center text-sm text-[#5C6D62]">tap number to type</p>
+        <p className="mt-1 text-center text-sm text-slate-400">tap number to type</p>
       )}
-      {hint && <p className="mt-1.5 text-center text-sm text-[#5C6D62]">{hint}</p>}
+      {hint && <p className="mt-1.5 text-center text-sm text-slate-400">{hint}</p>}
     </div>
   )
 }

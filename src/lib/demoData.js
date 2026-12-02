@@ -1,4 +1,15 @@
-import { getAssignmentStatus, timeRemaining, shelfDays, sellDay } from './shelfLife.js'
+import { shelfInfo, sellDay } from './shelfLife.js'
+// The prod-accurate shelf lives (multigrain 2.5, plain 5). Demo mode cannot
+// read logistics.shelf_life_settings, so the fixtures carry the same numbers
+// the table holds — which is also why they live in ONE place rather than
+// being written out here again.
+import { SHELF_LIFE_FALLBACK } from './stockVariants.js'
+
+// Shelf-life buckets must be a whole number of days: a 2.5-day life has three
+// days, the last one short. Math.ceil, not round — round(2.5) is 2 in some
+// engines' half-even and would drop the final day entirely.
+const shelfBucketCount = (variantKey) =>
+  Math.max(1, Math.ceil(Number(SHELF_LIFE_FALLBACK[variantKey]) || 0))
 
 // ============================================================================
 // DEMO MODE
@@ -876,7 +887,7 @@ export function demoPartnerProfile(partnerId, { range = 'all' } = {}) {
   // 1..N (where N is that variant's shelf life). Drives the "SELL SPEED
   // BREAKDOWN" bars + average sell-time on the partner profile.
   const dayBreakdownFor = (variantKey) => {
-    const total = shelfDays(variantKey)
+    const total = shelfBucketCount(variantKey)
     const buckets = Array.from({ length: total }, (_, i) => ({ day: i + 1, units: 0 }))
     let unitsSum = 0
     let weighted = 0
@@ -888,7 +899,11 @@ export function demoPartnerProfile(partnerId, { range = 'all' } = {}) {
       weighted += d * s.units
     }
     return {
+      // totalDays is the HISTOGRAM AXIS (whole days). shelfLifeDays is the
+      // real shelf life — 2.5 for multigrain — and is what the label shows.
+      // Conflating them printed "3d shelf" for a 60-hour bread.
       totalDays: total,
+      shelfLifeDays: Number(SHELF_LIFE_FALLBACK[variantKey]) || null,
       totalUnits: unitsSum,
       avgSellDay: unitsSum > 0 ? Math.round((weighted / unitsSum) * 10) / 10 : 0,
       days: buckets.map((b) => ({
@@ -1134,8 +1149,14 @@ export function demoCTAData() {
   const partnerById = Object.fromEntries(DRILLDOWN_PARTNERS.map((p) => [p.id, p]))
   return CTA_ASSIGNMENTS.map((a) => {
     const partner = partnerById[a.partner_id] || { name: 'Unknown', phone: '' }
-    const remaining = timeRemaining(a.variant, a.date, DEMO_TODAY)
-    const status = getAssignmentStatus(a.variant, a.date, DEMO_TODAY)
+    // Same derivation the live page uses: an expiry instant, then everything
+    // from it. Demo rows have no batch, so the expiry comes from the
+    // assignment date plus the variant's real shelf life.
+    const info = shelfInfo({
+      startedAt: a.date,
+      shelfLifeDays: SHELF_LIFE_FALLBACK[a.variant],
+      now: DEMO_TODAY,
+    })
     return {
       id: a.id,
       partner_id: a.partner_id,
@@ -1148,8 +1169,9 @@ export function demoCTAData() {
       units_assigned: a.assigned,
       units_sold: a.sold,
       units_remaining: a.assigned - a.sold,
-      status,
-      hours_remaining: remaining,
+      status: info.status,
+      hours_remaining: info.hoursRemaining,
+      shelf: info,
     }
   })
 }

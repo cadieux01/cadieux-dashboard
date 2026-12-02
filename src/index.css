@@ -27,12 +27,34 @@
        text-slate-100   #1A2B1F   14.90:1   primary text
        text-slate-200   #25342A   13.10:1   near-primary
        text-slate-300   #3C4A40    9.35:1   strong secondary
-       text-slate-400   #5C6D62    5.50:1   secondary - the lightest that PASSES
+       text-slate-400   #4A594F    7.41:1   secondary - the lightest that PASSES
        text-slate-500   #8A9890    3.01:1   FAILS - decoration only
        text-slate-600   #A8B4AC    2.15:1   FAILS - disabled/icons only
        text-slate-700   #E8E0D4    1.31:1   FAILS - this is a SURFACE
        text-slate-800   #F0EBE3    1.19:1   FAILS - this is a SURFACE
        text-slate-900   #FFFFFF    1.00:1   FAILS - this is WHITE
+
+   MEASURED ON WHITE, which is the loosest surface in the app. Every figure
+   above drops on a tinted one. slate-400 is the only one near the line, so
+   here it is on all four surfaces:
+
+       surface                     slate-400   the old #5C6D62
+       #FFFFFF  white card           7.41:1      5.50:1
+       #F6F3EE  wheel body           6.70:1      4.97:1   <- failed
+       #F2ECE2  deep warm bg         6.31:1      4.68:1   <- failed
+       #F0EBE3  inner / table head   6.25:1      4.63:1   <- failed
+
+   (Those are the four OPAQUE surfaces. The 5.39:1 worst case recorded on
+   --color-slate-400 below also accounts for the translucent tinted fields,
+   which composite lighter still.)
+
+   That is why slate-400 is #4A594F and not #5C6D62. The old ink passed on
+   white and failed on all three tints, and these two lines claiming "5.50:1 —
+   the lightest that PASSES" are what kept it looking fine: a reader checking
+   the comment saw a pass, because the comment only ever described white.
+   USE THE TOKEN. A hardcoded text-[#...] does not follow a fix like this one —
+   nine of them survived the move to #4A594F and were still rendering the old
+   ink months later.
 
    WHITE IS NOT THE ONLY BACKGROUND. A token that passes on a white card can
    still fail on a tinted one, because the tint composites toward the text.
@@ -73,7 +95,7 @@
 
        text-slate-500  is NOT light text.
        It is #8A9890 on a white card = 3.01:1, which FAILS WCAG AA (needs 4.5).
-       text-slate-400 (#5C6D62) on the same card = 5.50:1, which passes.
+       text-slate-400 (#4A594F) on the same card = 7.41:1, which passes.
 
    Rule of thumb: for text on these cards use the DARK END — slate-400 or
    lower (400, 300, 200, 100). slate-500 and slate-600 are decoration only:

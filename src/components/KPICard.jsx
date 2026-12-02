@@ -56,7 +56,7 @@ export default function KPICard({ title, value, subtitle, icon, trend, trendUp, 
           <p className="mt-1.5 font-display text-[28px] font-bold leading-none tracking-[-0.04em] text-[#1A2B1F]">
             {value}
           </p>
-          {subtitle && <p className="mt-1 text-sm text-[#5C6D62]">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-sm text-slate-400">{subtitle}</p>}
           {trend !== undefined && (
             <div
               className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-sm font-semibold ${
