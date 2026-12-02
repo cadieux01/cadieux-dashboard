@@ -9,6 +9,7 @@ import {
   demoStockPool,
   demoLifecycleSales,
   demoCentralStock,
+  demoBatchRow,
 } from './demoCentralStock.js'
 import {
   STOCK_VARIANT_KEYS,
@@ -175,4 +176,52 @@ test('internal bookkeeping fields do not leak into the rendered rows', () => {
       assert.ok(col in b, `row is missing the ${col} column`)
     }
   }
+})
+
+// --------------------------------------------------- demoBatchRow (demo create)
+
+const DAY_MS = 86_400_000
+
+test('a demo-created row derives expiry from the start, like the server', () => {
+  const start = new Date('2026-12-03T09:00:00')
+  const row = demoBatchRow({ batchNumber: 900, variant: 'multigrain', quantity: 50, createdAt: start, shelfDays: 2.5 })
+  assert.equal(row.quantity, 50)
+  assert.equal(row.quantity_remaining, 50)
+  assert.equal(row.created_at, start.toISOString())
+  // 2.5 days = 60 hours, exactly what batch_expiry would compute.
+  assert.equal(new Date(row.expiry_at).getTime() - start.getTime(), 2.5 * DAY_MS)
+})
+
+test('a FUTURE start yields a future expiry — no clamping anywhere', () => {
+  const start = new Date(Date.now() + 5 * 3600_000)
+  const row = demoBatchRow({ batchNumber: 901, variant: 'plain', quantity: 10, createdAt: start, shelfDays: 5 })
+  assert.equal(new Date(row.created_at).getTime(), start.getTime())
+  assert.ok(new Date(row.created_at).getTime() > Date.now(), 'the start must stay in the future')
+  assert.ok(new Date(row.expiry_at).getTime() > new Date(row.created_at).getTime())
+})
+
+test('a long-past start yields an expiry already behind us', () => {
+  const start = new Date(Date.now() - 400 * DAY_MS)
+  const row = demoBatchRow({ batchNumber: 902, variant: 'plain', quantity: 10, createdAt: start, shelfDays: 5 })
+  assert.ok(new Date(row.expiry_at).getTime() < Date.now(), 'an old batch must read as expired')
+})
+
+test('a numeric-string shelf life behaves as the number, and empty falls back', () => {
+  const start = new Date('2026-12-03T09:00:00')
+  const asStr = demoBatchRow({ batchNumber: 903, variant: 'multigrain', quantity: 1, createdAt: start, shelfDays: '2.50' })
+  const asNum = demoBatchRow({ batchNumber: 903, variant: 'multigrain', quantity: 1, createdAt: start, shelfDays: 2.5 })
+  assert.equal(asStr.expiry_at, asNum.expiry_at)
+  // Unknown → the live table's value for that variant (multigrain = 2.5), not 0.
+  for (const v of [null, undefined, '', 'abc']) {
+    const row = demoBatchRow({ batchNumber: 904, variant: 'multigrain', quantity: 1, createdAt: start, shelfDays: v })
+    assert.equal(new Date(row.expiry_at).getTime() - start.getTime(), 2.5 * DAY_MS, `shelfDays=${String(v)}`)
+  }
+})
+
+test('a demo-created row carries no internal __held/__sold fields', () => {
+  const row = demoBatchRow({ batchNumber: 905, variant: 'burger-bun', quantity: 5, createdAt: new Date(), shelfDays: 6 })
+  assert.ok(!('__held' in row))
+  assert.ok(!('__sold' in row))
+  assert.equal(row.edition, row.variant)
+  assert.equal(row.is_archived, false)
 })

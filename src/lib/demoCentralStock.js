@@ -95,6 +95,48 @@ function rowsFor(nowMs) {
   })
 }
 
+/**
+ * One batch row, for a create performed IN DEMO MODE.
+ *
+ * Demo mode never touches supabase, so /admin/stock's create and edit forms
+ * were unexercisable without a prod admin login — which made the one thing the
+ * unlimited picker needs verified (that a future or long-past start is
+ * accepted and lands in the right bucket) impossible to see.
+ *
+ * expiry_at is created_at + the variant's shelf life, exactly as the server
+ * computes it: logistics.batch_expiry is
+ *     select p_created_at + (s.shelf_life_days || ' days')::interval
+ * applied by trg_set_batch_expiry. A future start therefore gets a future
+ * expiry, and a very old one an expiry already past, with no special-casing.
+ *
+ * `shelfDays` may be a numeric string (PostgREST sends the numeric column as
+ * "2.50"); null/'' falls back to the live table's value for that variant.
+ */
+export function demoBatchRow({ batchNumber, variant, quantity, createdAt, shelfDays = null }) {
+  const createdMs = createdAt instanceof Date ? createdAt.getTime() : new Date(createdAt).getTime()
+  const parsed = shelfDays === null || shelfDays === undefined || shelfDays === ''
+    ? NaN
+    : Number(shelfDays)
+  const days = Number.isFinite(parsed) ? parsed : (SHELF_LIFE_FALLBACK[variant] ?? 0)
+  return {
+    id: `demo-batch-new-${batchNumber}`,
+    batch_number: batchNumber,
+    variant,
+    edition: variant,
+    quantity,
+    quantity_remaining: quantity,
+    created_at: new Date(createdMs).toISOString(),
+    expiry_at: new Date(createdMs + days * DAY).toISOString(),
+    created_by: null,
+    note: null,
+    archived_at: null,
+    archived_by: null,
+    archive_reason: null,
+    is_archived: false,
+    variant_label: stockVariantShort(variant),
+  }
+}
+
 /** central_stock_batches_v rows, FIFO (oldest first) like the view. */
 export function demoBatches(nowMs = Date.now()) {
   return rowsFor(nowMs)

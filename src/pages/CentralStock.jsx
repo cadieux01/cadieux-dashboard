@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { formatDateTimeDDMMYY, formatDateDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
 import WheelDateTime from '../components/WheelDateTime'
+import { stockStartNote } from '../lib/stockStartNote'
 import CentralStockSummary from '../components/CentralStockSummary'
 import BatchHoldersCell from '../components/BatchHoldersCell'
 import Modal from '../components/Modal'
@@ -30,7 +31,7 @@ import {
   formatShelfLife,
   toShelfDays,
 } from '../lib/stockVariants'
-import { demoCentralStock } from '../lib/demoCentralStock'
+import { demoCentralStock, demoBatchRow } from '../lib/demoCentralStock'
 
 // ============================================================================
 // Stock (admin) — central production stock with a carried shelf-life clock.
@@ -151,15 +152,21 @@ function buildPrintDoc({ rangeLabel, includeArchived, rows, totalQty, totalRem }
 </body></html>`
 }
 
-// Upper bound for a batch's start clock: no future date/month, and at most one
-// hour ahead of now — but never spilling past the end of the current day (so a
-// late-night +1h can't wander into "tomorrow"). One instant serves both rules.
-function batchClockMax() {
-  const plusHour = Date.now() + 60 * 60 * 1000
-  const endOfToday = new Date()
-  endOfToday.setHours(23, 59, 59, 999)
-  return new Date(Math.min(plusHour, endOfToday.getTime()))
-}
+// There is NO upper (or lower) bound on a batch's start clock. This used to be
+// an upper bound of "at most one hour ahead, never past the end of today",
+// enforced twice: the picker greyed out later months/dates, and submitCreate /
+// submitEdit refused anything past it.
+//
+// Raja wants no limits, and the database never had any: create_central_batch
+// and edit_central_batch store p_created_at exactly as given (their only now()
+// is `coalesce(p_created_at, now())`, the default for when none is passed), and
+// central_stock_batches CHECKs only variant and quantity. The bound was a
+// UI-only restriction on something the server is happy to store — backdating a
+// batch somebody forgot to enter, or pre-entering one coming out of the oven.
+//
+// What remains is advisory: stockStartNote() returns one line when the chosen
+// start is in the future or when its shelf life has already run out. It cannot
+// block a submit, and the Create / Save buttons stay enabled either way.
 
 // ---------------------------------------------------------------------------
 // Shared batch-row renderer used by both the Active and Expired sections
@@ -189,6 +196,9 @@ function renderBatchSection({
   submitEdit,
   isAdmin,
   onArchiveClick,
+  // Per-variant shelf life, for the picker's "already expired" note. Only
+  // ever read — this section does not change shelf lives.
+  shelf,
 }) {
   // Archive is only offered on batches that are (a) untouched
   // (quantity_remaining === quantity) and (b) not in the Expired section
@@ -300,7 +310,10 @@ function renderBatchSection({
                             <WheelDateTime
                               label="Stock start (clock)"
                               value={editForm.when}
-                              max={batchClockMax()}
+                              note={stockStartNote({
+                                when: editForm.when,
+                                shelfLifeDays: shelf?.[b.variant],
+                              })?.text}
                               onChange={(dt) => setEditForm({ ...editForm, when: dt })}
                             />
                             {editErr && <p className="text-sm font-semibold text-rose-400">{editErr}</p>}
@@ -624,8 +637,26 @@ export default function CentralStock({ embedded = false }) {
     setCreateErr(null)
     const quantity = parseInt(createForm.quantity, 10)
     if (Number.isNaN(quantity) || quantity <= 0) { setCreateErr('Enter a quantity (1 or more).'); return }
-    if (createForm.when instanceof Date && createForm.when.getTime() > batchClockMax().getTime()) {
-      setCreateErr('Stock start can’t be in the future (max: one hour from now).'); return
+    // Demo mode writes to the in-memory fixtures instead of calling the RPC,
+    // so the unlimited picker is exercisable end to end without a prod admin
+    // login. Same row shape, same server-equivalent expiry arithmetic — the
+    // new row then flows through classifyBatch and the tab totals unchanged.
+    if (isDemo) {
+      const rows = demoRef.current.batches
+      const nextNumber = rows.reduce((mx, b) => Math.max(mx, Number(b.batch_number) || 0), 0) + 1
+      demoRef.current.batches = [
+        ...rows,
+        demoBatchRow({
+          batchNumber: nextNumber,
+          variant: createForm.variant,
+          quantity,
+          createdAt: createForm.when instanceof Date ? createForm.when : new Date(),
+          shelfDays: shelf[createForm.variant],
+        }),
+      ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+      setCreateForm({ variant: createForm.variant, quantity: '', when: new Date() })
+      await load(true)
+      return
     }
     setCreateBusy(true)
     try {
@@ -655,8 +686,29 @@ export default function CentralStock({ embedded = false }) {
     setEditErr(null)
     const quantity = parseInt(editForm.quantity, 10)
     if (Number.isNaN(quantity) || quantity <= 0) { setEditErr('Enter a quantity (1 or more).'); return }
-    if (editForm.when instanceof Date && editForm.when.getTime() > batchClockMax().getTime()) {
-      setEditErr('Stock start can’t be in the future (max: one hour from now).'); return
+    if (isDemo) {
+      const target = demoRef.current.batches.find((b) => b.id === editId)
+      if (target) {
+        // Re-derive expiry_at from the new start, which is what the server's
+        // trg_set_batch_expiry does on update, and keep the units already
+        // consumed so the lifecycle identity still closes.
+        const consumed = Number(target.quantity || 0) - Number(target.quantity_remaining || 0)
+        const rebuilt = demoBatchRow({
+          batchNumber: target.batch_number,
+          variant: target.variant,
+          quantity,
+          createdAt: editForm.when instanceof Date ? editForm.when : new Date(target.created_at),
+          shelfDays: shelf[target.variant],
+        })
+        demoRef.current.batches = demoRef.current.batches
+          .map((b) => (b.id === editId
+            ? { ...b, ...rebuilt, id: b.id, quantity_remaining: Math.max(0, quantity - consumed) }
+            : b))
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+      }
+      setEditId(null)
+      await load(true)
+      return
     }
     setEditBusy(true)
     try {
@@ -885,7 +937,10 @@ export default function CentralStock({ embedded = false }) {
               <WheelDateTime
                 label="Stock start (clock)"
                 value={createForm.when}
-                max={batchClockMax()}
+                note={stockStartNote({
+                  when: createForm.when,
+                  shelfLifeDays: shelf[createForm.variant],
+                })?.text}
                 onChange={(dt) => setCreateForm({ ...createForm, when: dt })}
               />
               {createErr && <p className="text-sm font-semibold text-rose-400">{createErr}</p>}
@@ -1224,6 +1279,7 @@ export default function CentralStock({ embedded = false }) {
                   submitEdit,
                   isAdmin,
                   onArchiveClick: openArchive,
+                  shelf,
                 })
               })()
             )}
