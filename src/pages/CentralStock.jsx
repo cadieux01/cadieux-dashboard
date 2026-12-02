@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { VARIANTS } from '../lib/demoData'
 import { useAuth } from '../context/AuthContext'
 import { formatDateTimeDDMMYY, formatDateDDMMYY } from '../lib/date'
 import RefreshButton from '../components/RefreshButton'
@@ -23,6 +22,15 @@ import {
   fmtBatchLeft,
   VARIANT_KEYS,
 } from '../lib/batches'
+import {
+  STOCK_VARIANTS,
+  STOCK_VARIANT_KEYS,
+  SHELF_LIFE_FALLBACK,
+  stockVariantShort,
+  formatShelfLife,
+  toShelfDays,
+} from '../lib/stockVariants'
+import { demoCentralStock } from '../lib/demoCentralStock'
 
 // ============================================================================
 // Stock (admin) — central production stock with a carried shelf-life clock.
@@ -37,6 +45,18 @@ import {
 //   Sold Out                 max(0, qty − qty_remaining − held) all-time
 //   Expired                  qty_remaining + held of EXPIRED batches
 // These reconcile per-batch against lifetime `quantity` — verified in SQL.
+//
+// SIX VARIANTS. Central stock holds the two breads plus burger buns and pizza
+// bases (plain and multigrain of each) — see stockVariants.js for the catalogue
+// and the verified CHECK constraints. Only BREAD can be assigned onward, so the
+// Assign tab, Sell-for-Partner and every partner/agent screen stay on the two
+// breads; the database rejects the rest.
+//
+// Shelf life is NUMERIC days, not integer days: multigrain is 2.5 (60 hours).
+// Every countdown on this page is driven by the server's expiry_at column — a
+// client-side created_at + N days would disagree with the database the moment
+// an admin edits a shelf life, and would be wrong for the 2.5-day bread in any
+// timezone where the two calculations straddle a DST boundary.
 //
 // NOTE: internal identifiers (batches, quantity_remaining, batch_id) unchanged
 // to avoid churning DB/RPC/lib code. Display strings only.
@@ -318,7 +338,7 @@ function renderBatchSection({
 export default function CentralStock({ embedded = false }) {
   const { isDemo, isAdmin } = useAuth()
 
-  const [shelf, setShelf] = useState({ multigrain: 3, plain: 6 })
+  const [shelf, setShelf] = useState(SHELF_LIFE_FALLBACK)
   const [batches, setBatches] = useState([])
   const [archivedBatches, setArchivedBatches] = useState([])
   const [batchHolders, setBatchHolders] = useState({})
@@ -387,6 +407,14 @@ export default function CentralStock({ embedded = false }) {
   const tickRef = useRef(null)
   const pollRef = useRef(null)
 
+  // Demo fixtures, built ONCE per mount (useRef, not useState+effect) so the
+  // expiry timestamps stay put while `now` ticks. Rebuilding them on each
+  // render would move every expiry forward a second at a time and no batch
+  // would ever reach its countdown.
+  const demoRef = useRef(null)
+  if (isDemo && demoRef.current === null) demoRef.current = demoCentralStock()
+  const demoData = demoRef.current
+
   // Per-batch lifecycle classification — mirrors CentralStockSummary math:
   //   held = Σ holders[batch.id].units
   //   sold = max(0, qty − qty_remaining − held)
@@ -415,6 +443,22 @@ export default function CentralStock({ embedded = false }) {
   const load = async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true)
     else setLoading(true)
+    // Demo mode: serve the fixtures through the same setters the live path
+    // uses, so every derivation below (classifyBatch, the four tab totals,
+    // the FIFO ordering, the countdowns off expiry_at) runs unchanged. The
+    // page used to render a single "not available in demo mode" line, which
+    // left the whole screen unverifiable without a prod admin login.
+    if (isDemo) {
+      setShelf(demoData.shelf)
+      setBatches(demoData.batches)
+      setArchivedBatches(isAdmin ? demoData.archived : [])
+      setBatchHolders(demoData.holders)
+      setPriceSettings(null)
+      setSummaryKey((k) => k + 1)
+      setLoading(false)
+      setRefreshing(false)
+      return
+    }
     try {
       const [s, b, arch, holders, ps] = await Promise.all([
         getShelfLife(),
@@ -442,14 +486,13 @@ export default function CentralStock({ embedded = false }) {
   }
 
   useEffect(() => {
-    if (isDemo) {
-      setLoading(false)
-      return
-    }
     load()
-    // Tick the countdown every second (no DB hit); refetch every 60s.
+    // Tick the countdown every second (no DB hit). Demo mode ticks too — the
+    // countdown is the thing most worth watching, and the fixtures carry real
+    // expiry_at timestamps — but it never polls, because there is nothing to
+    // refetch.
     tickRef.current = setInterval(() => setNow(Date.now()), 1000)
-    pollRef.current = setInterval(() => load(true), 60000)
+    if (!isDemo) pollRef.current = setInterval(() => load(true), 60000)
     return () => {
       clearInterval(tickRef.current)
       clearInterval(pollRef.current)
@@ -508,15 +551,25 @@ export default function CentralStock({ embedded = false }) {
   // --- handlers ---
   const openShelf = (variant) => {
     setShelfEdit(variant)
-    setShelfValue(String(shelf[variant] ?? ''))
+    // shelf[] holds real numbers (getShelfLife coerces the numeric string
+    // PostgREST sends), so 2.5 prefills as "2.5" rather than "2.50".
+    const current = toShelfDays(shelf[variant])
+    setShelfValue(current === null ? '' : String(current))
     setShelfErr(null)
   }
 
   const submitShelf = async (e) => {
     e.preventDefault()
     setShelfErr(null)
-    const days = parseInt(shelfValue, 10)
-    if (Number.isNaN(days) || days < 1) { setShelfErr('Enter at least 1 day.'); return }
+    // This WAS parseInt(shelfValue, 10). parseInt('2.5') is 2 — typing the
+    // multigrain shelf life would have silently saved 2 days instead of 2.5,
+    // with no error and no visible difference until a batch expired 12 hours
+    // early. p_days is numeric; read the whole number.
+    const days = toShelfDays(shelfValue)
+    if (days === null || days <= 0) {
+      setShelfErr('Enter a positive number of days — decimals allowed (e.g. 2.5).')
+      return
+    }
     setShelfBusy(true)
     try {
       await updateShelfLife({ variant: shelfEdit, days })
@@ -781,18 +834,29 @@ export default function CentralStock({ embedded = false }) {
         </div>
       )}
 
-      {isDemo ? (
-        <div className={CARD}>
-          <p className="text-sm text-slate-400">Central stock is not available in demo mode.</p>
-        </div>
-      ) : loading ? (
+      {loading ? (
         <div className={CARD}>
           <p className="text-sm text-slate-400">Loading…</p>
         </div>
       ) : (
         <>
-          {/* Central stock — available per edition + total (same figure as Assign) */}
-          <CentralStockSummary refreshKey={summaryKey} />
+          {/* Central stock — per variant + total, all six. The copy embedded
+              in the Assign tab keeps its bread-only default, because only
+              bread can be assigned. */}
+          <CentralStockSummary
+            refreshKey={summaryKey}
+            variants={STOCK_VARIANT_KEYS}
+            pool={isDemo ? demoData.pool : undefined}
+            lifecycleData={
+              isDemo
+                ? {
+                    batches: demoData.batches,
+                    sales: demoData.sales,
+                    holdersByBatch: demoData.holders,
+                  }
+                : undefined
+            }
+          />
 
           {/* 1. New stock entry */}
           <div className={CARD}>
@@ -803,8 +867,12 @@ export default function CentralStock({ embedded = false }) {
                 onChange={(e) => setCreateForm({ ...createForm, variant: e.target.value })}
                 className="dashboard-select"
               >
-                <option value="multigrain">{VARIANTS.multigrain.short}</option>
-                <option value="plain">{VARIANTS.plain.short}</option>
+                {/* All six central-stock variants, by shop name. The option
+                    VALUE is the database key — 'plain' is shown as "Protein
+                    Rich Bread" but is still sent as 'plain'. */}
+                {STOCK_VARIANTS.map((v) => (
+                  <option key={v.key} value={v.key}>{v.name}</option>
+                ))}
               </select>
               <input
                 type="number"
@@ -830,12 +898,17 @@ export default function CentralStock({ embedded = false }) {
           {/* 2. Shelf-life settings */}
           <div className={CARD}>
             <h2 className="mb-4 text-lg font-semibold text-slate-100">Shelf life</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {VARIANT_KEYS.map((v) => (
+            {/* One tile per variant. Stacked at 390px, two up from `sm`,
+                three from `lg` — six tiles in a fixed 2-column grid pushed
+                the page past a phone's width. */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {STOCK_VARIANTS.map(({ key: v, name }) => (
                 <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
-                  <p className="text-sm uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
+                  <p className="text-sm uppercase tracking-wide text-slate-400">{name}</p>
+                  {/* formatShelfLife renders a fractional day in HOURS:
+                      multigrain's 2.5 reads "60 hours", never "2.5 days". */}
                   <p className="mt-1 font-display text-3xl font-bold text-slate-100">
-                    {shelf[v]} <span className="text-base font-normal text-slate-400">day{shelf[v] === 1 ? '' : 's'}</span>
+                    {formatShelfLife(shelf[v])}
                   </p>
                   <button
                     type="button"
@@ -851,17 +924,29 @@ export default function CentralStock({ embedded = false }) {
             {shelfEdit && (
               <form onSubmit={submitShelf} className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3">
                 <p className="text-sm font-semibold text-slate-200">
-                  Shelf life — {VARIANTS[shelfEdit]?.short || shelfEdit}
+                  Shelf life — {stockVariantShort(shelfEdit)}
                 </p>
+                {/* step=0.5 and a fractional min: update_shelf_life takes
+                    p_days NUMERIC, and 2.5 days (60 hours) is a real setting.
+                    A number input with the default step=1 rejects 2.5 in the
+                    browser before the handler ever sees it. */}
                 <input
                   type="number"
-                  min="1"
+                  min="0.5"
+                  step="0.5"
+                  inputMode="decimal"
                   value={shelfValue}
                   onChange={(e) => setShelfValue(e.target.value)}
                   className="dashboard-input"
-                  placeholder="Days"
+                  placeholder="Days (e.g. 2.5)"
                 />
-                <p className="text-sm text-slate-400">Changing this recomputes every {VARIANTS[shelfEdit]?.short || shelfEdit} stock entry&apos;s expiry.</p>
+                <p className="text-sm text-slate-400">
+                  Days — decimals allowed. 2.5 = 60 hours.
+                  {toShelfDays(shelfValue) !== null && toShelfDays(shelfValue) > 0 && (
+                    <> Saving {formatShelfLife(toShelfDays(shelfValue))}.</>
+                  )}
+                </p>
+                <p className="text-sm text-slate-400">Changing this recomputes every {stockVariantShort(shelfEdit)} stock entry&apos;s expiry.</p>
                 {shelfErr && <p className="text-sm font-semibold text-rose-400">{shelfErr}</p>}
                 <div className="flex gap-2">
                   <button type="submit" disabled={shelfBusy} className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-[#fbf3d4] hover:bg-emerald-500 disabled:opacity-50">
@@ -895,7 +980,7 @@ export default function CentralStock({ embedded = false }) {
                   const row = priceSettings[v]
                   return (
                     <div key={v} className="rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-4">
-                      <p className="text-sm uppercase tracking-wide text-slate-400">{VARIANTS[v]?.short || v}</p>
+                      <p className="text-sm uppercase tracking-wide text-slate-400">{stockVariantShort(v)}</p>
                       <p className="mt-1 font-display text-3xl font-bold text-slate-100">
                         ₹{row?.unit_price} <span className="text-base font-normal text-slate-400">/ unit</span>
                       </p>
@@ -919,7 +1004,7 @@ export default function CentralStock({ embedded = false }) {
               {priceEdit && (
                 <form onSubmit={submitPrice} className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-slate-950/40 p-3">
                   <p className="text-sm font-semibold text-slate-200">
-                    Unit price — {VARIANTS[priceEdit]?.short || priceEdit}
+                    Unit price — {stockVariantShort(priceEdit)}
                   </p>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-slate-400">₹</span>
@@ -938,7 +1023,7 @@ export default function CentralStock({ embedded = false }) {
                   </p>
                   {priceConfirm && !priceErr && (
                     <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-sm font-semibold text-amber-700">
-                      Confirm: set {VARIANTS[priceEdit]?.short || priceEdit} price to ₹{Number(priceValue) || 0}
+                      Confirm: set {stockVariantShort(priceEdit)} price to ₹{Number(priceValue) || 0}
                       {priceSettings[priceEdit]?.unit_price != null ? ` (was ₹${priceSettings[priceEdit].unit_price})` : ''}? Click Save again to apply.
                     </p>
                   )}
@@ -983,7 +1068,7 @@ export default function CentralStock({ embedded = false }) {
                 </p>
               </div>
               <div className="flex flex-shrink-0 flex-wrap items-center gap-1.5">
-                {!showArchived && ['all', 'multigrain', 'plain'].map((f) => (
+                {!showArchived && ['all', ...STOCK_VARIANT_KEYS].map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -992,7 +1077,7 @@ export default function CentralStock({ embedded = false }) {
                       filter === f ? 'bg-emerald-600 text-[#fbf3d4]' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
-                    {f === 'all' ? 'All' : VARIANTS[f]?.short || f}
+                    {f === 'all' ? 'All' : stockVariantShort(f)}
                   </button>
                 ))}
                 <button
@@ -1041,7 +1126,7 @@ export default function CentralStock({ embedded = false }) {
                       {archivedBatches.map((b) => (
                         <tr key={b.id} className="border-b border-slate-800/70">
                           <td className="py-2.5 pr-3 font-medium text-slate-100">#{b.batch_number}</td>
-                          <td className="py-2.5 pr-3 text-slate-300">{b.variant_label || VARIANTS[b.variant]?.short || b.variant}</td>
+                          <td className="py-2.5 pr-3 text-slate-300">{b.variant_label || stockVariantShort(b.variant)}</td>
                           <td className="py-2.5 pr-3 text-slate-300">{b.quantity}</td>
                           <td className="py-2.5 pr-3 text-slate-400">
                             {b.archived_at ? formatDateTimeDDMMYY(b.archived_at) : '—'}
@@ -1184,7 +1269,7 @@ export default function CentralStock({ embedded = false }) {
               <>
                 <p className="text-slate-300">
                   This removes <span className="font-semibold text-slate-100">#{archiveTarget.batch_number}</span>{' '}
-                  ({archiveTarget.variant_label || VARIANTS[archiveTarget.variant]?.short || archiveTarget.variant}, qty{' '}
+                  ({archiveTarget.variant_label || stockVariantShort(archiveTarget.variant)}, qty{' '}
                   {archiveTarget.quantity}) from the active stock list and the At Hand pool. Only entries created
                   by mistake — nothing assigned or sold — can be archived. You can unarchive later.
                 </p>
@@ -1236,7 +1321,7 @@ export default function CentralStock({ embedded = false }) {
           <div className="space-y-3 text-sm">
             <p className="text-slate-300">
               This returns <span className="font-semibold text-slate-100">#{unarchiveTarget.batch_number}</span>{' '}
-              ({unarchiveTarget.variant_label || VARIANTS[unarchiveTarget.variant]?.short || unarchiveTarget.variant},
+              ({unarchiveTarget.variant_label || stockVariantShort(unarchiveTarget.variant)},
               qty {unarchiveTarget.quantity}) to the active stock list. It will be counted in At Hand again
               (unless expired).
             </p>

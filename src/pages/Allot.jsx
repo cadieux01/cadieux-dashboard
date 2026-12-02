@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { VARIANTS } from '../lib/demoData'
+import { stockVariantShort } from '../lib/stockVariants'
 import { formatDateTimeDDMMYY } from '../lib/date'
 import UnitWheel from '../components/UnitWheel'
 import RefreshButton from '../components/RefreshButton'
@@ -165,8 +165,15 @@ export default function Allot({ embedded = false }) {
                 className="dashboard-select"
                 aria-label="Select edition"
               >
-                <option value="multigrain">{VARIANTS.multigrain.short}</option>
-                <option value="plain">{VARIANTS.plain.short}</option>
+                {/* Labels from the central-stock catalogue so this dropdown
+                    agrees with the Central stock summary rendered directly
+                    above it — that summary now reads "Protein Rich", and the
+                    same product reading "Plain" two inches below it is the
+                    kind of mismatch that gets the wrong thing assigned.
+                    BREAD ONLY, deliberately: these two keys are all that
+                    logistics.allotments' CHECK constraint accepts. */}
+                <option value="multigrain">{stockVariantShort('multigrain')}</option>
+                <option value="plain">{stockVariantShort('plain')}</option>
               </select>
               <UnitWheel
                 label="Units"

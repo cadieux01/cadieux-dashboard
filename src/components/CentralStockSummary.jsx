@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { VARIANTS } from '../lib/demoData'
+import { BREAD_VARIANT_KEYS, stockVariantShort } from '../lib/stockVariants'
 import { getStockPool } from '../lib/allot'
 import {
   fetchCentralLifecycle,
@@ -33,9 +33,14 @@ import {
 //   • Controlled: pass `pool` (from getStockPool()) when the parent already
 //     loaded it (Assign). We still self-fetch lifecycle data.
 //   • Self-fetching: omit `pool`; re-fetches whenever `refreshKey` changes.
+//
+// WHICH VARIANTS
+// `variants` defaults to the BREAD pair, so the copy embedded in the Assign
+// tab keeps showing only what can actually be assigned — putting pizza-base
+// figures beside an assign form that rejects pizza bases would be noise at
+// best and misdirection at worst. Central Stock passes all six.
 // ============================================================================
 
-const VARIANT_KEYS = ['multigrain', 'plain']
 const CARD = 'rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-6 mb-6'
 
 // Colour + tone tokens per lifecycle group, kept consistent with the rest of
@@ -80,11 +85,12 @@ const SECTIONS = [
   },
 ]
 
+// Desktop presentation: a compact inline chip.
 function VariantChip({ v, value, numberCls }) {
   return (
     <div className="flex items-baseline gap-1.5">
       <span className="text-sm uppercase tracking-wide text-slate-400">
-        {VARIANTS[v]?.short || v}
+        {stockVariantShort(v)}
       </span>
       <span className={`text-lg font-semibold tabular-nums ${numberCls}`}>
         {value}
@@ -93,7 +99,31 @@ function VariantChip({ v, value, numberCls }) {
   )
 }
 
-export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
+// Phone presentation: one row per variant, name left and number right. Six
+// chips in a row collapse into an unreadable column of wrapped two-word
+// labels at 390px, so below `sm` the same numbers become a stacked list.
+function VariantRow({ v, value, numberCls }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-slate-800/60 py-1 last:border-b-0">
+      <span className="min-w-0 text-sm text-slate-300">{stockVariantShort(v)}</span>
+      <span className={`flex-shrink-0 text-base font-semibold tabular-nums ${numberCls}`}>
+        {value}
+      </span>
+    </div>
+  )
+}
+
+export default function CentralStockSummary({
+  pool: poolProp,
+  refreshKey,
+  variants = BREAD_VARIANT_KEYS,
+  // Demo mode: the caller supplies { batches, sales, holdersByBatch } and the
+  // lifecycle fetch is skipped entirely. Passing fixtures in rather than
+  // branching on isDemo in here keeps the derivation (computeLifecycle) and
+  // the reconciliation guard running on the demo numbers too — so the demo
+  // renders through the real code path.
+  lifecycleData,
+}) {
   const [poolState, setPoolState] = useState(null)
   const [data, setData] = useState({ batches: [], sales: [], holdersByBatch: {} })
   const [now, setNow] = useState(Date.now())
@@ -102,7 +132,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
   useEffect(() => {
     if (poolProp !== undefined) return undefined
     let alive = true
-    getStockPool()
+    getStockPool({ variants })
       .then((p) => {
         if (alive) setPoolState(p)
       })
@@ -110,12 +140,18 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     return () => {
       alive = false
     }
+    // `variants` is a stable module-level array at every call site.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [poolProp, refreshKey])
 
   // Lifecycle inputs: non-archived batches + sales + per-batch holders.
   // Always self-fetched because the parent (Assign) doesn't otherwise need
   // them; refetched with refreshKey.
   useEffect(() => {
+    if (lifecycleData) {
+      setData(lifecycleData)
+      return undefined
+    }
     let alive = true
     fetchCentralLifecycle()
       .then((next) => {
@@ -127,7 +163,7 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     return () => {
       alive = false
     }
-  }, [refreshKey])
+  }, [refreshKey, lifecycleData])
 
   // Tick "now" every second so a batch flipping to expired mid-view is
   // reflected without waiting on the next refetch.
@@ -144,29 +180,38 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
     nowMs: now,
   })
 
+  // One signature string over every bucket of every edition, so the identity
+  // guard re-runs when a tally changes but not on every 1s tick. The previous
+  // form listed all 12 numbers by hand; at six editions that is 36, and a
+  // forgotten one is a check that silently stops re-running.
+  const lifecycleSignature = Object.keys(lifecycle)
+    .sort()
+    .map((v) => {
+      const r = lifecycle[v] || {}
+      return `${v}:${r.qty}/${r.active}/${r.running}/${r.sold}/${r.expired}/${r.retracted}`
+    })
+    .join('|')
+
   // Dev-mode identity guard. Silent in prod builds.
   useEffect(() => {
     if (import.meta.env.MODE !== 'development') return
     assertLifecycleReconciles(lifecycle)
     // Recheck when the tallies change, not on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    lifecycle.multigrain.qty, lifecycle.multigrain.active, lifecycle.multigrain.running,
-    lifecycle.multigrain.sold, lifecycle.multigrain.expired, lifecycle.multigrain.retracted,
-    lifecycle.plain.qty,      lifecycle.plain.active,      lifecycle.plain.running,
-    lifecycle.plain.sold,     lifecycle.plain.expired,     lifecycle.plain.retracted,
-  ])
+  }, [lifecycleSignature])
 
   const totals = SECTIONS.reduce((acc, s) => {
-    acc[s.key] = VARIANT_KEYS.reduce((sum, v) => sum + (lifecycle[v]?.[s.key] || 0), 0)
+    acc[s.key] = variants.reduce((sum, v) => sum + (lifecycle[v]?.[s.key] || 0), 0)
     return acc
   }, {})
 
-  const reservedByVariant = {
-    multigrain: pool?.multigrain?.pending || 0,
-    plain: pool?.plain?.pending || 0,
-  }
-  const reservedTotal = reservedByVariant.multigrain + reservedByVariant.plain
+  // Reserved-by-pending-assignment only exists for bread — the other four
+  // cannot be assigned, so they can never be reserved. Built from whichever
+  // variants are on show so the caveat matches the numbers above it.
+  const reserved = variants
+    .map((v) => ({ v, units: pool?.[v]?.pending || 0 }))
+    .filter((r) => r.units > 0)
+  const reservedTotal = reserved.reduce((sum, r) => sum + r.units, 0)
 
   return (
     <div className={CARD}>
@@ -195,8 +240,9 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
                     {s.caption}
                   </p>
                 </div>
-                <div className="flex flex-shrink-0 items-center gap-4">
-                  {VARIANT_KEYS.map((v) => (
+                {/* Desktop: inline chips beside the running total. */}
+                <div className="hidden flex-shrink-0 items-center gap-4 sm:flex">
+                  {variants.map((v) => (
                     <VariantChip
                       key={v}
                       v={v}
@@ -211,19 +257,39 @@ export default function CentralStockSummary({ pool: poolProp, refreshKey }) {
                     </p>
                   </div>
                 </div>
+
+                {/* Phone: the total only, with the per-variant breakdown
+                    stacked underneath (see VariantRow). */}
+                <div className="flex-shrink-0 text-right sm:hidden">
+                  <p className="text-sm uppercase tracking-wide text-slate-400">Total</p>
+                  <p className={`font-display text-2xl font-bold tabular-nums ${s.numberCls}`}>
+                    {total}
+                  </p>
+                </div>
+              </div>
+
+              {/* Phone-only stacked list — one row per variant. */}
+              <div className="mt-2 sm:hidden">
+                {variants.map((v) => (
+                  <VariantRow
+                    key={v}
+                    v={v}
+                    value={lifecycle[v]?.[s.key] || 0}
+                    numberCls={s.numberCls}
+                  />
+                ))}
               </div>
 
               {s.key === 'active' && reservedTotal > 0 && (
-                <p className="mt-2 text-sm leading-snug text-amber-200/80">
+                /* text-amber-700, not the previous text-amber-200/80: measured
+                   on the rendered card at 4.32:1, under the 5.0 bar, with the
+                   80% alpha accounting for most of the loss. This is 6.59:1,
+                   and it is the amber the order cards already use on light. */
+                <p className="mt-2 text-sm leading-snug text-amber-700">
                   {reservedTotal} unit{reservedTotal === 1 ? '' : 's'} reserved by pending
-                  assignments{reservedByVariant.multigrain > 0 || reservedByVariant.plain > 0 ? ' — ' : ''}
-                  {reservedByVariant.multigrain > 0 && (
-                    <span>{reservedByVariant.multigrain} {VARIANTS.multigrain?.short || 'multigrain'}</span>
-                  )}
-                  {reservedByVariant.multigrain > 0 && reservedByVariant.plain > 0 && ', '}
-                  {reservedByVariant.plain > 0 && (
-                    <span>{reservedByVariant.plain} {VARIANTS.plain?.short || 'plain'}</span>
-                  )}
+                  assignments — {reserved
+                    .map((r) => `${r.units} ${stockVariantShort(r.v)}`)
+                    .join(', ')}
                   . Available to assign = At Hand − Reserved.
                 </p>
               )}

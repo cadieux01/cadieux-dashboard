@@ -42,25 +42,50 @@ import { getBatchHolders } from './batchHolders'
 // Bread" / "Plain High Protein Bread") while every other table uses the
 // 'multigrain' / 'plain' token. `normalizeSaleVariant` is the ONE canonical
 // mapping — any code that joins across sales and stock MUST route through it.
+//
+// SIX EDITIONS. central_stock_batches accepts buns and pizza bases as well as
+// the two breads. This mattered more than it looks: the old 2-key map plus the
+// `if (!perEdition[v]) continue` guard below meant a burger-bun batch was
+// silently DROPPED from every bucket — its units vanished from At Hand and
+// from the reconciliation identity, with no warning anywhere. Buns and pizza
+// bases cannot be assigned or sold onward, so their `running`, `sold` and
+// `retracted` are structurally 0 and the identity reduces to
+// qty = active + expired.
 // ============================================================================
 
-const EDITIONS = ['multigrain', 'plain']
+import { STOCK_VARIANT_KEYS } from './stockVariants'
+
+const EDITIONS = STOCK_VARIANT_KEYS
 
 // ONE canonical mapping. sales.product_variant carries full product names, not
 // the edition token — feed every sales row through this before summing.
+//
+// ORDER MATTERS. The old implementation tested `includes('multi')` first,
+// which maps "Multigrain Protein Burger Bun" to plain 'multigrain' — a bun
+// sale would have been counted as bread. The specific products are therefore
+// matched BEFORE the two breads. No such sales row can exist today (the
+// assignment tables reject the four new variants, so nothing can be sold
+// through), but this function is the one join point between sales and stock,
+// and a wrong answer here is invisible: it shows up as bread that sold more
+// than was ever produced.
 export function normalizeSaleVariant(productVariantText) {
   if (!productVariantText) return null
   const v = String(productVariantText).toLowerCase()
-  if (v.includes('multi')) return 'multigrain'
+  const multi = v.includes('multi')
+  if (v.includes('pizza')) return multi ? 'multigrain-pizza-base' : 'pizza-base'
+  if (v.includes('bun')) return multi ? 'multigrain-bun' : 'burger-bun'
+  if (multi) return 'multigrain'
   if (v.includes('plain')) return 'plain'
   return null
 }
 
 function zeroPerEdition() {
-  return {
-    multigrain: { active: 0, running: 0, sold: 0, expired: 0, retracted: 0, qty: 0 },
-    plain:      { active: 0, running: 0, sold: 0, expired: 0, retracted: 0, qty: 0 },
-  }
+  return Object.fromEntries(
+    EDITIONS.map((v) => [
+      v,
+      { active: 0, running: 0, sold: 0, expired: 0, retracted: 0, qty: 0 },
+    ]),
+  )
 }
 
 // Pure. All inputs already fetched; no I/O. Returns the same shape the summary
@@ -104,10 +129,15 @@ export function computeLifecycle({ batches, holdersByBatch, sales, nowMs }) {
     const v = normalizeSaleVariant(s.product_variant)
     if (!v || !perEdition[v]) continue
     perEdition[v].sold += Number(s.units_sold || 0)
+    // Retraction is tracked in two bread-specific columns; there is no
+    // equivalent for the four non-bread variants because they are never
+    // assigned onward, so nothing can be retracted from them.
     const retractedForRow =
       v === 'multigrain'
         ? Number(s.multigrain_retracted || 0)
-        : Number(s.plain_retracted || 0)
+        : v === 'plain'
+          ? Number(s.plain_retracted || 0)
+          : 0
     perEdition[v].retracted += retractedForRow
   }
 

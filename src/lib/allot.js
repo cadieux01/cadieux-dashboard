@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import { logAuditEvent } from './audit'
-import { VARIANTS } from './demoData'
+import { stockVariantShort } from './stockVariants'
 
 // ============================================================================
 // ALLOT: CENTRAL STOCK POOL → EXEC (sales agent)
@@ -28,8 +28,12 @@ import { VARIANTS } from './demoData'
 // Overview "ASSIGNED" KPI (= SUM(sales.units_assigned)).
 // ============================================================================
 
+// Allotments only ever carry bread (the CHECK constraint allows nothing
+// else), but the LABEL comes from the central-stock catalogue so an
+// assignment row, the assign dropdown and the Central stock summary — all
+// three on the same tab — name the same product the same way.
 function variantLabel(key) {
-  return VARIANTS[key]?.short || key
+  return stockVariantShort(key)
 }
 
 const VARIANT_KEYS = ['multigrain', 'plain']
@@ -65,7 +69,12 @@ async function fetchProfileMap(ids) {
 // `total` used to mean "active" (from stock_pool.total_stock); it now includes
 // expired stock so the admin can see the full picture. The only field the Allot
 // page reads is `available`, so no existing behaviour changes.
-export async function getStockPool() {
+//
+// `variants` defaults to the BREAD pair, which keeps the Assign page byte-for-
+// byte unchanged — and keeps it from making four extra central_available()
+// round trips for products it can never assign. Central Stock passes
+// STOCK_VARIANT_KEYS to get all six.
+export async function getStockPool({ variants = VARIANT_KEYS } = {}) {
   // Active per variant (kept in sync by the batch-change trigger).
   const { data: pool, error: pErr } = await supabase
     .from('stock_pool')
@@ -93,31 +102,41 @@ export async function getStockPool() {
     .eq('status', 'pending')
   if (alErr) throw alErr
 
-  const active = Object.fromEntries(VARIANT_KEYS.map((v) => [v, 0]))
+  const active = Object.fromEntries(variants.map((v) => [v, 0]))
   for (const row of pool || []) {
     if (active[row.variant] !== undefined) active[row.variant] = row.total_stock || 0
   }
 
-  const total = Object.fromEntries(VARIANT_KEYS.map((v) => [v, 0]))
+  const total = Object.fromEntries(variants.map((v) => [v, 0]))
   for (const row of allBatches || []) {
     if (total[row.variant] !== undefined) total[row.variant] += row.quantity_remaining || 0
   }
 
-  const pending = Object.fromEntries(VARIANT_KEYS.map((v) => [v, 0]))
+  const pending = Object.fromEntries(variants.map((v) => [v, 0]))
   for (const row of pendingRows || []) {
     if (pending[row.variant] !== undefined) pending[row.variant] += row.units || 0
   }
 
+  // One central_available() call per variant, in parallel rather than in
+  // series — at six variants a sequential loop is six sequential round trips
+  // on a page that also polls every 60s.
+  const avails = await Promise.all(
+    variants.map(async (v) => {
+      const { data, error } = await supabase.rpc('central_available', { p_variant: v })
+      if (error) throw error
+      return [v, data ?? 0]
+    }),
+  )
+  const availByVariant = Object.fromEntries(avails)
+
   const out = {}
-  for (const v of VARIANT_KEYS) {
-    const { data: avail, error: aErr } = await supabase.rpc('central_available', { p_variant: v })
-    if (aErr) throw aErr
+  for (const v of variants) {
     out[v] = {
       total: total[v],
       active: active[v],
       expired: Math.max(0, total[v] - active[v]),
       pending: pending[v],
-      available: avail ?? 0,
+      available: availByVariant[v] ?? 0,
     }
   }
   return out

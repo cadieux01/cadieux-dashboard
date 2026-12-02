@@ -1,6 +1,13 @@
 import { supabase } from './supabase'
 import { logAuditEvent } from './audit'
-import { VARIANTS } from './demoData'
+import {
+  STOCK_VARIANT_KEYS,
+  BREAD_VARIANT_KEYS,
+  SHELF_LIFE_FALLBACK,
+  stockVariantShort,
+  formatShelfLife,
+  toShelfDays,
+} from './stockVariants'
 
 // ============================================================================
 // CENTRAL STOCK BATCHES (Stage 2) — admin data layer
@@ -14,37 +21,65 @@ import { VARIANTS } from './demoData'
 // All mutations go through SECURITY DEFINER admin-only RPCs:
 //   create_central_batch(variant, quantity, created_at?)
 //   edit_central_batch(batch_id, quantity?, created_at?)
-//   update_shelf_life(variant, days)
+//   update_shelf_life(variant, days numeric)   -- numeric: 2.5 days is legal
 //
 // This stage does NOT touch stock_pool / allotments — the two systems coexist
 // until Stage 3 reconciles them.
+//
+// SIX VARIANTS, not two. central_stock_batches and shelf_life_settings both
+// accept the full catalogue (see stockVariants.js for the verified constraint
+// definitions); the assignment tables accept bread only. VARIANT_KEYS below
+// stays the BREAD pair because that is what its existing importers mean by it.
 // ============================================================================
 
-const VARIANT_KEYS = ['multigrain', 'plain']
+// Kept as the bread pair for backward compatibility — existing importers use
+// it for assignment-side lists. Central-stock surfaces import
+// STOCK_VARIANT_KEYS directly.
+const VARIANT_KEYS = BREAD_VARIANT_KEYS
 
 function variantLabel(key) {
-  return VARIANTS[key]?.short || key
+  return stockVariantShort(key)
 }
 
 // --- Shelf life ------------------------------------------------------------
 
-// Returns { multigrain: days, plain: days } (defaults if a row is missing).
+// Shelf life in days per variant, for all six — e.g.
+//   { multigrain: 2.5, plain: 5, 'burger-bun': 6, ... }
+//
+// Two things this function exists to get right:
+//
+//  1. shelf_life_days is NUMERIC, and PostgREST serialises numeric as a
+//     STRING. The row arrives as { shelf_life_days: "2.50" }. Returned raw it
+//     renders as "2.50", fails `=== 2.5`, and makes every `days * 24` depend
+//     on implicit coercion. toShelfDays() is the single coercion point.
+//
+//  2. A variant with no row falls back to the value read from prod, NOT to 0.
+//     Zero days would mark every batch of that product expired the instant it
+//     was created, which looks like a data problem rather than a config gap.
 export async function getShelfLife() {
   const { data, error } = await supabase
     .from('shelf_life_settings')
     .select('variant, shelf_life_days')
   if (error) throw error
-  const out = { multigrain: 3, plain: 6 }
+  const out = { ...SHELF_LIFE_FALLBACK }
   for (const row of data || []) {
-    if (out[row.variant] !== undefined) out[row.variant] = row.shelf_life_days
+    if (out[row.variant] === undefined) continue
+    out[row.variant] = toShelfDays(row.shelf_life_days, out[row.variant])
   }
   return out
 }
 
+// `days` may be fractional — update_shelf_life takes p_days numeric, and
+// multigrain lives at 2.5 (60 hours). The audit description renders it the way
+// the UI does, so the trail reads "60 hours" rather than "2.5 day(s)".
 export async function updateShelfLife({ variant, days }) {
+  const numericDays = toShelfDays(days)
+  if (numericDays === null || numericDays <= 0) {
+    throw new Error('Shelf life must be a positive number of days.')
+  }
   const { data, error } = await supabase.rpc('update_shelf_life', {
     p_variant: variant,
-    p_days: days,
+    p_days: numericDays,
   })
   if (error) throw error
   await logAuditEvent({
@@ -52,8 +87,8 @@ export async function updateShelfLife({ variant, days }) {
     entityType: 'shelf_life',
     entityId: null,
     category: 'partner',
-    description: `Set ${variantLabel(variant)} shelf life to ${days} day(s)`,
-    newValues: { variant, shelf_life_days: days },
+    description: `Set ${variantLabel(variant)} shelf life to ${formatShelfLife(numericDays)}`,
+    newValues: { variant, shelf_life_days: numericDays },
   })
   return data
 }
@@ -376,4 +411,4 @@ export async function unarchiveBatch({ batchId }) {
   return data
 }
 
-export { VARIANT_KEYS, REFERENCE_TABLES }
+export { VARIANT_KEYS, STOCK_VARIANT_KEYS, REFERENCE_TABLES }
