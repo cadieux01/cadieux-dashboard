@@ -15,7 +15,6 @@ import {
   Wallet,
   Trash2,
   Scale,
-  ShoppingCart,
   Contact,
   Home,
   LogOut,
@@ -70,14 +69,12 @@ function DemoBadge() {
 const adminNavigation = [
   { name: 'Overview', href: '/admin/overview', Icon: LayoutDashboard },
   { name: 'Assignment', href: '/admin/sales', Icon: TrendingUp },
-  { name: 'Sell for Partner', href: '/admin/sell-for-partner', Icon: ShoppingCart },
   { name: 'CTA', href: '/admin/cta', Icon: Megaphone },
   { name: 'Team', href: '/admin/team', Icon: Users },
   // Website buyers. Present in adminNavigation ONLY — salesNavigation below is
   // a separate array, which is what keeps the list out of a sales user's
   // sidebar. Hiding the link is cosmetic; logistics.admin_customers() is the
   // control that actually refuses them.
-  { name: 'Register Order', href: '/admin/register-order', Icon: ShoppingCart },
   { name: 'Customers', href: '/admin/website-customers', Icon: Contact },
   // Admin only, like Customers above: salesNavigation deliberately omits both.
   { name: 'Live orders', href: '/admin/live-orders', Icon: Zap },
@@ -97,11 +94,9 @@ const salesNavigation = [
   { name: 'Overview', href: '/admin/overview', Icon: LayoutDashboard },
   { name: 'Stock', href: '/admin/units', Icon: Boxes },
   { name: 'Assignment', href: '/admin/sales', Icon: TrendingUp },
-  { name: 'Sell for Partner', href: '/admin/sell-for-partner', Icon: ShoppingCart },
   // Order registration is a sales job too. Note 'Customers' is NOT here —
   // that list is admin-only and this array is what keeps it out of the
   // sales sidebar.
-  { name: 'Register Order', href: '/admin/register-order', Icon: ShoppingCart },
   { name: 'CTA', href: '/admin/cta', Icon: Megaphone },
   { name: 'Requests', href: '/admin/requests', badge: 'pendingRequests', Icon: Inbox },
   { name: 'Records', href: '/admin/records', Icon: History },

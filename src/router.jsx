@@ -22,7 +22,6 @@ const Records = lazy(() => import('./pages/Records'))
 const Payments = lazy(() => import('./pages/Payments'))
 const Unsold = lazy(() => import('./pages/Unsold'))
 const Reconcile = lazy(() => import('./pages/Reconcile'))
-const SellForPartner = lazy(() => import('./pages/SellForPartner'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const OverviewPartners   = lazy(() => import('./pages/admin/OverviewPartners'))
 const OverviewAssigned   = lazy(() => import('./pages/admin/OverviewAssigned'))
@@ -36,7 +35,6 @@ const Chat               = lazy(() => import('./pages/Chat'))
 // as a Team sub-tab in pages/Customers.jsx.
 const WebsiteCustomers   = lazy(() => import('./pages/WebsiteCustomers'))
 const LiveOrders         = lazy(() => import('./pages/LiveOrders'))
-const RegisterOrder      = lazy(() => import('./pages/RegisterOrder'))
 const Materials          = lazy(() => import('./pages/Materials'))
 const Vendors            = lazy(() => import('./pages/Vendors'))
 
@@ -198,9 +196,12 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute requiredRole="admin">{withSuspense(Vendors)}</ProtectedRoute>,
       },
       {
-        // Phase 4 Change 4: agent/admin records a sale on behalf of a partner
+        // RETIRED. Selling on a partner's behalf now happens through
+        // Assignment > Sale. The old URL redirects rather than 404s because it
+        // is bookmarked. The page component on disk and the
+        // record_agent_sale_for_partner RPC are both untouched.
         path: 'sell-for-partner',
-        element: <ProtectedRoute allowedRoles={['admin', 'sales']}>{withSuspense(SellForPartner)}</ProtectedRoute>,
+        element: <Navigate to="/admin/sales" replace />,
       },
       {
         path: 'audit-logs',
@@ -212,10 +213,12 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute requiredRole="admin">{withSuspense(Chat)}</ProtectedRoute>,
       },
       {
-        // Admin AND sales: registering an order is the sales job. The screen
-        // itself only lets sales RESOLVE a phone number, never browse.
+        // RETIRED. Registering an order now happens through Assignment > Sale.
+        // The old URL redirects rather than 404s because it is bookmarked. The
+        // page component on disk, record_sale_with_items and sale_items are all
+        // untouched.
         path: 'register-order',
-        element: <ProtectedRoute allowedRoles={['admin', 'sales']}>{withSuspense(RegisterOrder)}</ProtectedRoute>,
+        element: <Navigate to="/admin/sales" replace />,
       },
       {
         // Admin only, and deliberately so: this is the website's buyer list

@@ -21,7 +21,8 @@
 // it appears — the routes are bookmarked, and Leads.jsx is 3000+ lines with
 // its own internal links — so it is recorded here and left alone.
 //
-// Redirect-only routes (/admin/partners, /admin/sales-exec, /admin/allot,
+// Redirect-only routes (/admin/register-order, /admin/sell-for-partner — both
+// retired into Assignment > Sale — /admin/partners, /admin/sales-exec, /admin/allot,
 // /admin/allotment, /admin/central-stock, /admin/change-requests,
 // /admin/partner-requests) have no entry: they never render a page.
 // ============================================================================
@@ -140,11 +141,6 @@ export const PAGE_META = {
     description:
       'Who supplies the kitchen. Reference data for Materials — contact details and the purchase history behind each one.',
   },
-  '/admin/sell-for-partner': {
-    title: 'Sell for Partner',
-    description:
-      "Record a sale from the partner's in-hand units. Draws down real assigned stock, bounded by the partner's aggregate, so no phantom rows can be created.",
-  },
   '/admin/audit-logs': {
     title: 'Audit Logs',
     description:
@@ -154,11 +150,6 @@ export const PAGE_META = {
     title: 'WhatsApp chat',
     description:
       'Read and reply to customers here. Conversations waiting for you appear first.',
-  },
-  '/admin/register-order': {
-    title: 'Register an order',
-    description:
-      'Record a direct order across all six products. Quantities and MRP are read live from the website catalogue, never hardcoded.',
   },
   '/admin/live-orders': {
     title: 'Live orders',
